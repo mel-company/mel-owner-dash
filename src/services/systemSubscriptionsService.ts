@@ -82,6 +82,50 @@ export interface UpdateSubscriptionRequest {
  */
 export interface RenewSubscriptionRequest {
   durationMonths?: number;
+  /** Why the operator is renewing by hand. */
+  reason?: ManualRenewalReason;
+  note?: string;
+  /** The merchant paid: the server records a payment on the accounting page. */
+  paid?: boolean;
+  /** IQD received. Required when `paid`. */
+  amount?: number;
+  /** Image or PDF, 5MB. */
+  invoice?: File | null;
+}
+
+export type ManualRenewalReason =
+  | 'MANUAL_TRANSFER'
+  | 'DISCOUNT'
+  | 'GIFT'
+  | 'OTHER';
+
+export const MANUAL_RENEWAL_REASONS: Array<{
+  value: ManualRenewalReason;
+  label: string;
+}> = [
+  { value: 'MANUAL_TRANSFER', label: 'تحويل يدوي' },
+  { value: 'DISCOUNT', label: 'خصم' },
+  { value: 'GIFT', label: 'هدية' },
+  { value: 'OTHER', label: 'سبب آخر' },
+];
+
+export const manualRenewalReasonLabel = (reason?: string | null) =>
+  MANUAL_RENEWAL_REASONS.find((item) => item.value === reason)?.label ??
+  reason ??
+  '';
+
+/** One admin renewal, as `GET /subscription/system/:id/manual-renewals` answers. */
+export interface ManualRenewal {
+  id: string;
+  reason: ManualRenewalReason;
+  note: string | null;
+  durationMonths: number;
+  paid: boolean;
+  amount: number;
+  invoice: { name: string | null; mimeType: string | null; url: string | null } | null;
+  platformPaymentId: string | null;
+  byName: string | null;
+  createdAt: string;
 }
 
 /** A page of subscriptions, as `GET /subscription/system/all` answers it. */
@@ -249,10 +293,43 @@ export const systemSubscriptionsService = {
     id: string,
     renewData?: RenewSubscriptionRequest
   ): Promise<Subscription> => {
+    // Multipart, so the invoice travels with the renewal in one request.
+    const form = new FormData();
+    if (renewData?.durationMonths != null) {
+      form.append('durationMonths', String(renewData.durationMonths));
+    }
+    if (renewData?.reason) form.append('reason', renewData.reason);
+    if (renewData?.note) form.append('note', renewData.note);
+    form.append('paid', renewData?.paid ? 'true' : 'false');
+    if (renewData?.paid && renewData.amount != null) {
+      form.append('amount', String(renewData.amount));
+    }
+    if (renewData?.invoice) form.append('invoice', renewData.invoice);
     const response = await axiosInstance.put<Subscription>(
       `/subscription/system/${id}/renew`,
-      renewData
+      form,
     );
-    return response as unknown as Subscription;  
+    return response as unknown as Subscription;
+  },
+
+  /**
+   * سجل التجديد اليدوي
+   * GET /subscription/system/{id}/manual-renewals
+   */
+  getManualRenewals: async (id: string): Promise<ManualRenewal[]> => {
+    const response = await axiosInstance.get<ManualRenewal[]>(
+      `/subscription/system/${id}/manual-renewals`,
+    );
+    return (response as unknown as ManualRenewal[]) || [];
+  },
+
+  /** A short-lived link to an admin renewal's invoice. */
+  getManualRenewalInvoice: async (
+    renewalId: string,
+  ): Promise<{ name: string | null; url: string | null }> => {
+    const response = await axiosInstance.get(
+      `/subscription/system/manual-renewals/${renewalId}/invoice`,
+    );
+    return response as unknown as { name: string | null; url: string | null };
   },
 };

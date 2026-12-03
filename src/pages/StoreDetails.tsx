@@ -14,6 +14,7 @@ import {
 import { StoreCourierAccounts } from '@/components/dashboard/StoreCourierAccounts';
 import {
   CreateSubscriptionPanel,
+  ManualRenewalHistory,
   SubscriptionActions,
 } from '@/components/dashboard/SubscriptionActions';
 import {
@@ -162,6 +163,10 @@ const StoreDetails = () => {
                   onDone={() => (id ? fetchStoreDetails(id) : undefined)}
                 />
               </div>
+              <ManualRenewalHistory
+                subscriptionId={store.subscription.id}
+                refreshKey={store.subscription.end_at}
+              />
             </>
           ) : (
             /* An operator-created store arrives here: `createSystem` makes no

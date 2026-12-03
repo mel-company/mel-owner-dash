@@ -53,6 +53,13 @@ export interface AccountingTransaction {
   maskedPan?: string | null;
   refundedAmount?: number;
   canRefund?: boolean;
+  /** Set on a payment an operator recorded while renewing by hand. */
+  manualRenewal?: {
+    id: string;
+    reason: string;
+    note: string | null;
+    hasInvoice: boolean;
+  } | null;
 }
 
 export interface AccountingTransactionsResponse {

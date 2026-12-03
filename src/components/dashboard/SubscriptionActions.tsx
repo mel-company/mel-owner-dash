@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CalendarClock,
+  FileText,
   Loader2,
+  Paperclip,
   Pause,
   Pencil,
   Play,
@@ -16,9 +18,14 @@ import {
   FormField,
   SelectField,
   SideDrawer,
+  SwitchField,
 } from '@/components/dashboard';
 import {
+  MANUAL_RENEWAL_REASONS,
+  manualRenewalReasonLabel,
   systemSubscriptionsService,
+  type ManualRenewal,
+  type ManualRenewalReason,
   type Subscription,
 } from '@/services/systemSubscriptionsService';
 import { plansService, type Plan } from '@/services/plansService';
@@ -49,9 +56,15 @@ type SubscriptionLike = Pick<
   Subscription,
   'id' | 'status' | 'start_at' | 'end_at'
 > & {
-  plan?: { id?: string; name?: string } | null;
+  plan?: { id?: string; name?: string; monthly_price?: number } | null;
   store?: { name?: string } | null;
 };
+
+const INVOICE_MAX_BYTES = 5 * 1024 * 1024;
+const INVOICE_ACCEPT = 'image/png,image/jpeg,image/webp,application/pdf';
+
+/** Gifts are free; every other reason usually means money arrived. */
+const paidByDefault = (reason: ManualRenewalReason) => reason !== 'GIFT';
 
 type PendingAction = 'pause' | 'cancel' | null;
 
@@ -70,6 +83,14 @@ export const SubscriptionActions = ({
   const [showEdit, setShowEdit] = useState(false);
 
   const [renewMonths, setRenewMonths] = useState('1');
+  const [renewReason, setRenewReason] = useState<ManualRenewalReason>('MANUAL_TRANSFER');
+  const [renewNote, setRenewNote] = useState('');
+  const [renewPaid, setRenewPaid] = useState(true);
+  const [renewAmount, setRenewAmount] = useState('');
+  /** Whether the operator typed the amount; until then it follows the months. */
+  const [amountTouched, setAmountTouched] = useState(false);
+  const [invoice, setInvoice] = useState<File | null>(null);
+  const invoiceInput = useRef<HTMLInputElement>(null);
   const [editForm, setEditForm] = useState({
     planId: '',
     start_at: '',
@@ -134,10 +155,73 @@ export const SubscriptionActions = ({
     }
   };
 
-  const openRenew = () => {
+  /** The plan's list price for the months asked, as a starting amount. */
+  const monthlyPrice = (): number | null => {
+    const own = subscription.plan?.monthly_price;
+    if (typeof own === 'number') return own;
+    const listed = plans.find((plan) => plan.id === subscription.plan?.id);
+    return typeof listed?.monthly_price === 'number' ? listed.monthly_price : null;
+  };
+
+  const suggestedAmount = (months: string): string => {
+    const price = monthlyPrice();
+    const count = Number(months);
+    return price != null && Number.isInteger(count) && count > 0
+      ? String(price * count)
+      : '';
+  };
+
+  const openRenew = async () => {
     setRenewMonths('1');
+    setRenewReason('MANUAL_TRANSFER');
+    setRenewNote('');
+    setRenewPaid(true);
+    setAmountTouched(false);
+    setInvoice(null);
+    setRenewAmount(suggestedAmount('1'));
     setError('');
     setShowRenew(true);
+
+    // The price for the suggested amount, when the caller did not pass it.
+    if (subscription.plan?.monthly_price == null && plans.length === 0) {
+      try {
+        const response = await plansService.getAllPlans();
+        const rows = response.data || [];
+        setPlans(rows);
+        const price = rows.find((plan) => plan.id === subscription.plan?.id)
+          ?.monthly_price;
+        if (typeof price === 'number') {
+          setRenewAmount((current) => current || String(price));
+        }
+      } catch (err) {
+        console.error('Could not load plans for the renewal amount:', err);
+      }
+    }
+  };
+
+  const changeRenewMonths = (value: string) => {
+    setRenewMonths(value);
+    if (!amountTouched) setRenewAmount(suggestedAmount(value));
+  };
+
+  const changeRenewReason = (reason: ManualRenewalReason) => {
+    setRenewReason(reason);
+    setRenewPaid(paidByDefault(reason));
+  };
+
+  const pickInvoice = (file: File | undefined) => {
+    if (invoiceInput.current) invoiceInput.current.value = '';
+    if (!file) return;
+    if (file.size > INVOICE_MAX_BYTES) {
+      setError('حجم الفاتورة أكبر من 5 ميغابايت.');
+      return;
+    }
+    if (!INVOICE_ACCEPT.split(',').includes(file.type)) {
+      setError('الفاتورة يجب أن تكون صورة أو PDF.');
+      return;
+    }
+    setError('');
+    setInvoice(file);
   };
 
   const openEdit = async () => {
@@ -169,13 +253,29 @@ export const SubscriptionActions = ({
       setError('عدد الأشهر يجب أن يكون رقماً صحيحاً بين 1 و 24.');
       return;
     }
+    const amount = Number(renewAmount);
+    if (renewPaid && (!Number.isFinite(amount) || amount <= 0)) {
+      setError('اكتب المبلغ الذي دفعه التاجر.');
+      return;
+    }
+    if (renewReason === 'OTHER' && !renewNote.trim()) {
+      setError('اكتب السبب في الملاحظة.');
+      return;
+    }
     const ok = await run(
       'renew',
       () =>
         systemSubscriptionsService.renewSubscription(subscription.id, {
           durationMonths: months,
+          reason: renewReason,
+          note: renewNote.trim() || undefined,
+          paid: renewPaid,
+          amount: renewPaid ? amount : undefined,
+          invoice,
         }),
-      `تم تجديد الاشتراك ${months} شهر.`,
+      renewPaid
+        ? `تم تجديد الاشتراك ${months} شهر وأُضيف المبلغ إلى الحسابات.`
+        : `تم تجديد الاشتراك ${months} شهر.`,
     );
     // Kept open on failure so the error is beside the field that caused it and
     // the operator can correct and resubmit.
@@ -251,7 +351,7 @@ export const SubscriptionActions = ({
             label="تجديد"
             tone="violet"
             busy={busy === 'renew'}
-            onClick={openRenew}
+            onClick={() => void openRenew()}
           />
         )}
         {can.edit && (
@@ -333,16 +433,94 @@ export const SubscriptionActions = ({
             }
           >
             {error && <AlertMessage>{error}</AlertMessage>}
-            <FormField
-              label="عدد الأشهر (1 - 24)"
-              type="number"
-              value={renewMonths}
-              required
-              onChange={setRenewMonths}
-            />
-            <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
-              التجديد من هنا يمدّ المدة بدون أي دفع. لفاتورة حقيقية يدفعها
-              التاجر، استخدم مسار الدفع في لوحة التاجر.
+            <div className="grid grid-cols-1 gap-5">
+              <SelectField
+                label="السبب"
+                value={renewReason}
+                required
+                options={MANUAL_RENEWAL_REASONS}
+                onChange={(value) =>
+                  changeRenewReason(value as ManualRenewalReason)
+                }
+              />
+
+              <FormField
+                label="عدد الأشهر (1 - 24)"
+                type="number"
+                value={renewMonths}
+                required
+                onChange={changeRenewMonths}
+              />
+
+              <FormField
+                label={renewReason === 'OTHER' ? 'ملاحظة' : 'ملاحظة (اختياري)'}
+                value={renewNote}
+                placeholder={
+                  renewReason === 'DISCOUNT' ? 'مثال: خصم 50٪ لأول 3 أشهر' : ''
+                }
+                onChange={setRenewNote}
+              />
+
+              <SwitchField
+                label="التاجر دفع"
+                checked={renewPaid}
+                onChange={setRenewPaid}
+              />
+
+              {renewPaid && (
+                <FormField
+                  label="المبلغ المستلم (د.ع)"
+                  type="number"
+                  value={renewAmount}
+                  required
+                  onChange={(value) => {
+                    setAmountTouched(true);
+                    setRenewAmount(value);
+                  }}
+                />
+              )}
+
+              <div>
+                <span className="mb-2 block text-sm font-bold text-slate-700">
+                  الفاتورة (اختياري)
+                </span>
+                {invoice ? (
+                  <div className="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 px-4">
+                    <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700" dir="ltr">
+                      {invoice.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setInvoice(null)}
+                      className="text-xs font-bold text-red-600 hover:underline"
+                    >
+                      إزالة
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => invoiceInput.current?.click()}
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                  >
+                    <Paperclip className="h-4 w-4" />
+                    رفع صورة أو PDF
+                  </button>
+                )}
+                <input
+                  ref={invoiceInput}
+                  type="file"
+                  accept={INVOICE_ACCEPT}
+                  className="hidden"
+                  onChange={(event) => pickInvoice(event.target.files?.[0])}
+                />
+              </div>
+            </div>
+            <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+              {renewPaid
+                ? 'يُضاف المبلغ إلى صفحة الحسابات كدفعة يدوية.'
+                : 'تجديد بدون دفع: لا يُضاف شيء إلى الحسابات.'}
             </p>
           </SideDrawer>
         </DrawerForm>
@@ -655,4 +833,101 @@ const addMonths = (from: Date, months: number): Date => {
   const at = new Date(from);
   at.setMonth(at.getMonth() + months);
   return at;
+};
+
+/**
+ * سجل التجديد اليدوي: every renewal an operator made from here, with its
+ * reason, whether the merchant paid, and the invoice. A plain dense table.
+ * `refreshKey` changes when the term does, so a new renewal shows at once.
+ */
+export const ManualRenewalHistory = ({
+  subscriptionId,
+  refreshKey,
+}: {
+  subscriptionId: string;
+  refreshKey?: string;
+}) => {
+  const [rows, setRows] = useState<ManualRenewal[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    systemSubscriptionsService
+      .getManualRenewals(subscriptionId)
+      .then((data) => {
+        if (alive) setRows(data);
+      })
+      .catch((err) => {
+        // An older server has no such route; the table just stays hidden.
+        console.error('Could not load manual renewals:', err);
+        if (alive) setRows([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [subscriptionId, refreshKey]);
+
+  if (!rows || rows.length === 0) return null;
+
+  return (
+    <div className="pt-2">
+      <p className="mb-2 text-sm font-bold text-slate-400">سجل التجديد اليدوي</p>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+              <th className="px-3 py-2 text-right font-bold">التاريخ</th>
+              <th className="px-3 py-2 text-right font-bold">السبب</th>
+              <th className="px-3 py-2 text-right font-bold">المدة</th>
+              <th className="px-3 py-2 text-left font-bold">المبلغ</th>
+              <th className="px-3 py-2 text-right font-bold">الفاتورة</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((row) => (
+              <tr key={row.id} className="text-slate-700">
+                <td className="whitespace-nowrap px-3 py-2">
+                  {new Date(row.createdAt).toLocaleDateString('en-GB')}
+                  {row.byName && (
+                    <div className="text-[11px] text-slate-400">{row.byName}</div>
+                  )}
+                </td>
+                <td className="px-3 py-2">
+                  <div className="font-semibold">{manualRenewalReasonLabel(row.reason)}</div>
+                  {row.note && (
+                    <div className="max-w-[180px] truncate text-[11px] text-slate-400" title={row.note}>
+                      {row.note}
+                    </div>
+                  )}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2">{row.durationMonths} شهر</td>
+                <td className="whitespace-nowrap px-3 py-2 text-left tabular-nums">
+                  {row.paid ? (
+                    <span className="font-bold text-emerald-700">
+                      {row.amount.toLocaleString()} د.ع
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">بدون دفع</span>
+                  )}
+                </td>
+                <td className="px-3 py-2">
+                  {row.invoice?.url ? (
+                    <a
+                      href={row.invoice.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-slate-700 underline"
+                    >
+                      عرض
+                    </a>
+                  ) : (
+                    <span className="text-slate-300">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 };
