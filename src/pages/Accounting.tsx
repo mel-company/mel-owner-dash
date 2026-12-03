@@ -25,6 +25,10 @@ import {
 } from '../services/accountingService';
 import { platformPaymentService } from '../services/platformPaymentService';
 import {
+  manualRenewalReasonLabel,
+  systemSubscriptionsService,
+} from '../services/systemSubscriptionsService';
+import {
   asPaymentMethodFilter,
   describePaymentMethod,
   PAYMENT_METHOD_FILTERS,
@@ -102,6 +106,21 @@ const Accounting = () => {
   const [refundAmount, setRefundAmount] = useState('');
   const [refundMessage, setRefundMessage] = useState('');
   const [refunding, setRefunding] = useState(false);
+
+  /** Signed links expire, so one is fetched each time the invoice is opened. */
+  const openInvoice = async (renewalId: string) => {
+    // Opened before the await so a popup blocker treats it as the click's.
+    const tab = window.open('', '_blank');
+    try {
+      const { url } = await systemSubscriptionsService.getManualRenewalInvoice(renewalId);
+      if (url && tab) tab.location.href = url;
+      else tab?.close();
+    } catch (err) {
+      tab?.close();
+      setError('تعذر فتح الفاتورة.');
+      console.error('Could not open the renewal invoice:', err);
+    }
+  };
 
   const fetchAccounting = useCallback(async () => {
     try {
@@ -534,6 +553,9 @@ const Accounting = () => {
             <tbody className="divide-y divide-slate-100">
               {transactions.map((transaction) => {
                 const isManual = transaction.type === 'SUBSCRIPTION';
+                // Money the merchant paid outside a gateway, recorded by an
+                // operator while renewing from store details.
+                const isManualPayment = transaction.provider === 'MANUAL';
                 const isComplimentary =
                   !isManual && (transaction.amount ?? 0) === 0;
                 const status = getStatusMeta(transaction, isComplimentary);
@@ -543,6 +565,13 @@ const Accounting = () => {
                       // «تحويل بنكي» as though money had arrived by transfer.
                       ...describePaymentMethod(transaction),
                       label: 'يدوي – بلا دفعة',
+                      network: null as string | null,
+                      maskedPan: null as string | null,
+                    }
+                  : isManualPayment
+                  ? {
+                      ...describePaymentMethod(transaction),
+                      label: 'دفع يدوي',
                       network: null as string | null,
                       maskedPan: null as string | null,
                     }
@@ -572,7 +601,17 @@ const Accounting = () => {
                         <PaymentMethodIcon art={method.art} />
                         <div className="leading-tight">
                           <div className="font-semibold text-slate-700">{method.label}</div>
-                          {method.maskedPan ? (
+                          {isManualPayment && transaction.manualRenewal ? (
+                            <div
+                              className="max-w-[200px] truncate text-[11px] text-slate-400"
+                              title={transaction.manualRenewal.note || undefined}
+                            >
+                              {manualRenewalReasonLabel(transaction.manualRenewal.reason)}
+                              {transaction.manualRenewal.note
+                                ? ` · ${transaction.manualRenewal.note}`
+                                : ''}
+                            </div>
+                          ) : method.maskedPan ? (
                             <div className="font-mono text-[11px] text-slate-400">{method.maskedPan}</div>
                           ) : method.network === null && method.category !== 'bank' ? (
                             // The gateway's own brand, when it never named a
@@ -609,6 +648,16 @@ const Accounting = () => {
                           onClick={() => openRefund(transaction)}
                         >
                           استرجاع
+                        </Button>
+                      ) : transaction.manualRenewal?.hasInvoice ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="rounded-xl font-bold text-slate-700"
+                          onClick={() => void openInvoice(transaction.manualRenewal!.id)}
+                        >
+                          الفاتورة
                         </Button>
                       ) : (
                         <span className="text-xs font-semibold text-slate-300">—</span>

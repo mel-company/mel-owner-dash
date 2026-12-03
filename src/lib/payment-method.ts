@@ -68,12 +68,12 @@ export const asPaymentMethodFilter = (
   value === 'bank' || value === 'card' || value === 'wallet' ? value : '';
 
 /**
- * `bank` is the server's bucket for a row with no gateway — in practice a
- * subscription no payment backs (an operator's row, seed data). It was
- * labelled «تحويل بنكي», asserting a transfer nobody recorded.
+ * `bank` is the server's bucket for a row with no gateway: a subscription no
+ * payment backs (an operator's row, seed data), or money an operator recorded
+ * while renewing by hand. The accounting table labels each of the two itself.
  */
 const CATEGORY_LABELS: Record<PaymentMethodCategory, string> = {
-  bank: 'يدوي – بلا دفعة',
+  bank: 'يدوي',
   card: 'بطاقة',
   wallet: 'محفظة إلكترونية',
 };
