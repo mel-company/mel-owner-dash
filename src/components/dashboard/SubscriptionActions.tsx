@@ -434,30 +434,15 @@ export const SubscriptionActions = ({
           >
             {error && <AlertMessage>{error}</AlertMessage>}
             <div className="grid grid-cols-1 gap-5">
-              <div>
-                <span className="mb-2 block text-sm font-bold text-slate-700">السبب</span>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="السبب">
-                  {MANUAL_RENEWAL_REASONS.map((option) => {
-                    const active = renewReason === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => changeRenewReason(option.value)}
-                        className={`h-11 rounded-2xl border text-sm font-bold transition ${
-                          active
-                            ? 'border-slate-900 bg-slate-900 text-white'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <SelectField
+                label="السبب"
+                value={renewReason}
+                required
+                options={MANUAL_RENEWAL_REASONS}
+                onChange={(value) =>
+                  changeRenewReason(value as ManualRenewalReason)
+                }
+              />
 
               <FormField
                 label="عدد الأشهر (1 - 24)"
