@@ -35,10 +35,10 @@ export interface SalesMember {
   code: string;
   note: string | null;
   active: boolean;
-  /** Percent of each counted subscription payment. */
-  commissionPercent: number;
-  /** false: only each account's first paid invoice; true: renewals too. */
-  commissionOnRenewals: boolean;
+  /** Percent of the plan price when an account creates its store (trial included). */
+  signupPercent: number;
+  /** Percent of the plan price on the account's first paid renewal. */
+  renewalPercent: number;
   /** Fixed pay per month, IQD. */
   monthlySalary: number;
   /** Where their pay is sent. */
@@ -62,11 +62,13 @@ export interface SalesPayout {
 export interface SalesPayRow {
   member: Pick<
     SalesMember,
-    'id' | 'name' | 'code' | 'active' | 'commissionPercent' | 'commissionOnRenewals' | 'monthlySalary' | 'payoutAccount'
+    'id' | 'name' | 'code' | 'active' | 'signupPercent' | 'renewalPercent' | 'monthlySalary' | 'payoutAccount'
   >;
-  /** Counted subscription payments this month. */
-  payments: number;
-  /** Their net sum, IQD. */
+  /** Stores created this month by their accounts. */
+  signups: number;
+  /** First paid renewals this month. */
+  renewals: number;
+  /** Plan prices the commission was taken of, IQD. */
   sales: number;
   salary: number;
   commission: number;
@@ -76,12 +78,15 @@ export interface SalesPayRow {
 }
 
 export interface CommissionLine {
-  paymentId: string;
+  id: string;
+  kind: 'SIGNUP' | 'RENEWAL';
   accountName: string | null;
   storeName: string | null;
-  type: 'INITIAL_SUBSCRIPTION' | 'RENEWAL' | 'CHANGE_PLAN';
-  paidAt: string;
-  net: number;
+  planName: string | null;
+  at: string;
+  /** The plan price the percent is taken of. */
+  base: number;
+  percent: number;
   commission: number;
 }
 
@@ -117,8 +122,8 @@ export interface SalesMemberInput {
   code?: string;
   note?: string;
   active?: boolean;
-  commissionPercent?: number;
-  commissionOnRenewals?: boolean;
+  signupPercent?: number;
+  renewalPercent?: number;
   monthlySalary?: number;
   payoutAccount?: string;
 }

@@ -15,7 +15,6 @@ import {
   RowMenu,
   SideDrawer,
   StatusSwitch,
-  SwitchField,
   TableShell,
 } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -59,8 +58,8 @@ type FormState = {
   phone: string;
   code: string;
   monthlySalary: string;
-  commissionPercent: string;
-  commissionOnRenewals: boolean;
+  signupPercent: string;
+  renewalPercent: string;
   payoutAccount: string;
 };
 const emptyForm: FormState = {
@@ -68,8 +67,8 @@ const emptyForm: FormState = {
   phone: '',
   code: '',
   monthlySalary: '',
-  commissionPercent: '',
-  commissionOnRenewals: false,
+  signupPercent: '5',
+  renewalPercent: '15',
   payoutAccount: '',
 };
 
@@ -188,8 +187,8 @@ const SalesTeam = () => {
             phone: member.phone ?? '',
             code: member.code,
             monthlySalary: member.monthlySalary ? String(member.monthlySalary) : '',
-            commissionPercent: member.commissionPercent ? String(member.commissionPercent) : '',
-            commissionOnRenewals: member.commissionOnRenewals,
+            signupPercent: String(member.signupPercent ?? 5),
+            renewalPercent: String(member.renewalPercent ?? 15),
             payoutAccount: member.payoutAccount ?? '',
           }
         : emptyForm,
@@ -211,19 +210,20 @@ const SalesTeam = () => {
       return;
     }
     const salary = Number(form.monthlySalary || 0);
-    const percent = Number(form.commissionPercent || 0);
+    const signup = Number(form.signupPercent || 0);
+    const renewal = Number(form.renewalPercent || 0);
     if (!Number.isFinite(salary) || salary < 0 || !Number.isInteger(salary)) {
       setFormError('الراتب يجب أن يكون رقماً صحيحاً');
       return;
     }
-    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+    if ([signup, renewal].some((p) => !Number.isFinite(p) || p < 0 || p > 100)) {
       setFormError('النسبة بين 0 و 100');
       return;
     }
     const pay = {
       monthlySalary: salary,
-      commissionPercent: Math.round(percent * 100) / 100,
-      commissionOnRenewals: form.commissionOnRenewals,
+      signupPercent: Math.round(signup * 100) / 100,
+      renewalPercent: Math.round(renewal * 100) / 100,
       payoutAccount: form.payoutAccount.trim(),
     };
     try {
@@ -440,32 +440,32 @@ const SalesTeam = () => {
                 />
                 <p className="mt-2 text-xs text-slate-500" dir="ltr">{salesLink(form.code.trim().toLowerCase() || '…')}</p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  label="الراتب الشهري (د.ع)"
-                  value={form.monthlySalary}
-                  type="number"
-                  placeholder="0"
-                  onChange={(value) => setForm((f) => ({ ...f, monthlySalary: value }))}
-                />
-                <FormField
-                  label="العمولة %"
-                  value={form.commissionPercent}
-                  type="number"
-                  placeholder="0"
-                  onChange={(value) => setForm((f) => ({ ...f, commissionPercent: value }))}
-                />
-              </div>
+              <FormField
+                label="الراتب الشهري (د.ع)"
+                value={form.monthlySalary}
+                type="number"
+                placeholder="0"
+                onChange={(value) => setForm((f) => ({ ...f, monthlySalary: value }))}
+              />
               <div>
-                <SwitchField
-                  label="العمولة على التجديدات أيضاً"
-                  checked={form.commissionOnRenewals}
-                  onChange={(checked) => setForm((f) => ({ ...f, commissionOnRenewals: checked }))}
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    label="عمولة التسجيل %"
+                    value={form.signupPercent}
+                    type="number"
+                    placeholder="5"
+                    onChange={(value) => setForm((f) => ({ ...f, signupPercent: value }))}
+                  />
+                  <FormField
+                    label="عمولة التجديد %"
+                    value={form.renewalPercent}
+                    type="number"
+                    placeholder="15"
+                    onChange={(value) => setForm((f) => ({ ...f, renewalPercent: value }))}
+                  />
+                </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  {form.commissionOnRenewals
-                    ? 'كل دفعة اشتراك من حساباته: الأولى والتجديدات وتغيير الباقة.'
-                    : 'أول فاتورة مدفوعة لكل حساب فقط.'}
+                  من سعر الباقة: عند إنشاء المتجر (حتى مع الفترة المجانية)، ثم عند أول تجديد مدفوع فقط.
                 </p>
               </div>
               <FormField
