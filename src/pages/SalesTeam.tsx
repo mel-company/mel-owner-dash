@@ -17,12 +17,14 @@ import {
   StatusSwitch,
   TableShell,
 } from '@/components/dashboard';
+import { UserAvatar } from '@/components/UserAvatar';
 import { cn } from '@/lib/utils';
 import {
   salesLink,
   salesTeamService,
   type SalesAccount,
   type SalesMember,
+  type SalesStats,
 } from '../services/salesTeamService';
 
 /**
@@ -63,12 +65,51 @@ const CopyLink = ({ code }: { code: string }) => {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900"
+      className={cn(
+        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-bold transition',
+        copied
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white',
+      )}
       aria-label="نسخ الرابط"
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-      <span dir="ltr">mel.iq/?ref={code}</span>
+      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? 'تم النسخ' : <span dir="ltr">mel.iq/?ref={code}</span>}
     </button>
+  );
+};
+
+/** Accounts that went on to pay, as a thin bar and a percentage. */
+const Conversion = ({ stats }: { stats: SalesStats }) => {
+  const pct = stats.accounts ? Math.round((stats.paid / stats.accounts) * 100) : 0;
+  return (
+    <div className="flex items-center gap-2">
+      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-xs font-bold tabular-nums text-slate-500">{pct}%</span>
+    </div>
+  );
+};
+
+const Summary = ({ members }: { members: SalesMember[] }) => {
+  const sum = (key: keyof SalesStats) => members.reduce((n, m) => n + m.stats[key], 0);
+  const items = [
+    { label: 'أعضاء', value: fmt(members.filter((m) => m.active).length) },
+    { label: 'حسابات', value: fmt(sum('accounts')) },
+    { label: 'متاجر', value: fmt(sum('withStore')) },
+    { label: 'دفعوا', value: fmt(sum('paid')) },
+    { label: 'المبلغ', value: money(sum('revenue')), green: true },
+  ];
+  return (
+    <div className="flex flex-wrap divide-x divide-x-reverse divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+      {items.map((item) => (
+        <div key={item.label} className="min-w-[110px] flex-1 px-5 py-3">
+          <p className="text-xs font-bold text-slate-500">{item.label}</p>
+          <p className={cn('mt-0.5 text-lg font-black tabular-nums', item.green ? 'text-emerald-600' : 'text-slate-900')}>{item.value}</p>
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -191,6 +232,8 @@ const SalesTeam = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
+      {members.length > 0 && <Summary members={members} />}
+
       <TableShell>
         {members.length === 0 ? (
           <EmptyState
@@ -198,7 +241,7 @@ const SalesTeam = () => {
             action={<PrimaryActionButton onClick={() => openForm(null)}>إضافة عضو</PrimaryActionButton>}
           />
         ) : (
-          <table className="w-full min-w-[760px]">
+          <table className="w-full min-w-[900px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/60 text-xs text-slate-600">
                 <th className="px-5 py-4 text-right">العضو</th>
@@ -206,6 +249,7 @@ const SalesTeam = () => {
                 <th className="px-5 py-4 text-right">حسابات</th>
                 <th className="px-5 py-4 text-right">متاجر</th>
                 <th className="px-5 py-4 text-right">دفعوا</th>
+                <th className="px-5 py-4 text-right">التحويل</th>
                 <th className="px-5 py-4 text-right">المبلغ</th>
                 <th className="px-5 py-4 text-right">مفعل</th>
                 <th className="px-5 py-4 text-right">إجراءات</th>
@@ -215,8 +259,12 @@ const SalesTeam = () => {
               {members.map((member) => (
                 <tr key={member.id} className={cn('text-sm text-slate-700 hover:bg-slate-50/70', !member.active && 'text-slate-400')}>
                   <td className="px-5 py-3" data-card="title">
-                    <button type="button" onClick={() => void openAccounts(member)} className="text-right font-black text-slate-950 hover:underline">
-                      {member.name}
+                    <button type="button" onClick={() => void openAccounts(member)} className={cn('flex items-center gap-3 text-right', !member.active && 'opacity-50')}>
+                      <UserAvatar team seed={member.id} className="size-9" />
+                      <span>
+                        <span className="block font-black text-slate-950 hover:underline">{member.name}</span>
+                        {member.phone && <span className="block text-xs text-slate-500" dir="ltr">{formatPhone(member.phone)}</span>}
+                      </span>
                     </button>
                   </td>
                   <td className="px-5 py-3">
@@ -225,6 +273,7 @@ const SalesTeam = () => {
                   <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.accounts)}</td>
                   <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.withStore)}</td>
                   <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.paid)}</td>
+                  <td className="px-5 py-3"><Conversion stats={member.stats} /></td>
                   <td className={cn('px-5 py-3 font-bold tabular-nums', member.stats.revenue > 0 ? 'text-emerald-600' : 'text-slate-400')}>
                     {member.stats.revenue > 0 ? money(member.stats.revenue) : '—'}
                   </td>
@@ -270,7 +319,8 @@ const SalesTeam = () => {
                 const store = account.stores[0];
                 return (
                   <li key={account.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                    <div className="min-w-0">
+                    <UserAvatar seed={account.id} className="size-9" />
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-black text-slate-900">{account.name || formatPhone(account.phone)}</p>
                       {store ? (
                         <Link to={`/dashboard/stores/${store.id}`} className="block truncate text-xs text-slate-500 hover:underline">
@@ -280,7 +330,7 @@ const SalesTeam = () => {
                         <p className="text-xs text-slate-400">بدون متجر</p>
                       )}
                     </div>
-                    <span className={cn('shrink-0 text-xs font-bold', account.paid > 0 ? 'text-emerald-600' : 'text-slate-400')}>
+                    <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', account.paid > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}>
                       {account.paid > 0 ? money(account.paid) : 'لم يدفع'}
                     </span>
                   </li>
