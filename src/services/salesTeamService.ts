@@ -35,8 +35,54 @@ export interface SalesMember {
   code: string;
   note: string | null;
   active: boolean;
+  /** Percent of each counted subscription payment. */
+  commissionPercent: number;
+  /** false: only each account's first paid invoice; true: renewals too. */
+  commissionOnRenewals: boolean;
+  /** Fixed pay per month, IQD. */
+  monthlySalary: number;
+  /** Where their pay is sent. */
+  payoutAccount: string | null;
   createdAt: string;
   stats: SalesStats;
+}
+
+export interface SalesPayout {
+  id: string;
+  month: string;
+  salary: number;
+  commission: number;
+  /** IQD actually transferred. */
+  amount: number;
+  note: string | null;
+  hasInvoice: boolean;
+  paidAt: string;
+}
+
+export interface SalesPayRow {
+  member: Pick<
+    SalesMember,
+    'id' | 'name' | 'code' | 'active' | 'commissionPercent' | 'commissionOnRenewals' | 'monthlySalary' | 'payoutAccount'
+  >;
+  /** Counted subscription payments this month. */
+  payments: number;
+  /** Their net sum, IQD. */
+  sales: number;
+  salary: number;
+  commission: number;
+  total: number;
+  /** Set once the month is marked paid; its figures are then frozen. */
+  payout: SalesPayout | null;
+}
+
+export interface CommissionLine {
+  paymentId: string;
+  accountName: string | null;
+  storeName: string | null;
+  type: 'INITIAL_SUBSCRIPTION' | 'RENEWAL' | 'CHANGE_PLAN';
+  paidAt: string;
+  net: number;
+  commission: number;
 }
 
 export interface SalesAccount {
@@ -71,6 +117,10 @@ export interface SalesMemberInput {
   code?: string;
   note?: string;
   active?: boolean;
+  commissionPercent?: number;
+  commissionOnRenewals?: boolean;
+  monthlySalary?: number;
+  payoutAccount?: string;
 }
 
 const BASE = '/sales';
@@ -107,5 +157,35 @@ export const salesTeamService = {
   /** Move an account to another member, or `null` to take it off the sales team. */
   async assign(userId: string, salesMemberId: string | null): Promise<void> {
     await axiosInstance.patch(`${BASE}/accounts/${userId}`, { salesMemberId });
+  },
+
+  async payMonth(month: string): Promise<{ month: string; data: SalesPayRow[] }> {
+    return unwrap(await axiosInstance.get(`${BASE}/pay`, { params: { month } }));
+  },
+
+  async payLines(memberId: string, month: string): Promise<CommissionLine[]> {
+    const result = unwrap<{ data: CommissionLine[] }>(
+      await axiosInstance.get(`${BASE}/pay/${memberId}/lines`, { params: { month } }),
+    );
+    return result.data ?? [];
+  },
+
+  /** Mark a month paid. Multipart so the receipt can ride along. */
+  async createPayout(input: { memberId: string; month: string; amount?: number; note?: string; invoice?: File | null }): Promise<SalesPayout> {
+    const body = new FormData();
+    body.append('memberId', input.memberId);
+    body.append('month', input.month);
+    if (input.amount !== undefined) body.append('amount', String(input.amount));
+    if (input.note) body.append('note', input.note);
+    if (input.invoice) body.append('invoice', input.invoice);
+    return unwrap(await axiosInstance.post(`${BASE}/payouts`, body));
+  },
+
+  async deletePayout(id: string): Promise<void> {
+    await axiosInstance.delete(`${BASE}/payouts/${id}`);
+  },
+
+  async payoutInvoice(id: string): Promise<{ url: string; name: string | null }> {
+    return unwrap(await axiosInstance.get(`${BASE}/payouts/${id}/invoice`));
   },
 };
