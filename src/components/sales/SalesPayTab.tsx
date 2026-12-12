@@ -45,10 +45,9 @@ const monthLabel = (month: string) => {
   return `${MONTHS[m - 1]} ${y}`;
 };
 
-const TYPE_LABEL: Record<CommissionLine['type'], string> = {
-  INITIAL_SUBSCRIPTION: 'اشتراك أول',
-  RENEWAL: 'تجديد',
-  CHANGE_PLAN: 'تغيير باقة',
+const KIND_LABEL: Record<CommissionLine['kind'], string> = {
+  SIGNUP: 'تسجيل متجر',
+  RENEWAL: 'أول تجديد',
 };
 
 const INVOICE_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
@@ -218,7 +217,7 @@ export const SalesPayTab = () => {
                       <div>
                         <p className="font-black text-slate-950">{row.member.name}</p>
                         <p className="text-xs text-slate-500">
-                          {row.member.commissionPercent}% · {row.member.commissionOnRenewals ? 'مع التجديدات' : 'أول فاتورة'}
+                          تسجيل {row.member.signupPercent}% · تجديد {row.member.renewalPercent}%
                         </p>
                       </div>
                     </div>
@@ -228,7 +227,7 @@ export const SalesPayTab = () => {
                     <button type="button" onClick={() => void openDetail(row)} className="text-right hover:underline">
                       <span className="block font-bold tabular-nums">{money(row.commission)}</span>
                       <span className="block text-xs text-slate-500">
-                        {row.payments} دفعة · {money(row.sales)}
+                        {row.signups} تسجيل · {row.renewals} تجديد
                       </span>
                     </button>
                   </td>
@@ -344,7 +343,7 @@ export const SalesPayTab = () => {
       {detail && (
         <SideDrawer
           title={`عمولة ${detail.member.name}`}
-          subtitle={`${monthLabel(month)} · ${detail.member.commissionPercent}% ${detail.member.commissionOnRenewals ? 'مع التجديدات' : 'على أول فاتورة'}`}
+          subtitle={`${monthLabel(month)} · تسجيل ${detail.member.signupPercent}% · تجديد ${detail.member.renewalPercent}%`}
           icon={<Receipt className="h-6 w-6" />}
           maxWidth="max-w-xl"
           onClose={() => setDetail(null)}
@@ -357,15 +356,15 @@ export const SalesPayTab = () => {
           {lines === null ? (
             <p className="py-8 text-center text-sm text-slate-400">جاري التحميل…</p>
           ) : lines.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">لا توجد دفعات محسوبة هذا الشهر</p>
+            <p className="py-8 text-center text-sm text-slate-400">لا توجد عمولات هذا الشهر</p>
           ) : (
             <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-100">
               {lines.map((line) => (
-                <li key={line.paymentId} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <li key={`${line.kind}-${line.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-black text-slate-900">{line.storeName || line.accountName || '—'}</p>
                     <p className="text-xs text-slate-500">
-                      {TYPE_LABEL[line.type]} · {new Date(line.paidAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Baghdad' })} · {money(line.net)}
+                      {KIND_LABEL[line.kind]} · {new Date(line.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Baghdad' })} · {line.percent}% من {line.planName ? `${line.planName} ` : ''}{money(line.base)}
                     </p>
                   </div>
                   <span className={cn('shrink-0 text-sm font-black tabular-nums', line.commission > 0 ? 'text-emerald-600' : 'text-slate-400')}>
