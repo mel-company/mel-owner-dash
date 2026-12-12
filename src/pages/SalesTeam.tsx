@@ -15,9 +15,11 @@ import {
   RowMenu,
   SideDrawer,
   StatusSwitch,
+  SwitchField,
   TableShell,
 } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
+import { SalesPayTab } from '@/components/sales/SalesPayTab';
 import { cn } from '@/lib/utils';
 import {
   salesLink,
@@ -52,8 +54,29 @@ const errorMessage = (err: unknown, fallback: string) => {
 
 const CODE_RE = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;
 
-type FormState = { name: string; phone: string; code: string };
-const emptyForm: FormState = { name: '', phone: '', code: '' };
+type FormState = {
+  name: string;
+  phone: string;
+  code: string;
+  monthlySalary: string;
+  commissionPercent: string;
+  commissionOnRenewals: boolean;
+  payoutAccount: string;
+};
+const emptyForm: FormState = {
+  name: '',
+  phone: '',
+  code: '',
+  monthlySalary: '',
+  commissionPercent: '',
+  commissionOnRenewals: false,
+  payoutAccount: '',
+};
+
+const TABS = [
+  { key: 'members', label: 'الأعضاء' },
+  { key: 'pay', label: 'الرواتب' },
+] as const;
 
 const CopyLink = ({ code }: { code: string }) => {
   const [copied, setCopied] = useState(false);
@@ -114,6 +137,7 @@ const Summary = ({ members }: { members: SalesMember[] }) => {
 };
 
 const SalesTeam = () => {
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('members');
   const [members, setMembers] = useState<SalesMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -157,7 +181,19 @@ const SalesTeam = () => {
 
   const openForm = (member: SalesMember | null) => {
     setEditing(member);
-    setForm(member ? { name: member.name, phone: member.phone ?? '', code: member.code } : emptyForm);
+    setForm(
+      member
+        ? {
+            name: member.name,
+            phone: member.phone ?? '',
+            code: member.code,
+            monthlySalary: member.monthlySalary ? String(member.monthlySalary) : '',
+            commissionPercent: member.commissionPercent ? String(member.commissionPercent) : '',
+            commissionOnRenewals: member.commissionOnRenewals,
+            payoutAccount: member.payoutAccount ?? '',
+          }
+        : emptyForm,
+    );
     setFormError('');
     setShowForm(true);
   };
@@ -174,17 +210,35 @@ const SalesTeam = () => {
       setFormError('الرمز: 3 إلى 32 حرفاً إنجليزياً صغيراً أو رقماً');
       return;
     }
+    const salary = Number(form.monthlySalary || 0);
+    const percent = Number(form.commissionPercent || 0);
+    if (!Number.isFinite(salary) || salary < 0 || !Number.isInteger(salary)) {
+      setFormError('الراتب يجب أن يكون رقماً صحيحاً');
+      return;
+    }
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+      setFormError('النسبة بين 0 و 100');
+      return;
+    }
+    const pay = {
+      monthlySalary: salary,
+      commissionPercent: Math.round(percent * 100) / 100,
+      commissionOnRenewals: form.commissionOnRenewals,
+      payoutAccount: form.payoutAccount.trim(),
+    };
     try {
       if (editing) {
         await salesTeamService.update(editing.id, {
           name,
           phone: form.phone.trim(),
+          ...pay,
           ...(code && code !== editing.code ? { code } : {}),
         });
       } else {
         await salesTeamService.create({
           name,
           ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
+          ...pay,
           ...(code ? { code } : {}),
         });
       }
@@ -232,6 +286,28 @@ const SalesTeam = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
+      <div className="flex w-full gap-1 rounded-2xl border border-slate-200 bg-white p-1 sm:w-fit" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={cn(
+              'h-9 flex-1 rounded-xl px-5 text-sm font-black transition sm:flex-none',
+              tab === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'pay' ? (
+        <SalesPayTab />
+      ) : (
+      <>
       {members.length > 0 && <Summary members={members} />}
 
       <TableShell>
@@ -297,6 +373,8 @@ const SalesTeam = () => {
           </table>
         )}
       </TableShell>
+      </>
+      )}
 
       {viewing && (
         <SideDrawer
@@ -362,6 +440,40 @@ const SalesTeam = () => {
                 />
                 <p className="mt-2 text-xs text-slate-500" dir="ltr">{salesLink(form.code.trim().toLowerCase() || '…')}</p>
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  label="الراتب الشهري (د.ع)"
+                  value={form.monthlySalary}
+                  type="number"
+                  placeholder="0"
+                  onChange={(value) => setForm((f) => ({ ...f, monthlySalary: value }))}
+                />
+                <FormField
+                  label="العمولة %"
+                  value={form.commissionPercent}
+                  type="number"
+                  placeholder="0"
+                  onChange={(value) => setForm((f) => ({ ...f, commissionPercent: value }))}
+                />
+              </div>
+              <div>
+                <SwitchField
+                  label="العمولة على التجديدات أيضاً"
+                  checked={form.commissionOnRenewals}
+                  onChange={(checked) => setForm((f) => ({ ...f, commissionOnRenewals: checked }))}
+                />
+                <p className="mt-2 text-xs text-slate-500">
+                  {form.commissionOnRenewals
+                    ? 'كل دفعة اشتراك من حساباته: الأولى والتجديدات وتغيير الباقة.'
+                    : 'أول فاتورة مدفوعة لكل حساب فقط.'}
+                </p>
+              </div>
+              <FormField
+                label="حساب التحويل"
+                value={form.payoutAccount}
+                placeholder="رقم زين كاش أو بطاقة"
+                onChange={(value) => setForm((f) => ({ ...f, payoutAccount: value }))}
+              />
               {formError && <AlertMessage>{formError}</AlertMessage>}
             </div>
           </SideDrawer>
