@@ -76,7 +76,7 @@ export interface SupportTicket {
   lastMessageAt?: string | null;
   lastMessagePreview?: string | null;
   /** The list endpoint returns this; the table just never read it. */
-  store?: { id: string; name: string; domain?: string | null } | null;
+  store?: { id: string; name: string; domain?: string | null; logo?: string | null } | null;
   /**
    * Set only on tickets from the mel.iq contact form (`source: LANDING_PAGE`).
    * A visitor has no account, so the ticket carries its own reply address —
