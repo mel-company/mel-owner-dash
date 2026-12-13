@@ -339,7 +339,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                         type="button"
                         onClick={() => save(entry)}
                         disabled={saving !== null}
-                        className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                        className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                       >
                         {saving === entry.courierCode && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

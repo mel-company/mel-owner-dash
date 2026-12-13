@@ -371,12 +371,12 @@ export const SearchFiltersBar = ({
         }}
         className={cn(
           'h-8 gap-1.5 rounded-md border-slate-200 px-2.5 text-[12.5px] font-medium shadow-none transition-all active:scale-95',
-          filterCount > 0 && 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800',
+          filterCount > 0 && 'border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-100',
         )}
       >
         الفلاتر
         {filterCount > 0 && (
-          <Badge className="rounded-full bg-white px-1.5 py-0 text-[10px] text-slate-900">
+          <Badge className="rounded-full bg-slate-700 px-1.5 py-0 text-[10px] text-white">
             +{filterCount}
           </Badge>
         )}
@@ -546,7 +546,7 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-slate-900 hover:bg-slate-900')}
+              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-slate-100 text-slate-900 ring-1 ring-slate-300 hover:bg-slate-100')}
             >
               {item}
             </Button>

@@ -266,7 +266,7 @@ export const SalesPayTab = () => {
                         type="button"
                         disabled={isFuture}
                         onClick={() => openPay(row)}
-                        className="h-8 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+                        className="h-8 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
                       >
                         تحويل
                       </button>

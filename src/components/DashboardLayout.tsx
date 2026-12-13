@@ -49,7 +49,7 @@ const BurgerButton = ({ open, onClick }: { open: boolean; onClick: () => void })
     aria-expanded={open}
     className={cn(
       'relative grid size-9 place-items-center rounded-lg bg-white ring-1 ring-slate-200 transition',
-      open && 'bg-slate-900 ring-slate-900'
+      open && 'bg-slate-100 ring-slate-300'
     )}
   >
     <span className="relative block h-3.5 w-5">

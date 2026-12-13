@@ -468,7 +468,7 @@ const DeliveryCompanies = () => {
                     ? 'bg-amber-50 text-amber-600'
                     : key === 'disconnected'
                       ? 'bg-red-50 text-red-600'
-                      : 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-700'
               }`}
             >
               {count}
@@ -497,7 +497,7 @@ const DeliveryCompanies = () => {
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
-              <span className="grid size-9 place-items-center rounded-xl bg-slate-900 text-sm font-semibold text-white">
+              <span className="grid size-9 place-items-center rounded-xl bg-slate-100 text-sm font-semibold text-slate-600">
                 {page}
               </span>
               <button

@@ -57,7 +57,7 @@ export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readon
         onClick={() => onChange(t.key)}
         className={cn(
           'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition',
-          value === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
+          value === t.key ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
         )}
       >
         {t.label}

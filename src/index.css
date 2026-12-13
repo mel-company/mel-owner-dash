@@ -177,7 +177,7 @@
   }
 
   .view-button-active {
-    @apply bg-slate-900 text-white ring-slate-900 hover:bg-slate-900 hover:text-white;
+    @apply bg-slate-100 text-slate-900 ring-slate-300 hover:bg-slate-100 hover:text-slate-900;
   }
 
   .page-shell {

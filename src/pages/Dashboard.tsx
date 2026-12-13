@@ -136,7 +136,7 @@ const OwnerDashboard = () => {
       name: 'إيرادات المنصة',
       type: 'bar',
       barMaxWidth: 14,
-      itemStyle: { color: '#334155', borderRadius: [3, 3, 0, 0] },
+      itemStyle: { color: '#34d399', borderRadius: [3, 3, 0, 0] },
       data: revenueDaily.map((day) => day.amount),
     }],
   }), [kpis.revenue_daily]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,10 +145,10 @@ const OwnerDashboard = () => {
   const ordersOption = useMemo<EChartsOption>(() => {
     const rows = [
       { name: 'قيد الانتظار', value: byStatus?.pending ?? 0, color: '#cbd5e1' },
-      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0, color: '#94a3b8' },
-      { name: 'تم الشحن', value: byStatus?.shipped ?? 0, color: '#475569' },
-      { name: 'تم التوصيل', value: byStatus?.delivered ?? 0, color: '#10b981' },
-      { name: 'ملغاة', value: byStatus?.cancelled ?? 0, color: '#ef4444' },
+      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0, color: '#fcd34d' },
+      { name: 'تم الشحن', value: byStatus?.shipped ?? 0, color: '#93c5fd' },
+      { name: 'تم التوصيل', value: byStatus?.delivered ?? 0, color: '#34d399' },
+      { name: 'ملغاة', value: byStatus?.cancelled ?? 0, color: '#fca5a5' },
     ];
     return {
       tooltip: {
@@ -197,16 +197,16 @@ const OwnerDashboard = () => {
     if (empty == null) {
       // Older server: can't separate "no products" from "no orders" yet.
       return [
-        { name: 'نشطة', value: active, color: '#10b981' },
-        { name: 'لها طلبات سابقة فقط', value: dormant, color: '#f59e0b' },
-        { name: 'بدون طلبات', value: withoutOrders, color: '#ef4444' },
+        { name: 'نشطة', value: active, color: '#34d399' },
+        { name: 'لها طلبات سابقة فقط', value: dormant, color: '#fcd34d' },
+        { name: 'بدون طلبات', value: withoutOrders, color: '#fca5a5' },
       ];
     }
     return [
-      { name: 'نشطة', value: active, color: '#10b981' },
-      { name: 'لها طلبات سابقة فقط', value: dormant, color: '#f59e0b' },
-      { name: 'لديها منتجات بلا طلبات', value: Math.max(0, withoutOrders - empty), color: '#f97316' },
-      { name: 'بلا منتجات ولا طلبات', value: empty, color: '#ef4444' },
+      { name: 'نشطة', value: active, color: '#34d399' },
+      { name: 'لها طلبات سابقة فقط', value: dormant, color: '#fcd34d' },
+      { name: 'لديها منتجات بلا طلبات', value: Math.max(0, withoutOrders - empty), color: '#fdba74' },
+      { name: 'بلا منتجات ولا طلبات', value: empty, color: '#fca5a5' },
     ];
   }, [storeMetrics]);
 
@@ -568,7 +568,7 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
               onClick={() => setActive(t.key)}
               className={cn(
                 'h-7 rounded-md px-2.5 text-[12.5px] font-medium transition',
-                t.key === tab.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
+                t.key === tab.key ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
               )}
             >
               {t.label}

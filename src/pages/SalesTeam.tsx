@@ -296,7 +296,7 @@ const SalesTeam = () => {
             onClick={() => setTab(t.key)}
             className={cn(
               'h-9 flex-1 rounded-xl px-5 text-sm font-semibold transition sm:flex-none',
-              tab === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+              tab === t.key ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
             )}
           >
             {t.label}
