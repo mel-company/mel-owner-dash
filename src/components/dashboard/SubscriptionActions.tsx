@@ -818,7 +818,7 @@ export const CreateSubscriptionPanel = ({
               />
             </div>
             <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
-              هذا الاشتراك يُمنح بدون دفع، ولا يستهلك التجربة المجانية (15 يوم)
+              هذا الاشتراك يُمنح بدون دفع، ولا يستهلك التجربة المجانية
               للتاجر.
             </p>
           </SideDrawer>

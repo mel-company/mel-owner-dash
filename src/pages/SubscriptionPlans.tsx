@@ -468,7 +468,7 @@ const SubscriptionPlans = () => {
                 {/* The trial's length in days is set in «شركاء ميل» › السياسة
                     (15 by default); this switch only turns it on per plan. */}
                 <SwitchField
-                  label="تجربة مجانية (15 يوم)"
+                  label="تجربة مجانية"
                   checked={formData.promo_enabled && formData.promo_free_months > 0}
                   onChange={(checked) =>
                     setFormData((current) =>
