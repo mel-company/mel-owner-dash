@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, FileSearch, FileText, ReceiptText, Wallet, X } from 'lucide-react';
+import { CreditCard, FileSearch, FileText, ReceiptText, Store, Wallet, X } from 'lucide-react';
 import {
   AlertMessage,
   EmptyState,
@@ -849,8 +849,8 @@ const RevenueCard = ({ value }: { value: number }) => (
 );
 
 const StoreAvatar = ({ name }: { name: string }) => (
-  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-violet-50 text-sm font-semibold text-violet-600 ring-1 ring-zinc-100">
-    {name.slice(0, 1)}
+  <div aria-label={name} className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-100">
+    <Store className="h-5 w-5" strokeWidth={1.6} />
   </div>
 );
 

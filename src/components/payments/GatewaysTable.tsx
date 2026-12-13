@@ -4,6 +4,7 @@ import {
   Activity,
   BadgeDollarSign,
   Check,
+  CreditCard,
   ChevronLeft,
   Eye,
   Gauge,
@@ -57,12 +58,6 @@ import type {
  * this says so rather than drawing a plausible answer.
  */
 
-const MARK_FALLBACK_TONES = [
-  'bg-violet-100 text-violet-700',
-  'bg-sky-100 text-sky-700',
-  'bg-amber-100 text-amber-700',
-  'bg-emerald-100 text-emerald-700',
-];
 
 /** The lib names a glyph; this is the only place that knows which one. */
 const SURFACE_ICONS: Record<SurfaceIcon, typeof Store> = {
@@ -110,22 +105,9 @@ const GatewayMark = ({
     );
   }
 
-  const seed = [...(provider.code || provider.name || '?')].reduce(
-    (sum, char) => sum + char.charCodeAt(0),
-    0,
-  );
-  const initials = (provider.name || provider.code || '؟').trim().slice(0, 2);
-
   return (
-    <span
-      className={cn(
-        'grid shrink-0 place-items-center font-semibold',
-        box,
-        size === 'lg' ? 'text-base' : 'text-sm',
-        MARK_FALLBACK_TONES[seed % MARK_FALLBACK_TONES.length],
-      )}
-    >
-      {initials}
+    <span className={cn('grid shrink-0 place-items-center bg-zinc-100 text-zinc-400', box)}>
+      <CreditCard className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={1.6} />
     </span>
   );
 };

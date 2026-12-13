@@ -28,6 +28,7 @@ import {
   ModalCancelButton,
   ModalOverlay,
   Spinner,
+  IconMark,
 } from '@/components/dashboard';
 import { usePending } from '@/components/dashboard/modal-state';
 import { cn } from '@/lib/utils';
@@ -660,18 +661,15 @@ const Stores = () => {
   );
 };
 
-/** The store's logo, or its first letter on grey when it has none. */
+/** The store's logo, or a store icon on grey when it has none. */
 const BrandMark = ({ logo, name, size = 'sm' }: { logo?: string | null; name?: string; size?: 'sm' | 'md' }) => {
   const box = size === 'md' ? 'size-12 rounded-lg' : 'size-6 rounded';
   if (logo) {
     return <img src={getPublicAssetUrl(logo)} alt="" className={cn(box, 'shrink-0 object-cover ring-1 ring-zinc-200')} />;
   }
 
-  return (
-    <span className={cn(box, 'grid shrink-0 place-items-center bg-zinc-100 text-[11px] font-medium text-zinc-500')}>
-      {name?.trim().charAt(0) || '؟'}
-    </span>
-  );
+  void name;
+  return <IconMark icon={StoreIcon} className={box} />;
 };
 
 const StoreCard = ({

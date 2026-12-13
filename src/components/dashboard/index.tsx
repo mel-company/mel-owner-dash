@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentType,
   type FormEvent,
   type ReactNode,
 } from 'react';
@@ -1354,3 +1355,43 @@ export const EmptyState = ({ title, action }: { title: string; action?: ReactNod
 );
 
 export const preventSubmitClose = (handler: (event: FormEvent) => void) => handler;
+
+/**
+ * The placeholder for a missing logo: an outlined icon on a zinc tile.
+ * Ali (12-13): never letters for avatar or logo placeholders.
+ */
+export const IconMark = ({ icon: Icon, className }: { icon: ComponentType<{ className?: string; strokeWidth?: number }>; className?: string }) => (
+  <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-400', className)}>
+    <Icon className="size-[55%]" strokeWidth={1.6} />
+  </span>
+);
+
+/** A titled white panel (Warid ops): hairline border, rounded-2xl, optional action on the leading edge. */
+export const Panel = ({ title, description, action, children, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) => (
+  <section className={cn('rounded-2xl border border-zinc-200/80 bg-white p-5', className)}>
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
+      </div>
+      {action}
+    </div>
+    {children}
+  </section>
+);
+
+/** One ranked row: label, figure, share and a thin bar under them. */
+export const ShareRow = ({ label, value, share, sub, color = '#2a78d6' }: { label: ReactNode; value: ReactNode; share: number; sub?: ReactNode; color?: string }) => (
+  <li>
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <span className="min-w-0 truncate text-zinc-700">{label}</span>
+      <span className="flex shrink-0 items-baseline gap-2">
+        <bdi className="tabular-nums text-ink">{value}</bdi>
+        {sub != null && <span className="text-xs tabular-nums text-zinc-400" dir="ltr">{sub}</span>}
+      </span>
+    </div>
+    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(100, share))}%`, background: color }} />
+    </div>
+  </li>
+);

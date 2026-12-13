@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Truck } from 'lucide-react';
 
 /**
  * A courier's mark, with something to show when there isn't one.
@@ -51,9 +52,7 @@ export const CourierLogo = ({
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <span className="text-sm font-semibold text-zinc-400">
-          {name.trim().charAt(0) || '؟'}
-        </span>
+        <Truck aria-label={name} className="size-1/2 text-zinc-400" strokeWidth={1.6} />
       )}
     </div>
   );
