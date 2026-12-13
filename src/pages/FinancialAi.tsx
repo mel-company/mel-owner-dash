@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   BrainCircuit,
   CreditCard,
-  LineChart as LineChartIcon,
   Store as StoreIcon,
 } from 'lucide-react';
 import {
@@ -15,6 +14,7 @@ import {
   PageHeader,
   Pagination,
   SearchFiltersBar,
+  Segmented,
   SideDrawer,
   StatusPill,
   TableShell,
@@ -24,7 +24,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -393,20 +392,20 @@ const FinancialAi = () => {
       tooltip: { trigger: 'axis', textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' } },
       legend: {
         bottom: 0,
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
+        textStyle: { color: '#71717a', fontSize: 11, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       grid: { left: 12, right: 12, top: 24, bottom: 48, containLabel: true },
       xAxis: {
         type: 'category',
         data: points.map((point) => point.month),
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
-        axisLabel: { color: '#64748b', fontWeight: 700 },
+        axisLine: { lineStyle: { color: '#e4e4e7' } },
+        axisLabel: { color: '#a1a1aa', fontSize: 10 },
       },
       yAxis: {
         type: 'value',
-        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.18)' } },
-        axisLabel: { color: '#64748b', fontWeight: 600 },
+        splitLine: { show: false },
+        axisLabel: { color: '#a1a1aa', fontSize: 10 },
       },
       series: [
         {
@@ -414,10 +413,10 @@ const FinancialAi = () => {
           type: 'line',
           smooth: true,
           symbol: 'circle',
-          symbolSize: 8,
-          areaStyle: { color: 'rgba(16,185,129,0.12)' },
-          lineStyle: { width: 3, color: '#10b981' },
-          itemStyle: { color: '#10b981' },
+          symbolSize: 6,
+          areaStyle: { color: 'rgba(42,120,214,0.08)' },
+          lineStyle: { width: 2, color: '#2a78d6' },
+          itemStyle: { color: '#2a78d6' },
           data: points.map((point) => amountOf(point.revenue, currency, activeRate, 'iqd')),
         },
         {
@@ -425,10 +424,9 @@ const FinancialAi = () => {
           type: 'line',
           smooth: true,
           symbol: 'circle',
-          symbolSize: 8,
-          areaStyle: { color: 'rgba(244,63,94,0.10)' },
-          lineStyle: { width: 3, color: '#f43f5e' },
-          itemStyle: { color: '#f43f5e' },
+          symbolSize: 6,
+          lineStyle: { width: 2, color: '#eb6834' },
+          itemStyle: { color: '#eb6834' },
           data: points.map((point) => amountOf(point.cost, currency, activeRate, 'usd')),
         },
       ],
@@ -437,7 +435,7 @@ const FinancialAi = () => {
 
   const modelOption = useMemo<EChartsOption>(() => {
     const models = summary?.byModel ?? [];
-    const colors = ['#7d26f7', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#64748b'];
+    const colors = ['#2a78d6', '#eb6834', '#1baf7a', '#a1a1aa', '#d4d4d8', '#e4e4e7'];
     return {
       tooltip: {
         trigger: 'item',
@@ -447,14 +445,14 @@ const FinancialAi = () => {
       legend: {
         bottom: 0,
         icon: 'circle',
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
+        textStyle: { color: '#71717a', fontSize: 11, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       series: [
         {
           type: 'pie',
           radius: ['55%', '76%'],
           center: ['50%', '45%'],
-          itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { borderRadius: 4, borderColor: '#fff', borderWidth: 2 },
           label: { show: false },
           data: models.map((model, index) => ({
             name: model.model,
@@ -490,7 +488,7 @@ const FinancialAi = () => {
         description={
           <>
             كلفة فعلية على{' '}
-            <span className="font-semibold text-violet-600">
+            <span className="font-semibold text-ink">
               {(summary?.usage.runs ?? 0).toLocaleString('en-US')} تشغيل
             </span>
           </>
@@ -498,7 +496,7 @@ const FinancialAi = () => {
         icon={<BrainCircuit className="h-6 w-6" />}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="flex h-11 items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+            <div className="flex h-8 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3">
               <span className="whitespace-nowrap text-xs font-medium text-zinc-500">سعر الصرف</span>
               <Input
                 dir="ltr"
@@ -510,7 +508,7 @@ const FinancialAi = () => {
                     event.currentTarget.blur();
                   }
                 }}
-                className="h-8 w-28 border-0 bg-transparent px-1 text-sm font-semibold shadow-none focus-visible:ring-0"
+                className="h-7 w-20 border-0 bg-transparent px-1 text-xs font-medium shadow-none focus-visible:ring-0"
                 inputMode="decimal"
                 aria-label="سعر صرف الدولار إلى الدينار"
               />
@@ -583,13 +581,13 @@ const FinancialAi = () => {
         />
       </div>
 
-      <Card className="gap-4 py-5">
-        <CardHeader className="px-5">
-          <CardTitle className="text-lg font-semibold">الاستهلاك</CardTitle>
+      <Card className="gap-4 rounded-2xl border-zinc-200/80 py-5 shadow-none">
+        <CardHeader className="gap-0.5 px-5">
+          <CardTitle className="text-sm font-semibold text-ink">الاستهلاك</CardTitle>
           <CardDescription>ملخص استخدام المنصة للذكاء الاصطناعي</CardDescription>
         </CardHeader>
         <CardContent className="px-5 pt-0">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-zinc-100 md:grid-cols-4">
             {[
               { label: 'إنشاء متاجر', value: (summary?.usage.generations ?? 0).toLocaleString('en-US') },
               { label: 'طلبات المحرر', value: (summary?.usage.editorCalls ?? 0).toLocaleString('en-US') },
@@ -603,9 +601,9 @@ const FinancialAi = () => {
                 value: `${summary?.deferredCredits.generations ?? 0} / ${summary?.deferredCredits.editor ?? 0}`,
               },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl bg-zinc-50 px-4 py-3">
-                <p className="text-xs font-medium text-zinc-400">{item.label}</p>
-                <p className="mt-1 text-lg font-semibold text-zinc-950" dir="ltr">
+              <div key={item.label} className="border-zinc-100 px-4 py-3 [&:not(:nth-child(4n))]:md:border-l [&:nth-child(-n+4)]:md:border-b max-md:border-b max-md:odd:border-l">
+                <p className="text-xs text-zinc-500">{item.label}</p>
+                <p className="mt-1 text-lg font-semibold tracking-tight text-ink tabular-nums" dir="ltr">
                   {item.value}
                 </p>
               </div>
@@ -615,8 +613,8 @@ const FinancialAi = () => {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <h2 className="flex items-center gap-2 text-xl font-semibold text-zinc-950">
-          <StoreIcon className="h-5 w-5 text-violet-600" />
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <StoreIcon className="h-4 w-4 text-zinc-400" />
           الكلفة والإيراد لكل متجر
         </h2>
       </div>
@@ -637,7 +635,7 @@ const FinancialAi = () => {
             setSort(event.target.value as typeof sort);
             setPage(1);
           }}
-          className="h-12 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm outline-none"
+          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
         >
           <option value="cost">الأعلى كلفة</option>
           <option value="revenue">الأعلى إيراداً</option>
@@ -687,13 +685,13 @@ const FinancialAi = () => {
                 >
                   <td className="px-5 py-4">
                     <p className="font-semibold text-zinc-950">{row.store.name || 'بدون اسم'}</p>
-                    <p className="text-xs font-semibold text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       {row.store.owner?.name || row.store.domain || '—'}
                     </p>
                   </td>
                   <td className="px-5 py-4">
                     <p className="font-medium">{row.usage.runs}</p>
-                    <p className="text-xs font-semibold text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       {row.usage.generations} إنشاء · {row.usage.editorCalls} محرر
                     </p>
                   </td>
@@ -732,8 +730,8 @@ const FinancialAi = () => {
       </TableShell>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <h2 className="flex items-center gap-2 text-xl font-semibold text-zinc-950">
-          <CreditCard className="h-5 w-5 text-violet-600" />
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <CreditCard className="h-4 w-4 text-zinc-400" />
           سجل شراء الرصيد
         </h2>
         <select
@@ -742,7 +740,7 @@ const FinancialAi = () => {
             setPurchaseStatus(event.target.value);
             setPurchasePage(1);
           }}
-          className="h-12 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm outline-none"
+          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
         >
           <option value="">جميع الحالات</option>
           <option value="PAID">مدفوع</option>
@@ -784,7 +782,7 @@ const FinancialAi = () => {
               <tr key={purchase.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                 <td className="px-5 py-4">
                   <p className="font-semibold text-zinc-950">{purchase.user?.name || 'بدون اسم'}</p>
-                  <p className="text-xs font-semibold text-zinc-400" dir="ltr">
+                  <p className="text-xs text-zinc-400" dir="ltr">
                     {purchase.user?.phone || '—'}
                   </p>
                 </td>
@@ -797,8 +795,8 @@ const FinancialAi = () => {
                 <td className="px-5 py-4 font-semibold text-zinc-950">
                   {formatMoney(purchase.amount, currency, activeRate, 'iqd')}
                 </td>
-                <td className="px-5 py-4 font-semibold text-zinc-500">{formatDate(purchase.paidAt)}</td>
-                <td className="px-5 py-4 font-semibold text-zinc-500">
+                <td className="px-5 py-4 text-zinc-500">{formatDate(purchase.paidAt)}</td>
+                <td className="px-5 py-4 text-zinc-500">
                   {purchase.status === 'PAID' && !purchase.fulfilledAt ? (
                     <StatusPill tone="red">لم يُسلَّم</StatusPill>
                   ) : (
@@ -851,7 +849,7 @@ const FinancialAi = () => {
                 type="button"
                 disabled={refunding}
                 onClick={closeRefund}
-                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600 disabled:opacity-60"
+                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600 disabled:opacity-60"
               >
                 إلغاء
               </button>
@@ -868,7 +866,7 @@ const FinancialAi = () => {
           )}
         >
           <div className="space-y-5">
-            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-600">
+            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-600">
               <p>
                 المبلغ الأصلي:{' '}
                 <span className="font-semibold text-zinc-950">
@@ -899,7 +897,7 @@ const FinancialAi = () => {
                 onChange={(event) => setRefundAmount(event.target.value)}
                 inputMode="decimal"
                 dir="ltr"
-                className="h-12 rounded-2xl text-right font-medium"
+                className="h-10 rounded-xl text-right font-medium"
               />
             </label>
             <label className="block space-y-2">
@@ -908,7 +906,7 @@ const FinancialAi = () => {
                 value={refundMessage}
                 onChange={(event) => setRefundMessage(event.target.value)}
                 placeholder="مثال: طلب الزبون"
-                className="h-12 rounded-2xl"
+                className="h-10 rounded-xl"
               />
             </label>
           </div>
@@ -971,11 +969,11 @@ const FinancialAi = () => {
                               </Badge>
                             )}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-zinc-500">{run.calls}</td>
+                          <td className="px-5 py-3 text-zinc-500">{run.calls}</td>
                           <td className="px-5 py-3 font-semibold text-rose-500">
                             {formatMoney(run.cost, currency, activeRate, 'usd')}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-zinc-500">
+                          <td className="px-5 py-3 text-zinc-500">
                             {formatDate(run.createdAt)}
                           </td>
                         </tr>
@@ -1011,7 +1009,7 @@ const FinancialAi = () => {
                           <td className="px-5 py-3 font-semibold text-zinc-950">
                             {formatMoney(purchase.amount, currency, activeRate, 'iqd')}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-zinc-500">
+                          <td className="px-5 py-3 text-zinc-500">
                             {formatDate(purchase.paidAt ?? purchase.createdAt)}
                           </td>
                           <td className="px-5 py-3">
@@ -1047,59 +1045,29 @@ const CurrencyToggle = ({
   value: CurrencyCode;
   onChange: (value: CurrencyCode) => void;
 }) => (
-  <div className="inline-flex h-11 items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100">
-    {(['IQD', 'USD'] as const).map((option) => (
-      <Button
-        key={option}
-        type="button"
-        variant={value === option ? 'default' : 'ghost'}
-        onClick={() => onChange(option)}
-        className={cn(
-          'h-9 min-w-14 rounded-xl px-4 text-sm font-semibold',
-          value === option && 'bg-[#7D26F7] text-white hover:bg-[#7D26F7]',
-        )}
-      >
-        {option === 'IQD' ? 'د.ع' : '$'}
-      </Button>
-    ))}
-  </div>
+  <Segmented
+    options={[{ key: 'IQD', label: 'د.ع' }, { key: 'USD', label: '$' }] as const}
+    value={value}
+    onChange={onChange}
+  />
 );
 
 const KpiCard = ({
   title,
   value,
   hint,
-  accent,
 }: {
   title: string;
   value: string;
   hint?: string;
+  /** Kept for callers; figures are never tinted (Warid ops style). */
   accent?: 'emerald' | 'rose';
 }) => (
-  <Card
-    className={cn(
-      'gap-3 py-4',
-      accent === 'emerald' && 'border-emerald-100 bg-emerald-50/40',
-      accent === 'rose' && 'border-rose-100 bg-rose-50/40',
-    )}
-  >
-    <CardHeader className="gap-1 px-5">
-      <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
-      {hint && <CardDescription className="text-[11px]">{hint}</CardDescription>}
-    </CardHeader>
-    <CardContent className="px-5 pt-0">
-      <p
-        className={cn(
-          'text-xl font-semibold tracking-tight text-foreground sm:text-2xl',
-          accent === 'emerald' && 'text-emerald-700',
-          accent === 'rose' && 'text-rose-600',
-        )}
-        dir="ltr"
-      >
-        {value}
-      </p>
-    </CardContent>
-  </Card>
+  <div className="rounded-2xl border border-zinc-200/80 bg-white px-5 py-4">
+    <p className="text-xs text-zinc-500">{title}</p>
+    <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums" dir="ltr">{value}</p>
+    {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
+  </div>
 );
 
 const ChartPanel = ({
@@ -1115,18 +1083,13 @@ const ChartPanel = ({
   empty?: boolean;
   emptyText?: string;
 }) => (
-  <Card className="gap-4 overflow-hidden py-5">
-    <CardHeader className="gap-1 px-5">
-      <CardAction>
-        <span className="grid size-10 place-items-center rounded-xl bg-violet-50 text-violet-600">
-          <LineChartIcon className="h-5 w-5" />
-        </span>
-      </CardAction>
-      <CardTitle className="text-lg font-semibold text-foreground">{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
+  <Card className="gap-4 overflow-hidden rounded-2xl border-zinc-200/80 py-5 shadow-none">
+    <CardHeader className="gap-0.5 px-5">
+      <CardTitle className="text-sm font-semibold text-ink">{title}</CardTitle>
+      <CardDescription className="text-xs">{description}</CardDescription>
     </CardHeader>
     <CardContent className="px-5 pt-0">
-      <div className="relative h-80 w-full">
+      <div className="relative h-72 w-full" dir="ltr">
         {empty ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/80 text-center">
             <p className="text-sm font-medium text-zinc-500">{emptyText}</p>

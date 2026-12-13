@@ -114,7 +114,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
           rows={4}
           value={holidays}
           onChange={(e) => setHolidays(e.target.value)}
-          className="w-full rounded-2xl border border-zinc-200 p-3 text-sm font-semibold outline-none focus:border-cyan-300"
+          className="w-full rounded-2xl border border-zinc-200 p-3 text-sm font-semibold outline-none focus:border-zinc-300"
         />
       </div>
       {error && <AlertMessage>{error}</AlertMessage>}

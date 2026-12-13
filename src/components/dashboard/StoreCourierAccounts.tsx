@@ -154,7 +154,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
 
   if (loading) {
     return (
-      <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-zinc-100">
+      <div className="rounded-2xl bg-white p-6 border border-zinc-200/80">
         <div className="flex items-center gap-2 text-sm font-medium text-zinc-400">
           <Loader2 className="h-4 w-4 animate-spin" />
           جارٍ قراءة فروع الشحن…
@@ -164,14 +164,14 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
   }
 
   return (
-    <div className="rounded-[2rem] bg-white p-6 text-right shadow-sm ring-1 ring-zinc-100" dir="rtl">
+    <div className="rounded-2xl bg-white p-6 text-right border border-zinc-200/80" dir="rtl">
       <div className="mb-2 flex items-center gap-2">
         <Truck className="h-5 w-5 text-zinc-400" />
         <h2 className="text-xl font-semibold text-zinc-950">
           فروع المتجر لدى شركات الشحن
         </h2>
       </div>
-      <p className="mb-5 text-sm font-semibold leading-relaxed text-zinc-400">
+      <p className="mb-5 text-sm leading-relaxed text-zinc-400">
         تحتفظ المنصة بحساب واحد لدى كل شركة، وهذا المتجر فرع ضمنه. بعض الشركات
         ترفض الشحن حتى يُسجَّل الفرع — ويظهر الرفض عند أول طلب حقيقي.
       </p>
@@ -200,7 +200,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                   <p className="font-semibold text-zinc-950">
                     {entry.displayName}
                   </p>
-                  <p className="text-xs font-semibold text-zinc-400" dir="ltr">
+                  <p className="text-xs text-zinc-400" dir="ltr">
                     {entry.courierCode}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                 /* Modon and Al-Waseet: nothing for an operator to provision.
                    The only identity they take is the merchant's own login,
                    and that is the merchant's to supply. */
-                <div className="mt-4 space-y-2 text-xs font-semibold text-zinc-500">
+                <div className="mt-4 space-y-2 text-xs text-zinc-500">
                   {/* The vendor's own reason, from the catalogue — so the
                       server and this screen cannot disagree about why there
                       is no form here. */}
@@ -270,7 +270,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
               ) : (
                 <>
                   {entry.branchNoteAr && (
-                    <p className="mt-3 text-xs font-semibold leading-relaxed text-zinc-500">
+                    <p className="mt-3 text-xs leading-relaxed text-zinc-500">
                       {entry.branchNoteAr}
                     </p>
                   )}
@@ -281,7 +281,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
 
                       return (
                         <div key={field}>
-                          <label className="mb-1.5 block text-xs font-semibold text-zinc-600">
+                          <label className="mb-1.5 block text-xs font-medium text-zinc-600">
                             {copy?.label ?? field}
                             {required && (
                               <span className="text-red-500"> *</span>
@@ -297,10 +297,10 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                               )
                             }
                             dir="ltr"
-                            className="h-12 w-full rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-semibold text-zinc-700 outline-none focus:border-violet-300"
+                            className="h-10 w-full rounded-xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-700 outline-none focus:border-zinc-300"
                           />
                           {copy?.hint && (
-                            <p className="mt-1.5 text-xs font-semibold text-zinc-400">
+                            <p className="mt-1.5 text-xs text-zinc-400">
                               {copy.hint}
                             </p>
                           )}
@@ -339,7 +339,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                         type="button"
                         onClick={() => save(entry)}
                         disabled={saving !== null}
-                        className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
+                        className="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-1.5 text-xs font-medium text-white transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
                       >
                         {saving === entry.courierCode && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

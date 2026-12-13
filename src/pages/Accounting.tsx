@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, FileSearch, FileText, ReceiptText, Store, Wallet, X } from 'lucide-react';
+import { CreditCard, FileSearch, Store, Wallet, X } from 'lucide-react';
 import {
   AlertMessage,
   EmptyState,
@@ -10,7 +10,7 @@ import {
   PrimaryActionButton,
   SelectField,
   SideDrawer,
-  StatCard,
+  StatStrip,
   StatusPill,
   TableShell,
   Spinner,
@@ -318,7 +318,7 @@ const Accounting = () => {
         title="الحسابات المالية"
         description={(
           <>
-            هناك <span className="font-semibold text-violet-600">{listCount}</span> دفعة في قائمة الحسابات المالية
+            هناك <span className="font-semibold text-ink">{listCount}</span> دفعة في قائمة الحسابات المالية
           </>
         )}
         icon={<Wallet className="h-5 w-5 sm:h-6 sm:w-6" />}
@@ -336,14 +336,14 @@ const Accounting = () => {
                 <button
                   type="button"
                   onClick={() => handleExport('xlsx')}
-                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-zinc-700 transition hover:bg-violet-50 hover:text-violet-700"
+                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-ink"
                 >
                   Excel (.xlsx)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExport('pdf')}
-                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-zinc-700 transition hover:bg-violet-50 hover:text-violet-700"
+                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-ink"
                 >
                   PDF (.pdf)
                 </button>
@@ -362,71 +362,26 @@ const Accounting = () => {
         amount is what an operator is chasing, so it is the headline and the
         count is what it is made of.
       */}
-      <div className="grid grid-cols-2 max-sm:[&>*:first-child]:col-span-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-        <RevenueCard value={stats.totalRevenue} />
-        <StatCard
-          title="المعاملات لهذا الشهر"
-          value={stats.monthlyTransactions.toLocaleString()}
-          icon={<FileText />}
-          tone="blue"
-          /**
-           * No `hint`.
-           *
-           * This card carried `hint="12.6% ↗"` — a growth figure typed into
-           * the markup, rendered in the same place and the same style as the
-           * real numbers beside it. Nothing computes it and nothing ever did;
-           * it survived from a mockup. A number an operator cannot trust next
-           * to three they can is worse than no number, and it is a large part
-           * of why this page is hard to read. The average-transaction card
-           * carried `hint="0% ↗"` for the same reason.
-           *
-           * A real month-over-month delta is worth having and needs the
-           * server to return last month's totals — a follow-up, not a string.
-           */
-          hint={null}
-        />
-        {/*
-          Checkouts opened in the last 72 hours that have not settled. It used
-          to be titled «قيد المراجعة» and to add every paused subscription at
-          list price plus every checkout ever abandoned — nothing here is under
-          review; it is waiting for the merchant to pay.
-        */}
-        <StatCard
-          title="بانتظار الدفع"
-          value={(
-            <>
-              {stats.pendingAmount.toLocaleString()} <span className="text-sm font-medium text-zinc-500">د.ع</span>
-            </>
-          )}
-          icon={<ReceiptText />}
-          tone="amber"
-          hint={null}
-          sub={`${stats.pendingTransactions.toLocaleString()} عملية دفع مفتوحة خلال آخر 72 ساعة`}
-        />
-      </div>
-
-      {/*
-        Not revenue, and so not inside the card above: subscriptions created by
-        hand or by seed data that no payment backs. Shown beside it as what it
-        is — a list-price estimate — because they are still real customers.
-      */}
-      {(stats.unpaidSubscriptionsCount ?? 0) > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-zinc-200 bg-white px-4 py-3 text-sm">
-          <span className="font-medium text-zinc-600">
-            اشتراكات بلا دفعة (تقدير بسعر القائمة)
-            <span className="mr-2 text-xs font-semibold text-zinc-400">
-              {stats.unpaidSubscriptionsCount?.toLocaleString()} اشتراك — غير محسوبة في الإيرادات
-            </span>
-          </span>
-          <span className="font-semibold tabular-nums text-zinc-700">
-            {(stats.unpaidSubscriptionsEstimate ?? 0).toLocaleString()}{' '}
-            <span className="text-xs font-medium text-zinc-400">د.ع</span>
-          </span>
-        </div>
-      )}
+      <StatStrip
+        cols={4}
+        items={[
+          { label: 'إجمالي الإيرادات', value: `${stats.totalRevenue.toLocaleString('en-US')} د.ع` },
+          { label: 'المعاملات لهذا الشهر', value: stats.monthlyTransactions.toLocaleString('en-US') },
+          {
+            label: 'بانتظار الدفع',
+            value: `${stats.pendingAmount.toLocaleString('en-US')} د.ع`,
+            sub: `${stats.pendingTransactions.toLocaleString('en-US')} عملية مفتوحة خلال 72 ساعة`,
+          },
+          {
+            label: 'اشتراكات بلا دفعة',
+            value: `${(stats.unpaidSubscriptionsEstimate ?? 0).toLocaleString('en-US')} د.ع`,
+            sub: `${(stats.unpaidSubscriptionsCount ?? 0).toLocaleString('en-US')} اشتراك · تقدير غير محسوب`,
+          },
+        ]}
+      />
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-semibold text-zinc-900 sm:text-xl">{listTitle}</h2>
+        <h2 className="text-sm font-semibold text-ink">{listTitle}</h2>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -437,7 +392,7 @@ const Accounting = () => {
             }}
             className={cn(
               'view-button relative inline-flex items-center justify-center gap-2',
-              filterCount > 0 && 'border-violet-300 bg-violet-600 text-white'
+              filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-ink'
             )}
           >
             الفلاتر
@@ -454,9 +409,6 @@ const Accounting = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-medium text-cyan-500 sm:h-10 sm:px-5">
-              البحث
-            </button>
             <div className="relative flex min-w-0 flex-1 items-center gap-2 px-2 sm:min-w-[200px]">
               <input
                 value={search}
@@ -465,7 +417,7 @@ const Accounting = () => {
                   setPage(1);
                 }}
                 placeholder="ابحث عن المتاجر"
-                className="h-9 w-full rounded-xl border-0 bg-transparent text-right text-sm font-semibold outline-none placeholder:text-zinc-400 sm:h-10"
+                className="h-9 w-full rounded-xl border-0 bg-transparent text-right text-sm outline-none placeholder:text-zinc-400 sm:h-10"
                 dir="rtl"
               />
               <img src="/accounting/search.svg" alt="" className="h-[18px] w-[18px] shrink-0 opacity-50" />
@@ -484,7 +436,7 @@ const Accounting = () => {
                 setSearch('');
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-100"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-zinc-100"
             >
               <span>بحث: {search}</span>
               <X className="h-3 w-3" strokeWidth={3} />
@@ -495,7 +447,7 @@ const Accounting = () => {
               key={filter.key}
               type="button"
               onClick={() => clearFilter(filter.key)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-100"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-zinc-100"
             >
               <span>{filter.label}</span>
               <X className="h-3 w-3" strokeWidth={3} />
@@ -588,7 +540,7 @@ const Accounting = () => {
                   <tr key={transaction.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                     <td className="px-5 py-4">
                       <div className="font-semibold text-zinc-950">{txnLabel}</div>
-                      <div className="text-xs font-semibold text-zinc-400">{formatDate(transaction.date)}</div>
+                      <div className="text-xs text-zinc-400">{formatDate(transaction.date)}</div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -600,7 +552,7 @@ const Accounting = () => {
                       <div className="flex items-center gap-2">
                         <PaymentMethodIcon art={method.art} />
                         <div className="leading-tight">
-                          <div className="font-semibold text-zinc-700">{method.label}</div>
+                          <div className="font-medium text-zinc-700">{method.label}</div>
                           {isManualPayment && transaction.manualRenewal ? (
                             <div
                               className="max-w-[200px] truncate text-[11px] text-zinc-400"
@@ -687,7 +639,7 @@ const Accounting = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600"
+                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600"
               >
                 الغاء
               </button>
@@ -698,7 +650,7 @@ const Accounting = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white shadow-lg shadow-violet-200"
+                className="h-10 rounded-xl bg-ink px-4 text-sm font-medium text-white hover:bg-ink/90 active:scale-[0.97]"
               >
                 تطبيق الفلاتر
               </button>
@@ -766,7 +718,7 @@ const Accounting = () => {
                 type="button"
                 disabled={refunding}
                 onClick={closeRefund}
-                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600 disabled:opacity-60"
+                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600 disabled:opacity-60"
               >
                 إلغاء
               </button>
@@ -783,7 +735,7 @@ const Accounting = () => {
           )}
         >
           <div className="space-y-5">
-            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-600">
+            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-600">
               <p>
                 المبلغ الأصلي:{' '}
                 <span className="font-semibold text-zinc-950">
@@ -809,7 +761,7 @@ const Accounting = () => {
                 value={refundAmount}
                 onChange={(event) => setRefundAmount(event.target.value)}
                 inputMode="decimal"
-                className="h-12 rounded-2xl"
+                className="h-10 rounded-xl"
               />
             </label>
             <label className="block space-y-2">
@@ -818,7 +770,7 @@ const Accounting = () => {
                 value={refundMessage}
                 onChange={(event) => setRefundMessage(event.target.value)}
                 placeholder="مثل: استرجاع جزئي / كامل"
-                className="h-12 rounded-2xl"
+                className="h-10 rounded-xl"
               />
             </label>
           </div>
@@ -828,29 +780,9 @@ const Accounting = () => {
   );
 };
 
-const RevenueCard = ({ value }: { value: number }) => (
-  <div
-    className="relative flex min-h-[88px] items-center justify-between gap-4 overflow-hidden rounded-[1.75rem] px-5 py-4 text-white shadow-[0_16px_40px_rgba(125,38,247,0.28)]"
-    style={{ backgroundImage: 'linear-gradient(200deg, #b657ff 24%, #00bfff 76%)' }}
-  >
-    <img
-      src="/accounting/wallet-bg.svg"
-      alt=""
-      className="pointer-events-none absolute -left-4 top-1/2 h-[110px] w-[110px] -translate-y-1/2 opacity-30"
-    />
-    <div className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/80 bg-white/20 shadow-lg">
-      <img src="/accounting/money.svg" alt="" className="h-7 w-7 brightness-0 invert" />
-    </div>
-    <div className="relative z-10 min-w-0 flex-1 text-right">
-      <p className="text-sm font-semibold text-white/90">أجمالي الايرادات</p>
-      <p className="mt-1.5 text-2xl font-semibold leading-none">{value.toLocaleString()} د.ع</p>
-    </div>
-  </div>
-);
-
 const StoreAvatar = ({ name }: { name: string }) => (
-  <div aria-label={name} className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-100">
-    <Store className="h-5 w-5" strokeWidth={1.6} />
+  <div aria-label={name} className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-zinc-100 text-zinc-400">
+    <Store className="h-4 w-4" strokeWidth={1.6} />
   </div>
 );
 
@@ -895,8 +827,8 @@ const PaymentMethodIcon = ({ art }: { art: PaymentMethodArt }) => {
    */
   if (art === 'zaincash') {
     return (
-      <span className="grid h-6 w-10 place-items-center rounded bg-violet-50 ring-1 ring-violet-100">
-        <Wallet className="h-3.5 w-3.5 text-violet-600" strokeWidth={2.5} />
+      <span className="grid h-6 w-10 place-items-center rounded bg-zinc-100 ring-1 ring-zinc-200">
+        <Wallet className="h-3.5 w-3.5 text-ink" strokeWidth={2.5} />
       </span>
     );
   }

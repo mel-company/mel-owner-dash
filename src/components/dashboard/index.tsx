@@ -244,7 +244,7 @@ export const StatTile = ({
   label: string;
   value: string;
   hint?: string;
-  /** Tailwind background + foreground for the icon chip, e.g. `bg-sky-50 text-sky-600`. */
+  /** Tailwind background + foreground for the icon chip, e.g. `bg-zinc-100 text-zinc-700`. */
   tone: string;
   icon: ReactNode;
   /**
@@ -940,10 +940,10 @@ export const CheckboxListField = ({
                 type="checkbox"
                 checked={selected.includes(option.id)}
                 onChange={() => toggle(option.id)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-blue-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-ink"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-700">
+                <span className="block text-sm font-medium text-zinc-700">
                   {option.name}
                 </span>
                 {option.description ? (
@@ -1038,16 +1038,10 @@ export const StatusToggle = ({
     aria-label={label}
     onClick={onClick}
     title={title}
-    className={cn(
-      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-medium transition',
-      active
-        ? 'justify-start bg-emerald-100 text-emerald-600'
-        : 'justify-end bg-orange-100 text-orange-500',
-    )}
+    className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.97]"
   >
-    <span className="grid h-6 place-items-center rounded-full bg-white px-2.5 shadow-sm">
-      {active ? 'مفعل' : 'معطل'}
-    </span>
+    <span aria-hidden className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-zinc-300')} />
+    {active ? 'مفعل' : 'معطل'}
   </button>
 );
 
@@ -1130,7 +1124,7 @@ export const ActionButtons = ({
     <button
       type="button"
       onClick={onEdit}
-      className="text-zinc-400 transition hover:text-blue-500"
+      className="text-zinc-400 transition hover:text-brand-600"
       aria-label={subject ? `تعديل ${subject}` : 'تعديل'}
     >
       <Pencil className="h-4 w-4" />

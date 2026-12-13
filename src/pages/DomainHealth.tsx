@@ -231,7 +231,7 @@ const DomainHealth = () => {
               type="button"
               onClick={() => void load({ refresh: true })}
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm transition disabled:opacity-50 sm:h-12 sm:px-5"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm transition disabled:opacity-50 sm:h-10 sm:px-5"
             >
               <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
               إعادة الفحص
@@ -277,7 +277,7 @@ const DomainHealth = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-3">
         <StatCard
           title="نطاقات مفحوصة"
           value={audit?.checked ?? 0}
@@ -309,7 +309,7 @@ const DomainHealth = () => {
         onFilterClick={toggleOnlyBroken}
       >
         {onlyBroken && (
-          <span className="inline-flex h-11 items-center rounded-2xl bg-red-50 px-4 text-sm font-medium text-red-500 sm:h-12">
+          <span className="inline-flex h-11 items-center rounded-xl bg-red-50 px-4 text-sm font-medium text-red-500 sm:h-10">
             المعطلة فقط
           </span>
         )}
@@ -378,7 +378,7 @@ const DomainHealth = () => {
                         href={`https://${row.host}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-semibold text-zinc-600 underline-offset-4 hover:text-violet-600 hover:underline"
+                        className="font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
                       >
                         {row.host}
                       </a>
@@ -422,7 +422,7 @@ const DomainHealth = () => {
                           type="button"
                           onClick={() => void repairOne(row)}
                           disabled={busy}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-600 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-3 text-xs font-medium text-white shadow-sm transition hover:bg-ink/90 disabled:opacity-50"
                         >
                           <Wrench className={busy ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} />
                           {busy ? 'جارٍ…' : 'إصلاح'}

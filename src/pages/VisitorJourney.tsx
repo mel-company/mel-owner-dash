@@ -24,6 +24,7 @@ import {
   AlertMessage,
   LoadingState,
   PageHeader,
+  Segmented,
   Pagination,
   StatusPill,
   TableShell,
@@ -74,18 +75,6 @@ const stepLook: Record<string, { icon: ReactNode; tone: StatTone }> = {
   paid: { icon: <Crown />, tone: 'amber' },
 };
 
-/** A raised, glossy tile per tone, and the soft glow in the card corner. */
-const toneTile: Record<StatTone, { tile: string; glow: string }> = {
-  blue: { tile: 'from-sky-400 to-blue-600 shadow-blue-300/60', glow: 'bg-blue-100/70' },
-  cyan: { tile: 'from-cyan-300 to-cyan-600 shadow-cyan-300/60', glow: 'bg-cyan-100/70' },
-  teal: { tile: 'from-emerald-300 to-teal-600 shadow-teal-300/60', glow: 'bg-teal-100/70' },
-  amber: { tile: 'from-amber-300 to-orange-500 shadow-orange-300/60', glow: 'bg-amber-100/70' },
-  rose: { tile: 'from-pink-400 to-rose-600 shadow-rose-300/60', glow: 'bg-rose-100/70' },
-  violet: { tile: 'from-fuchsia-400 to-violet-700 shadow-violet-300/60', glow: 'bg-violet-100/70' },
-  emerald: { tile: 'from-lime-300 to-emerald-600 shadow-emerald-300/60', glow: 'bg-emerald-100/70' },
-  slate: { tile: 'from-zinc-300 to-zinc-500 shadow-zinc-300/60', glow: 'bg-zinc-100' },
-};
-
 const lookOf = (key: string) => stepLook[key] ?? { icon: <RouteIcon />, tone: 'slate' as StatTone };
 
 /** The milestones drawn along the road in the banner. */
@@ -106,9 +95,9 @@ const percent = (part: number, whole: number) => {
 /** Green when most people carry on, amber when many stop, red when most do. */
 const keptTone = (value: number | null) => {
   if (value == null) return 'bg-zinc-100 text-zinc-500';
-  if (value >= 50) return 'bg-emerald-50 text-emerald-600';
-  if (value >= 20) return 'bg-orange-50 text-orange-500';
-  return 'bg-red-50 text-red-500';
+  if (value >= 50) return 'text-emerald-600';
+  if (value >= 20) return 'text-amber-600';
+  return 'text-red-500';
 };
 
 const errorMessage = (err: unknown, fallback: string) => {
@@ -243,7 +232,7 @@ const VisitorJourney = () => {
           <>
             من زيارة mel.iq حتى الاشتراك المدفوع
             {data && (
-              <span className="block font-semibold whitespace-nowrap text-violet-600 sm:ms-2 sm:inline">
+              <span className="block font-semibold whitespace-nowrap text-ink sm:ms-2 sm:inline">
                 من <bdi>{data.range.from}</bdi> إلى <bdi>{data.range.to}</bdi>
               </span>
             )}
@@ -256,7 +245,7 @@ const VisitorJourney = () => {
       {error && <AlertMessage>{error}</AlertMessage>}
 
       {trackingNote && (
-        <div className="flex items-center gap-3 rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-700">
+        <div className="flex items-center gap-3 rounded-2xl border border-zinc-300 bg-zinc-100 px-4 py-3 text-sm font-medium text-zinc-700">
           <Info className="h-4 w-4 shrink-0" />
           {trackingNote}
         </div>
@@ -272,8 +261,8 @@ const VisitorJourney = () => {
       <section className={cn('space-y-3 transition-opacity', loading && 'opacity-60')}>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-950 sm:text-xl">مراحل الرحلة</h2>
-            <p className="text-xs font-semibold text-zinc-500">
+            <h2 className="text-sm font-semibold text-ink">مراحل الرحلة</h2>
+            <p className="text-xs text-zinc-500">
               اضغط على مرحلة من مراحل الحسابات لعرض أصحابها في الجدول بالأسفل
             </p>
           </div>
@@ -286,7 +275,7 @@ const VisitorJourney = () => {
         />
 
         {biggestDrop && (
-          <div className="flex items-start gap-3 rounded-[1.25rem] border border-red-100 bg-red-50/70 px-4 py-3">
+          <div className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50/70 px-4 py-3">
             <GlossyTile icon={<TrendingDown />} tone="rose" className="size-10" />
             <div className="min-w-0 text-sm">
               <p className="font-semibold text-red-600">أكبر نقطة تسرّب</p>
@@ -305,8 +294,8 @@ const VisitorJourney = () => {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-950 sm:text-xl">الحسابات وأين وصلت</h2>
-            <p className="text-xs font-semibold text-zinc-500">
+            <h2 className="text-sm font-semibold text-ink">الحسابات وأين وصلت</h2>
+            <p className="text-xs text-zinc-500">
               {fmt(accounts?.total ?? 0)} حساب{filterLabel ? ` وصلوا إلى «${filterLabel}»` : ' أُنشئ في الفترة'}
             </p>
           </div>
@@ -314,7 +303,7 @@ const VisitorJourney = () => {
             <button
               type="button"
               onClick={() => chooseStep(null)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-50 px-3 text-xs font-semibold text-violet-600 hover:bg-violet-100"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-100 px-3 text-xs font-semibold text-ink hover:bg-zinc-100"
             >
               {filterLabel}
               <X className="h-3.5 w-3.5" />
@@ -351,7 +340,7 @@ const VisitorJourney = () => {
           ) : (
             <table className={cn('w-full min-w-[760px] text-sm transition-opacity', accountsLoading && 'opacity-60')}>
               <thead>
-                <tr className="border-b border-zinc-100 text-xs font-semibold text-zinc-500">
+                <tr className="border-b border-zinc-100 text-xs text-zinc-500">
                   <th className="px-5 py-4 text-right">الحساب</th>
                   <th className="px-5 py-4 text-right">المتجر</th>
                   <th className="px-5 py-4 text-right">تاريخ التسجيل</th>
@@ -372,7 +361,7 @@ const VisitorJourney = () => {
                           <UserAvatar seed={account.id} className="shadow-sm ring-2 ring-white" />
                           <div className="min-w-0">
                             <p className="truncate font-semibold text-zinc-900">{account.name?.trim() || 'بدون اسم'}</p>
-                            <p className="text-xs font-semibold text-zinc-400" dir="ltr">
+                            <p className="text-xs text-zinc-400" dir="ltr">
                               {formatPhone(account.phone)}
                             </p>
                           </div>
@@ -381,11 +370,11 @@ const VisitorJourney = () => {
                       <td className="px-5 py-3.5">
                         {account.store ? (
                           <Link to={`/dashboard/stores/${account.store.id}`} className="group block min-w-0">
-                            <p className="truncate font-medium text-zinc-800 group-hover:text-violet-600">
+                            <p className="truncate font-medium text-zinc-800 group-hover:text-ink">
                               {account.store.name || 'متجر بدون اسم'}
                             </p>
                             {account.store.subdomain && (
-                              <p className="truncate text-xs font-semibold text-zinc-400" dir="ltr">
+                              <p className="truncate text-xs text-zinc-400" dir="ltr">
                                 {account.store.subdomain}.mel.iq
                               </p>
                             )}
@@ -394,7 +383,7 @@ const VisitorJourney = () => {
                           <span className="text-xs font-medium text-zinc-400">لا يوجد متجر</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-zinc-600" dir="ltr">
+                      <td className="px-5 py-3.5 font-medium text-zinc-600" dir="ltr">
                         {formatDate(account.createdAt)}
                       </td>
                       <td className="px-5 py-3.5">
@@ -421,7 +410,7 @@ const VisitorJourney = () => {
         </TableShell>
       </section>
 
-      <Card className="gap-0 rounded-[1.5rem] py-5 shadow-sm sm:rounded-[2rem]">
+      <Card className="gap-0 rounded-2xl py-5 shadow-sm sm:rounded-2xl">
         <CardContent className="px-3 sm:px-5">
           <SectionTitle icon={<BarChart3 />} title="الزوار والحسابات يومياً" hint="بتوقيت بغداد" />
           <DailyChart data={data} />
@@ -434,23 +423,11 @@ const VisitorJourney = () => {
 };
 
 const RangeToggle = ({ value, onChange }: { value: number; onChange: (days: number) => void }) => (
-  <div className="inline-flex h-12 w-full items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100 sm:w-auto">
-    {RANGES.map((range) => (
-      <button
-        key={range.days}
-        type="button"
-        onClick={() => onChange(range.days)}
-        className={cn(
-          'h-10 flex-1 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition sm:flex-none',
-          value === range.days
-            ? 'bg-linear-to-l from-violet-700 to-fuchsia-500 text-white shadow-md shadow-violet-200'
-            : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800',
-        )}
-      >
-        {range.label}
-      </button>
-    ))}
-  </div>
+  <Segmented
+    options={RANGES.map((range) => ({ key: String(range.days), label: range.label }))}
+    value={String(value)}
+    onChange={(key) => onChange(Number(key))}
+  />
 );
 
 /**
@@ -478,8 +455,8 @@ const StepTable = ({
   ];
 
   return (
-    <div className="overflow-hidden rounded-[1.5rem] border border-zinc-100 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:rounded-[2rem]">
-      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-[11px] font-semibold text-zinc-400 md:grid">
+    <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
+      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-[11px] text-zinc-400 md:grid">
         <span>المرحلة</span>
         <span />
         <span className="text-left">العدد</span>
@@ -492,8 +469,8 @@ const StepTable = ({
         return (
           <div key={group.title}>
             <div className="flex flex-wrap items-baseline gap-x-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2 sm:px-5">
-              <span className="text-xs font-semibold text-zinc-700">{group.title}</span>
-              <span className="text-[11px] font-semibold text-zinc-400">{group.hint}</span>
+              <span className="text-xs font-medium text-zinc-700">{group.title}</span>
+              <span className="text-[11px] text-zinc-400">{group.hint}</span>
             </div>
             <ul>
               {group.rows.map((step, i) => {
@@ -515,13 +492,13 @@ const StepTable = ({
                         : {})}
                       className={cn(
                         'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 text-right transition sm:px-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] md:gap-x-4',
-                        clickable && 'cursor-pointer hover:bg-violet-50/50',
-                        isSelected && 'bg-violet-50 ring-2 ring-violet-300 ring-inset',
+                        clickable && 'cursor-pointer hover:bg-zinc-50',
+                        isSelected && 'bg-zinc-100 ring-2 ring-zinc-200 ring-inset',
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <span className="w-4 shrink-0 text-center text-[10px] font-semibold text-zinc-300">{index + 1}</span>
-                        <span className="shrink-0 text-blue-500 [&_svg]:h-4 [&_svg]:w-4">{look.icon}</span>
+                        <span className="shrink-0 text-brand-600 [&_svg]:h-4 [&_svg]:w-4">{look.icon}</span>
                         <span className="min-w-0 truncate text-sm font-medium text-zinc-800" title={step.note}>
                           {step.label}
                         </span>
@@ -531,7 +508,7 @@ const StepTable = ({
                       </span>
                       <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-zinc-100 md:order-2 md:col-span-1">
                         <span
-                          className="block h-full rounded-full bg-blue-500 transition-[width] duration-700"
+                          className="block h-full rounded-full bg-[#2a78d6] transition-[width] duration-700"
                           style={{ width: `${Math.max(step.count ? 2 : 0, (step.count / max) * 100)}%` }}
                         />
                       </span>
@@ -548,13 +525,13 @@ const StepTable = ({
                         {share != null && (
                           <>
                             <span className="ms-2 md:hidden">من الحسابات</span>
-                            <span className="text-[11px] font-semibold text-zinc-500 md:hidden" dir="ltr">
+                            <span className="text-[11px] text-zinc-500 md:hidden" dir="ltr">
                               {share}%
                             </span>
                           </>
                         )}
                       </span>
-                      <span className="hidden text-center text-xs font-semibold text-zinc-500 md:order-5 md:block" dir="ltr">
+                      <span className="hidden text-center text-xs text-zinc-500 md:order-5 md:block" dir="ltr">
                         {share == null ? '' : `${share}%`}
                       </span>
                     </Tag>
@@ -583,7 +560,7 @@ const ProgressDots = ({
       <span
         key={key}
         title={labels.get(key)?.label}
-        className={cn('h-2 w-5 rounded-full', reached.has(key) ? 'bg-blue-500' : 'bg-zinc-200')}
+        className={cn('h-2 w-5 rounded-full', reached.has(key) ? 'bg-[#2a78d6]' : 'bg-zinc-200')}
       />
     ))}
   </div>
@@ -591,12 +568,12 @@ const ProgressDots = ({
 
 const SectionTitle = ({ icon, title, hint }: { icon: ReactNode; title: string; hint: string }) => (
   <div className="mb-4 flex items-center gap-3 px-2 sm:px-0">
-    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-500 [&_svg]:h-4.5 [&_svg]:w-4.5">
+    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-ink [&_svg]:h-4.5 [&_svg]:w-4.5">
       {icon}
     </span>
     <div className="min-w-0">
       <p className="font-semibold text-zinc-950">{title}</p>
-      <p className="text-[11px] font-semibold text-zinc-400">{hint}</p>
+      <p className="text-[11px] text-zinc-400">{hint}</p>
     </div>
   </div>
 );
@@ -609,24 +586,24 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
       legend: {
         bottom: 0,
         icon: 'circle',
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
+        textStyle: { color: '#71717a', fontSize: 11, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       grid: { left: 8, right: 8, top: 16, bottom: 40, containLabel: true },
       xAxis: {
         type: 'category',
         data: points.map((p) => p.day.slice(5)),
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
-        axisLabel: { color: '#94a3b8', fontWeight: 700 },
+        axisLine: { lineStyle: { color: '#e4e4e7' } },
+        axisLabel: { color: '#a1a1aa', fontSize: 10 },
       },
       yAxis: [
         {
           type: 'value',
           minInterval: 1,
-          splitLine: { lineStyle: { color: 'rgba(148,163,184,0.18)' } },
-          axisLabel: { color: '#94a3b8', fontWeight: 600 },
+          splitLine: { show: false },
+          axisLabel: { color: '#a1a1aa', fontSize: 10 },
         },
-        { type: 'value', minInterval: 1, splitLine: { show: false }, axisLabel: { color: '#10b981', fontWeight: 600 } },
+        { type: 'value', minInterval: 1, splitLine: { show: false }, axisLabel: { color: '#a1a1aa', fontSize: 10 } },
       ],
       series: [
         {
@@ -642,8 +619,8 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: '#a855f7' },
-                { offset: 1, color: '#7c3aed' },
+                { offset: 0, color: '#5b9be6' },
+                { offset: 1, color: '#2a78d6' },
               ],
             },
           },
@@ -656,8 +633,8 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
           smooth: true,
           symbol: 'circle',
           symbolSize: 6,
-          lineStyle: { width: 3, color: '#10b981' },
-          itemStyle: { color: '#10b981' },
+          lineStyle: { width: 3, color: '#1baf7a' },
+          itemStyle: { color: '#1baf7a' },
           data: points.map((p) => p.accounts),
         },
       ],
@@ -679,9 +656,10 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
 const GlossyTile = ({ icon, tone, className }: { icon: ReactNode; tone: StatTone; className?: string }) => (
   <span
     className={cn(
-      'grid size-12 shrink-0 place-items-center rounded-2xl bg-linear-to-br text-white shadow-lg ring-1 ring-white/30 ring-inset sm:size-14',
-      '[&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-[2.2] sm:[&_svg]:h-6 sm:[&_svg]:w-6',
-      toneTile[tone].tile,
+      // Warid ops: a quiet zinc tile with an outlined icon, never a coloured gradient.
+      'grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-500',
+      '[&_svg]:h-4 [&_svg]:w-4 [&_svg]:stroke-[1.75]',
+      tone && null,
       className,
     )}
   >
@@ -706,14 +684,14 @@ const Illustrated = ({
 }) => (
   <div className={cn('flex flex-col items-center text-center', compact ? 'py-4' : 'px-6 py-10')}>
     <span aria-hidden className={cn('relative grid place-items-center', compact ? 'size-24' : 'size-36')}>
-      <span className="absolute inset-0 rounded-full border border-violet-200/60" />
-      <span className="absolute inset-[14%] rounded-full border border-dashed border-violet-300/70" />
-      <span className="absolute inset-[26%] rounded-full bg-linear-to-br from-violet-400/40 via-fuchsia-300/30 to-cyan-300/30 blur-xl" />
-      <span className="absolute top-[12%] right-[18%] size-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_rgba(232,121,249,0.9)]" />
-      <span className="absolute bottom-[16%] left-[14%] size-1.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
+      <span className="absolute inset-0 rounded-full border border-zinc-300/60" />
+      <span className="absolute inset-[14%] rounded-full border border-dashed border-zinc-300/70" />
+      <span className="absolute inset-[26%] rounded-full bg-linear-to-br from-sky-400/40 via-sky-300/30 to-sky-300/30 blur-xl" />
+      <span className="absolute top-[12%] right-[18%] size-2 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(96,165,250,0.9)]" />
+      <span className="absolute bottom-[16%] left-[14%] size-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
       <span
         className={cn(
-          'relative grid place-items-center rounded-2xl bg-white/70 text-violet-600 shadow-[0_12px_30px_rgba(124,58,237,0.25)] ring-1 ring-white backdrop-blur-md',
+          'relative grid place-items-center rounded-2xl bg-white/70 text-ink shadow-[0_12px_30px_rgba(42,120,214,0.25)] ring-1 ring-white backdrop-blur-md',
           compact ? 'size-11 [&_svg]:h-5 [&_svg]:w-5' : 'size-16 [&_svg]:h-7 [&_svg]:w-7',
         )}
       >
@@ -721,7 +699,7 @@ const Illustrated = ({
       </span>
     </span>
     <p className={cn('mt-4 font-semibold text-zinc-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
-    {hint && <p className="mt-1 max-w-xs text-xs font-semibold text-zinc-400">{hint}</p>}
+    {hint && <p className="mt-1 max-w-xs text-xs text-zinc-400">{hint}</p>}
   </div>
 );
 
@@ -806,8 +784,8 @@ const FunnelRibbon = ({ values }: { values: number[] }) => {
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
         <linearGradient id="journey-ribbon" x1="1" x2="0" y1="0" y2="0">
-          <stop offset="0" stopColor="#a78bfa" />
-          <stop offset="0.5" stopColor="#d946ef" />
+          <stop offset="0" stopColor="#60a5fa" />
+          <stop offset="0.5" stopColor="#2a78d6" />
           <stop offset="1" stopColor="#22d3ee" />
         </linearGradient>
         <linearGradient id="journey-sheen" x1="0" x2="0" y1="0" y2="1">
@@ -888,14 +866,14 @@ const JourneyBanner = ({
   return (
     <section
       className={cn(
-        'relative isolate overflow-hidden rounded-[1.5rem] bg-[#0c0a1f] p-5 text-white shadow-[0_20px_50px_rgba(15,10,40,0.22)] sm:rounded-[2rem] sm:p-7',
+        'relative isolate overflow-hidden rounded-2xl bg-[#0b1220] p-5 text-white sm:p-7',
         className,
       )}
     >
       {/* Mesh light and a faint grid that fades toward the edges. */}
-      <span aria-hidden className="absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-violet-600/40 blur-3xl" />
-      <span aria-hidden className="absolute -bottom-40 left-1/4 -z-10 size-96 rounded-full bg-fuchsia-500/25 blur-3xl" />
-      <span aria-hidden className="absolute -top-20 -left-24 -z-10 size-72 rounded-full bg-cyan-400/20 blur-3xl" />
+      <span aria-hidden className="absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-sky-500/25 blur-3xl" />
+      <span aria-hidden className="absolute -bottom-40 left-1/4 -z-10 size-96 rounded-full bg-sky-500/25 blur-3xl" />
+      <span aria-hidden className="absolute -top-20 -left-24 -z-10 size-72 rounded-full bg-sky-400/20 blur-3xl" />
       <span
         aria-hidden
         className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black_35%,transparent_80%)] bg-size-[32px_32px]"
@@ -903,7 +881,7 @@ const JourneyBanner = ({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-violet-200 ring-1 ring-white/15">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-zinc-300 ring-1 ring-white/15">
             <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
             من أول زيارة إلى أول دفعة
           </p>
@@ -911,7 +889,7 @@ const JourneyBanner = ({
         </div>
         <div className="rounded-2xl bg-white/10 px-4 py-2.5 text-center ring-1 ring-white/15 backdrop-blur-md">
           <p
-            className="bg-linear-to-l from-fuchsia-300 to-cyan-300 bg-clip-text text-2xl leading-none font-semibold text-transparent"
+            className="bg-linear-to-l from-sky-300 to-sky-300 bg-clip-text text-2xl leading-none font-semibold text-transparent"
             dir="ltr"
           >
             {signupRate == null ? '—' : `${signupRate}%`}

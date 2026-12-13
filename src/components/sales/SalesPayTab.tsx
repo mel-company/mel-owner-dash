@@ -234,7 +234,7 @@ export const SalesPayTab = () => {
                   <td className="px-5 py-3 font-semibold tabular-nums text-zinc-950">{money(row.total)}</td>
                   <td className="px-5 py-3">
                     {row.payout ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
                         حُوّل {money(row.payout.amount)}
                       </span>
                     ) : (
@@ -266,7 +266,7 @@ export const SalesPayTab = () => {
                         type="button"
                         disabled={isFuture}
                         onClick={() => openPay(row)}
-                        className="h-8 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                        className="h-8 rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
                       >
                         تحويل
                       </button>
@@ -303,16 +303,16 @@ export const SalesPayTab = () => {
               <div>
                 <span className="mb-2 block text-sm font-medium text-zinc-700">الإيصال</span>
                 {invoice ? (
-                  <div className="flex h-12 items-center gap-2 rounded-2xl border border-zinc-200 px-4">
+                  <div className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 px-4">
                     <FileText className="h-4 w-4 shrink-0 text-zinc-400" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-700" dir="ltr">{invoice.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-700" dir="ltr">{invoice.name}</span>
                     <button type="button" onClick={() => setInvoice(null)} className="text-xs font-medium text-red-600 hover:underline">إزالة</button>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => invoiceInput.current?.click()}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
                   >
                     <Paperclip className="h-4 w-4" />
                     رفع صورة أو PDF
@@ -349,7 +349,7 @@ export const SalesPayTab = () => {
           onClose={() => setDetail(null)}
         >
           {detail.payout && (
-            <p className="mb-4 rounded-2xl bg-zinc-50 p-3 text-xs font-semibold text-zinc-500">
+            <p className="mb-4 rounded-2xl bg-zinc-50 p-3 text-xs text-zinc-500">
               هذا الشهر محوّل: المبالغ المسجلة عند التحويل لا تتغير. القائمة أدناه حسب النسبة الحالية.
             </p>
           )}

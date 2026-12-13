@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Pencil, Plus, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
+import { Pencil, Plus, Trash2, Users } from 'lucide-react';
 import {
   AlertMessage,
   DrawerFooter,
@@ -12,7 +12,7 @@ import {
   PrimaryActionButton,
   SelectField,
   SideDrawer,
-  StatCard,
+  StatStrip,
   StatusPill,
   StatusToggle,
   TableShell,
@@ -282,56 +282,31 @@ const Employees = () => {
     <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="ادارة الموظفين"
-        description={<>هناك <span className="font-semibold text-violet-600">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
+        description={<>هناك <span className="font-semibold text-ink">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
         icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" />}
         action={(
           <PrimaryActionButton onClick={openCreateDrawer}>
+            <Plus className="h-4 w-4" />
             اضافة موظف جديد
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-white/20">
-              <Plus className="h-4 w-4" />
-            </span>
           </PrimaryActionButton>
         )}
       />
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-[1fr_1fr_1.4fr]">
-        <StatCard
-          title="أجمالي الموظفين"
-          value={(total ?? employees.length).toLocaleString()}
-          icon={<Users />}
-          tone="blue"
-          hint={null}
-        />
-        <StatCard
-          title="الموظفين الفعالين"
-          value={activeCount}
-          icon={<ShieldCheck />}
-          tone="amber"
-          hint={null}
-        />
-        <div className="flex min-h-[72px] items-center justify-between gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.04)] ring-1 ring-zinc-100 sm:col-span-2 sm:min-h-[78px] sm:gap-4 sm:rounded-[1.45rem] sm:px-5 sm:py-4 xl:col-span-1">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-500 shadow-lg shadow-emerald-100 sm:h-12 sm:w-12">
-            <UserRound className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <div className="min-w-0 flex-1 text-right">
-            <p className="text-xs font-semibold text-zinc-700 sm:text-sm">أعداد الموظفين حسب دور</p>
-            <div className="mt-2 flex flex-wrap items-center justify-end gap-2 sm:gap-3" dir="ltr">
-              <RoleCount label="دعم فني" value={roleCounts.support} className="text-pink-500" />
-              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
-              <RoleCount label="مطور" value={roleCounts.developer} className="text-emerald-500" />
-              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
-              <RoleCount label="المالك" value={roleCounts.owner} className="text-amber-500" />
-              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
-              <RoleCount label="موظف" value={roleCounts.employee} className="text-sky-500" />
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatStrip
+        cols={5}
+        items={[
+          { label: 'إجمالي الموظفين', value: (total ?? employees.length).toLocaleString('en-US') },
+          { label: 'الموظفون الفعّالون', value: activeCount.toLocaleString('en-US') },
+          { label: 'موظفون', value: roleCounts.employee.toLocaleString('en-US') },
+          { label: 'دعم فني', value: roleCounts.support.toLocaleString('en-US') },
+          { label: 'مطورون', value: roleCounts.developer.toLocaleString('en-US'), sub: `المالك ${roleCounts.owner}` },
+        ]}
+      />
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-semibold text-zinc-900 sm:text-xl">
+        <h2 className="text-sm font-semibold text-ink">
           {search || filterCount > 0 ? 'نتائج البحث والفلاتر' : 'جميع الموظفين'}
         </h2>
 
@@ -344,7 +319,7 @@ const Employees = () => {
             }}
             className={cn(
               'view-button relative inline-flex items-center justify-center gap-2',
-              filterCount > 0 && 'border-violet-300 bg-violet-600 text-white'
+              filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-ink'
             )}
           >
             الفلاتر
@@ -356,9 +331,6 @@ const Employees = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-medium text-cyan-500 sm:h-10 sm:px-5">
-              البحث
-            </button>
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
               <input
                 value={search}
@@ -367,7 +339,7 @@ const Employees = () => {
                   setPage(1);
                 }}
                 placeholder="ابحث عن الموظفين"
-                className="h-9 w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm font-semibold outline-none placeholder:text-zinc-400 sm:h-10"
+                className="h-9 w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm outline-none placeholder:text-zinc-400 sm:h-10"
                 dir="rtl"
               />
             </div>
@@ -414,14 +386,14 @@ const Employees = () => {
                   <tr key={employee.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-semibold text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           {String((currentPage - 1) * pageSize + index + 1).padStart(2, '0')}
                         </span>
                         <UserAvatar team seed={employee.id} src={employee.avatar} className="size-9" />
                         <span className="font-semibold text-zinc-950">{employee.name}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-4 font-semibold text-zinc-600" dir="ltr">
+                    <td className="px-5 py-4 font-medium text-zinc-600" dir="ltr">
                       {formatPhone(employee.phone)}
                     </td>
                     <td className="px-5 py-4 text-zinc-600">{formatDisplayDate(employee.createdAt)}</td>
@@ -436,7 +408,7 @@ const Employees = () => {
                         <button
                           type="button"
                           onClick={() => openEditDrawer(employee)}
-                          className="text-zinc-400 transition hover:text-blue-500"
+                          className="text-zinc-400 transition hover:text-brand-600"
                           aria-label="تعديل"
                         >
                           <Pencil className="h-4 w-4" />
@@ -500,12 +472,12 @@ const Employees = () => {
                   value={formData.email}
                   placeholder="Faisal@alphabet.com"
                   onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
-                  className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-zinc-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
                 />
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-zinc-700">رقم الهاتف</label>
-                <div className="flex h-12 items-center rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+                <div className="flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 shadow-sm">
                   <span className="ml-3 flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
                     🇮🇶 +964
                   </span>
@@ -513,7 +485,7 @@ const Employees = () => {
                     value={formData.phone}
                     placeholder="771 345 1330"
                     onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-                    className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-zinc-400"
+                    className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400"
                   />
                 </div>
               </div>
@@ -545,7 +517,7 @@ const Employees = () => {
                   }))}
                   className={cn(
                     'flex h-11 w-24 items-center rounded-full p-1 text-xs font-semibold transition',
-                    formData.status === 'active' ? 'justify-start bg-teal-100 text-teal-600' : 'justify-end bg-zinc-100 text-zinc-500'
+                    formData.status === 'active' ? 'justify-start bg-teal-100 text-zinc-700' : 'justify-end bg-zinc-100 text-zinc-500'
                   )}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow">
@@ -559,7 +531,7 @@ const Employees = () => {
                     type="checkbox"
                     checked={formData.mustChangePassword}
                     onChange={(event) => setFormData((current) => ({ ...current, mustChangePassword: event.target.checked }))}
-                    className="h-4 w-4 rounded border-zinc-300 text-violet-600 focus:ring-violet-200"
+                    className="h-4 w-4 rounded border-zinc-300 text-ink focus:ring-zinc-200"
                   />
                   يجب تغيير كلمة المرور
                 </label>
@@ -585,7 +557,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600"
+                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600"
               >
                 الغاء
               </button>
@@ -596,7 +568,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white shadow-lg shadow-violet-200"
+                className="h-10 rounded-xl bg-ink px-4 text-sm font-medium text-white hover:bg-ink/90 active:scale-[0.97]"
               >
                 تطبيق الفلاتر
               </button>
@@ -667,13 +639,6 @@ const Employees = () => {
   );
 };
 
-const RoleCount = ({ label, value, className }: { label: string; value: number; className: string }) => (
-  <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-950" dir="ltr">
-    <span className={cn('text-xs font-medium', className)}>{label}</span>
-    <span>{value}</span>
-  </div>
-);
-
 const ConfirmNameModal = ({
   accent,
   title,
@@ -704,14 +669,14 @@ const ConfirmNameModal = ({
 
   return (
     <ModalOverlay onClose={onClose} locked={busy} className="grid place-items-end bg-black/70 p-3 sm:place-items-center sm:p-6">
-      <div role="alertdialog" aria-modal="true" className="modal-panel max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-[1.5rem] bg-white p-5 text-center shadow-2xl sm:rounded-[2rem] sm:p-8">
+      <div role="alertdialog" aria-modal="true" className="modal-panel max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 text-center shadow-2xl sm:rounded-2xl sm:p-8">
         <div className={cn('mx-auto mb-6 flex min-h-36 max-w-sm items-center justify-center rounded-[1.5rem] p-4 sm:mb-8 sm:min-h-44 sm:rounded-[2rem] sm:p-6', previewBg)}>
           <div className="w-full rounded-3xl bg-white p-4 text-right shadow-sm sm:p-5">
             <div className="flex items-center gap-3">
               <UserAvatar team seed={employee.id} src={employee.avatar} className="size-12" />
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold text-zinc-950 sm:text-lg">{employee.name}</p>
-                <p className="mt-1 text-sm font-semibold text-violet-600">{getRoleMeta(employee.role).label}</p>
+                <p className="mt-1 text-sm font-semibold text-ink">{getRoleMeta(employee.role).label}</p>
                 <p className="mt-1 text-xs font-medium text-zinc-400">
                   تاريخ الانشاء {formatDisplayDate(employee.createdAt)}
                 </p>
@@ -721,12 +686,12 @@ const ConfirmNameModal = ({
         </div>
 
         <h2 className={cn('text-xl font-semibold sm:text-3xl', titleColor)}>{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-zinc-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
+        <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-7 text-zinc-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
         <p className="mt-3 text-xs font-medium text-zinc-400">
           اكتب الاسم بالضبط:{' '}
           <button
             type="button"
-            className="font-semibold text-violet-600 underline-offset-2 hover:underline"
+            className="font-semibold text-ink underline-offset-2 hover:underline"
             onClick={() => onChange(employee.name || '')}
           >
             {employee.name}
@@ -741,14 +706,14 @@ const ConfirmNameModal = ({
             'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-medium outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
             showMismatch
               ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-              : 'border-zinc-200 focus:border-violet-300 focus:ring-violet-100',
+              : 'border-zinc-200 focus:border-zinc-300 focus:ring-zinc-200',
           )}
         />
         {showMismatch && (
           <p className="mt-2 text-xs font-medium text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
         )}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <ModalCancelButton disabled={busy} className="h-12 rounded-2xl bg-zinc-100 text-base font-semibold text-zinc-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
+          <ModalCancelButton disabled={busy} className="h-10 rounded-xl bg-zinc-100 text-base font-medium text-zinc-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
           <button
             type="button"
             onClick={() => void run(onConfirm)}

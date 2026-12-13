@@ -77,16 +77,16 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="avatar-picker-title"
-        className="modal-panel max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[1.5rem] bg-white p-5 text-right shadow-2xl sm:rounded-[2rem] sm:p-7"
+        className="modal-panel max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 text-right shadow-2xl sm:rounded-2xl sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <UserAvatar team seed={user?.id} src={current} className="size-14 ring-4 ring-violet-50" />
+            <UserAvatar team seed={user?.id} src={current} className="size-14 ring-4 ring-zinc-200" />
             <div>
               <h2 id="avatar-picker-title" className="text-lg font-semibold text-zinc-950">
                 صورتك الشخصية
               </h2>
-              <p className="text-xs font-semibold text-zinc-500">تظهر لفريق ميل في لوحة الإدارة</p>
+              <p className="text-xs text-zinc-500">تظهر لفريق ميل في لوحة الإدارة</p>
             </div>
           </div>
           <button
@@ -99,7 +99,7 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
           </button>
         </div>
 
-        <p className="mt-6 mb-3 text-sm font-semibold text-zinc-700">اختر صورة</p>
+        <p className="mt-6 mb-3 text-sm font-medium text-zinc-700">اختر صورة</p>
         <div className="grid grid-cols-5 gap-2.5 sm:gap-3">
           {ADMIN_AVATARS.map((src, index) => {
             const preset = index + 1;
@@ -114,18 +114,18 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
                 aria-pressed={selected}
                 className={cn(
                   'relative aspect-square rounded-full transition disabled:opacity-60',
-                  selected ? 'ring-4 ring-violet-500 ring-offset-2' : 'hover:scale-105 hover:ring-2 hover:ring-violet-200',
+                  selected ? 'ring-4 ring-zinc-400 ring-offset-2' : 'hover:scale-105 hover:ring-2 hover:ring-zinc-200',
                 )}
               >
                 <img src={src} alt="" className="size-full rounded-full object-cover" draggable={false} />
                 {selected && (
-                  <span className="absolute -bottom-1 -left-1 grid size-6 place-items-center rounded-full bg-violet-600 text-white ring-2 ring-white">
+                  <span className="absolute -bottom-1 -left-1 grid size-6 place-items-center rounded-full bg-ink text-white ring-2 ring-white">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 )}
                 {busy === `preset:${preset}` && (
                   <span className="absolute inset-0 grid place-items-center rounded-full bg-white/60">
-                    <span className="size-5 animate-spin rounded-full border-2 border-violet-600 border-t-transparent" />
+                    <span className="size-5 animate-spin rounded-full border-2 border-ink border-t-transparent" />
                   </span>
                 )}
               </button>
@@ -146,7 +146,7 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
             type="button"
             disabled={!!busy}
             onClick={() => fileRef.current?.click()}
-            className="h-12 gap-2 rounded-2xl bg-violet-600 text-sm font-semibold text-white hover:bg-violet-700"
+            className="h-10 gap-2 rounded-xl bg-ink text-sm font-semibold text-white hover:bg-ink/90"
           >
             {busy === 'upload' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />}
             {busy === 'upload' ? 'جاري الرفع...' : hasPhoto ? 'رفع صورة أخرى' : 'رفع صورة من جهازك'}
@@ -156,13 +156,13 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
             variant="secondary"
             disabled={!!busy || !current}
             onClick={() => void run('reset', () => systemAuthService.resetAvatar())}
-            className="h-12 gap-2 rounded-2xl text-sm font-semibold"
+            className="h-10 gap-2 rounded-xl text-sm font-semibold"
           >
             <RotateCcw className="h-4 w-4" />
             الصورة الافتراضية
           </Button>
         </div>
-        <p className="mt-2 text-[11px] font-semibold text-zinc-400">JPG أو PNG أو WebP، حتى 3 ميغابايت</p>
+        <p className="mt-2 text-[11px] text-zinc-400">JPG أو PNG أو WebP، حتى 3 ميغابايت</p>
 
         {error && (
           <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600" role="alert">

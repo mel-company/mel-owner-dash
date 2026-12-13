@@ -69,18 +69,18 @@ export default function SimpleMap({
     const intensity = (item.orderCount / maxValue) * 100;
     
     if (isSelected(item)) {
-      return type === 'country' ? 'bg-purple-600' : type === 'state' ? 'bg-indigo-600' : 'bg-green-600';
+      return type === 'country' ? 'bg-[#2a78d6]' : type === 'state' ? 'bg-[#5b9be6]' : 'bg-green-600';
     }
     
     if (isHover) {
-      return type === 'country' ? 'bg-purple-400' : type === 'state' ? 'bg-indigo-400' : 'bg-green-400';
+      return type === 'country' ? 'bg-sky-400' : type === 'state' ? 'bg-indigo-400' : 'bg-green-400';
     }
 
     if (type === 'country') {
-      return intensity > 70 ? 'bg-purple-300' : intensity > 40 ? 'bg-purple-200' : 'bg-purple-100';
+      return intensity > 70 ? 'bg-sky-300' : intensity > 40 ? 'bg-zinc-100' : 'bg-zinc-100';
     }
     if (type === 'state') {
-      return intensity > 70 ? 'bg-indigo-300' : intensity > 40 ? 'bg-indigo-200' : 'bg-indigo-100';
+      return intensity > 70 ? 'bg-indigo-300' : intensity > 40 ? 'bg-zinc-100' : 'bg-zinc-100';
     }
     return intensity > 70 ? 'bg-green-300' : intensity > 40 ? 'bg-green-200' : 'bg-green-100';
   };
@@ -110,14 +110,14 @@ export default function SimpleMap({
               onMouseLeave={() => setHoveredItem(null)}
               className={`
                 relative rounded-lg p-4 border-2 transition-all duration-200 cursor-pointer
-                ${selected ? 'border-indigo-600 shadow-lg scale-105' : 'border-gray-300 shadow-sm hover:shadow-md'}
+                ${selected ? 'border-ink shadow-lg scale-105' : 'border-gray-300 shadow-sm hover:shadow-md'}
                 ${getColor(item, isHover)}
-                ${selected ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}
+                ${selected ? 'ring-2 ring-zinc-400 ring-offset-2' : ''}
               `}
             >
               {selected && (
                 <div className="absolute top-2 right-2">
-                  <div className="w-3 h-3 bg-indigo-600 rounded-full"></div>
+                  <div className="w-3 h-3 bg-ink rounded-full"></div>
                 </div>
               )}
               

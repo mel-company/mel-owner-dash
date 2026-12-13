@@ -159,6 +159,10 @@
   .search-chip {
     @apply flex w-full items-center gap-2 rounded-xl border border-zinc-200 bg-white transition focus-within:border-zinc-300 focus-within:ring-4 focus-within:ring-zinc-100 sm:w-auto sm:min-w-[240px];
   }
+
+  .search-chip input {
+    @apply h-8 text-[13px] font-normal;
+  }
 }
 
 /*
@@ -529,5 +533,32 @@
   .drawer-panel,
   .drawer-panel-side {
     animation: none !important;
+  }
+}
+
+/*
+ * A grid of StatCards reads as one hairline panel (Warid ops stat row).
+ * Unlayered so it wins over the cards' own border and radius utilities.
+ */
+.stat-grid {
+  gap: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgb(228 228 231 / 0.8);
+  border-radius: 1rem;
+  background: #fff;
+}
+.stat-grid > * {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+@media (min-width: 768px) {
+  .stat-grid > * + * {
+    border-inline-start: 1px solid #f4f4f5 !important;
+  }
+}
+@media (max-width: 767px) {
+  .stat-grid > * {
+    border-bottom: 1px solid #f4f4f5 !important;
   }
 }
