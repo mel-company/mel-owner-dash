@@ -813,10 +813,10 @@ const FilterSelect = ({
       onChange(event.target.value);
       onPick?.();
     }}
-    className={`h-11 rounded-2xl px-4 text-sm font-medium shadow-sm ring-1 outline-none transition ${
+    className={`h-9 rounded-xl border px-3 text-xs font-medium outline-none transition ${
       value
-        ? 'bg-zinc-100 text-ink ring-zinc-200'
-        : 'bg-white text-zinc-700 ring-zinc-100'
+        ? 'border-zinc-300 bg-zinc-100 text-ink'
+        : 'border-zinc-200 bg-white text-zinc-700'
     }`}
   >
     {options.map((option) => (

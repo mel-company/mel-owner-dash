@@ -574,3 +574,24 @@
   height: 2.125rem !important;
   font-size: 13px !important;
 }
+
+/*
+ * Every dropdown draws one chevron, on the reading end (left in RTL), with room
+ * between it and the text. Native arrows sat flush against the edge in RTL and
+ * some fields drew a second icon on top. Unlayered so it beats px-* utilities.
+ */
+select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 14px 14px;
+  background-position: left 0.625rem center;
+  padding-left: 2rem !important;
+  padding-right: 0.75rem !important;
+}
+select:not([multiple]):where([dir='ltr'], [dir='ltr'] *) {
+  background-position: right 0.625rem center;
+  padding-left: 0.75rem !important;
+  padding-right: 2rem !important;
+}

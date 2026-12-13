@@ -636,7 +636,7 @@ const FinancialAi = () => {
             setSort(event.target.value as typeof sort);
             setPage(1);
           }}
-          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
+          className="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
         >
           <option value="cost">الأعلى كلفة</option>
           <option value="revenue">الأعلى إيراداً</option>
@@ -741,7 +741,7 @@ const FinancialAi = () => {
             setPurchaseStatus(event.target.value);
             setPurchasePage(1);
           }}
-          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
+          className="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
         >
           <option value="">جميع الحالات</option>
           <option value="PAID">مدفوع</option>

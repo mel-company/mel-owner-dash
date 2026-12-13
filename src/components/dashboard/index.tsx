@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent} from '@/components/ui/card';
@@ -559,7 +559,7 @@ export const Pagination = ({
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="h-7 rounded-md border border-zinc-200 bg-white px-2 font-medium text-zinc-700 outline-none"
+          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 font-medium text-zinc-700 outline-none"
         >
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
@@ -900,7 +900,6 @@ export const SelectField = ({ label, value, options, onChange, required }: { lab
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
     </div>
   </div>
 );

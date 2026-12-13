@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -871,7 +870,7 @@ const TicketTable = ({
           <select
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-8 rounded-xl border border-zinc-300 bg-white px-3 font-medium text-ink outline-none"
+            className="h-8 rounded-xl border border-zinc-200 bg-white px-3 font-medium text-zinc-700 outline-none"
           >
             {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
@@ -1359,7 +1358,6 @@ const SelectField = ({ label, value, options, placeholder, onChange, disabled }:
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
     </div>
   </div>
 );
