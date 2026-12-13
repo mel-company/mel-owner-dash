@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { ReactNode } from 'react';
 import { systemAuthService } from '../services/systemAuthService';
 
-export type UserRole = 'owner' | 'employee' | 'support' | 'developer';
+export type UserRole = 'owner' | 'employee' | 'support' | 'developer' | 'accountant';
 
 export interface User {
   id: string;
@@ -27,6 +27,7 @@ const roleMap: Record<string, UserRole> = {
   OWNER: 'owner',
   EMPLOYEE: 'employee',
   SUPPORT: 'support',
+  ACCOUNTANT: 'accountant',
 };
 
 /**

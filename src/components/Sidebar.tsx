@@ -13,7 +13,7 @@ type AppMenuItem = {
   path: string;
   label: string;
   icon: string;
-  roles: Array<'owner' | 'employee' | 'support' | 'developer'>;
+  roles: Array<'owner' | 'employee' | 'support' | 'developer' | 'accountant'>;
   section: 'system' | 'user';
   badge?: string;
   dynamicBadge?: 'support-unread';
@@ -24,6 +24,7 @@ type AppMenuItem = {
 const menuItems: AppMenuItem[] = [
   { path: '/dashboard', label: 'لوحة التحكم', icon: '/sidebar/icon-dashboard.svg', roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
   { path: '/dashboard/journey', label: 'رحلة الزوار', icon: '/sidebar/icon-journey.svg', roles: ['owner'], section: 'system' },
+  { path: '/dashboard/partners', label: 'شركاء ميل', icon: '/sidebar/icon-employees.svg', roles: ['owner', 'accountant'], section: 'system' },
   { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
   { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
   { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: '/sidebar/icon-accounting.svg', roles: ['owner', 'employee'], section: 'system', flipIcon: true },
@@ -78,7 +79,7 @@ const AppSidebar = () => {
   };
 
   const items = menuItems.filter((item) =>
-    item.roles.includes(user?.role as 'owner' | 'employee' | 'support' | 'developer')
+    item.roles.includes(user?.role as AppMenuItem['roles'][number])
   );
   const systemItems = items.filter((i) => i.section === 'system');
   const userItems = items.filter((i) => i.section === 'user');

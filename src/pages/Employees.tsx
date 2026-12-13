@@ -64,6 +64,7 @@ const roleOptions = [
   { value: EmployeeRoleEnum.OWNER, label: 'المالك', tone: 'amber' as const },
   { value: EmployeeRoleEnum.DEVELOPER, label: 'مطور', tone: 'green' as const },
   { value: EmployeeRoleEnum.SUPPORT, label: 'دعم فني', tone: 'red' as const },
+  { value: EmployeeRoleEnum.ACCOUNTANT, label: 'محاسب', tone: 'blue' as const },
 ];
 
 const formRoleOptions = [
@@ -71,9 +72,10 @@ const formRoleOptions = [
   { value: 'EMPLOYEE', label: 'موظف' },
   { value: 'DEVELOPER', label: 'مطور' },
   { value: 'SUPPORT', label: 'دعم فني' },
+  { value: 'ACCOUNTANT', label: 'محاسب' },
 ] as const;
 
-const VALID_ROLES = new Set<string>(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT']);
+const VALID_ROLES = new Set<string>(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
 
 const Employees = () => {
   const [employees, setEmployees] = useState<SystemEmployee[]>([]);

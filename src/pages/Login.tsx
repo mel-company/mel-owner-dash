@@ -7,6 +7,7 @@ import BrandLogo from '../components/BrandLogo';
 const homeForRole = (role: UserRole) => {
   if (role === 'developer') return '/dashboard/developer';
   if (role === 'support') return '/dashboard/support';
+  if (role === 'accountant') return '/dashboard/partners';
   return '/dashboard';
 };
 
