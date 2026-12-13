@@ -5,6 +5,7 @@ import {
   Download,
   FileText,
   Headphones,
+  Link2,
   Mail,
   MessageCircle,
   Paperclip,
@@ -14,7 +15,6 @@ import {
   Send,
   SlidersHorizontal,
   Trash2,
-  UserRound,
   X,
 } from 'lucide-react';
 import {
@@ -48,6 +48,7 @@ import {
   EmptyState,
 } from '@/components/dashboard';
 import { useModalClose, usePending } from '@/components/dashboard/modal-state';
+import { UserAvatar } from '@/components/UserAvatar';
 import { cn } from '@/lib/utils';
 
 type TicketFilters = {
@@ -660,25 +661,27 @@ const LandingContactActions = ({ ticketId, hasPhone }: { ticketId: string; hasPh
   };
 
   return (
-    <div className="space-y-2 pt-1">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="mt-4 space-y-2">
+      <div className="grid grid-cols-2 gap-2">
         {hasPhone && (
           <button
             type="button"
             disabled={busy}
             onClick={openWhatsApp}
-            className="h-8 flex-1 whitespace-nowrap rounded-xl bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60"
           >
-            {busy ? '...' : 'إرسال الرابط عبر واتساب'}
+            <MessageCircle className="size-4 text-emerald-600" strokeWidth={1.75} />
+            {busy ? '...' : 'واتساب'}
           </button>
         )}
         <button
           type="button"
           disabled={busy}
           onClick={copyChatLink}
-          className="h-8 flex-1 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+          className={cn("inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-60", !hasPhone && "col-span-2")}
         >
-          {copied ? 'تم النسخ' : 'نسخ رابط المحادثة'}
+          <Link2 className="size-4 text-zinc-400" strokeWidth={1.75} />
+          {copied ? 'تم النسخ' : 'نسخ الرابط'}
         </button>
       </div>
       {chatUrl && (
@@ -978,17 +981,19 @@ const TicketDetailsDrawer = ({
 
   return (
     <ModalOverlay onClose={onClose} className="bg-zinc-900/30 backdrop-blur-[2px]">
-      <div role="dialog" aria-modal="true" className="drawer-panel-side fixed inset-y-0 left-0 z-10000 flex h-dvh w-full max-w-5xl flex-col overflow-hidden bg-white shadow-2xl">
-        {/* Header: what the ticket is, in one line, and the close button. */}
+      <div role="dialog" aria-modal="true" className="drawer-panel-side fixed inset-y-0 left-0 z-10000 flex w-full max-w-5xl flex-col overflow-hidden bg-white shadow-2xl sm:inset-y-3 sm:left-3 sm:w-[calc(100%-1.5rem)] sm:rounded-3xl sm:ring-1 sm:ring-zinc-200/70">
+        {/* Header: what the ticket is, and its state at a glance. */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-zinc-100 px-6 py-5">
           <div className="min-w-0 text-right">
-            <p className="text-xs text-zinc-400" dir="ltr">#{ticket.id.slice(0, 8)}</p>
-            <h2 className="mt-0.5 truncate text-lg font-semibold text-ink">{ticket.title || ticket.contactName || 'تذكرة دعم'}</h2>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
-              <StatusBadge status={ticket.status} />
-              <PriorityMeter priority={ticket.priority} />
-              <span>{departmentLabel}</span>
-              {ticket.createdAt && <span className="tabular-nums">{formatDate(ticket.createdAt)}</span>}
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-lg font-semibold text-ink">{ticket.title || ticket.contactName || 'تذكرة دعم'}</h2>
+              <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500" dir="ltr">#{ticket.id.slice(0, 8)}</span>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+              <MetaChip><StatusBadge status={ticket.status} /></MetaChip>
+              <MetaChip><PriorityMeter priority={ticket.priority} /></MetaChip>
+              <MetaChip>{departmentLabel}</MetaChip>
+              {ticket.createdAt && <MetaChip><span className="tabular-nums">{formatDate(ticket.createdAt)}</span></MetaChip>}
             </div>
           </div>
           <ModalCloseX onClose={onClose} />
@@ -997,64 +1002,86 @@ const TicketDetailsDrawer = ({
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_300px] lg:overflow-hidden">
           {/* Conversation: the main column. */}
           <section className="flex min-h-[60dvh] flex-col lg:min-h-0">
-            <div ref={threadRef} className="chat-wallpaper flex-1 space-y-4 overflow-y-auto px-6 py-5 [scrollbar-width:thin]">
-              {messages.map((message) => {
+            <div ref={threadRef} className="chat-wallpaper flex-1 overflow-y-auto px-6 py-6 [scrollbar-width:thin]">
+              {messages.map((message, index) => {
                 const isStoreSide = message.senderType === 'STORE_USER' || message.senderType === 'CUSTOMER' || message.senderType === 'USER';
                 const senderName = getMessageSenderName(message);
                 const text = message.content || message.message || '';
                 const messageAttachments = message.attachments || [];
+                const previous = messages[index - 1];
+                const senderKey = (m: SupportMessage) => `${m.senderType}:${m.senderId ?? m.storeUserId ?? ''}`;
+                const sameRun = previous && senderKey(previous) === senderKey(message)
+                  && new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime() < 5 * 60_000;
+                const newDay = !previous || new Date(previous.createdAt).toDateString() !== new Date(message.createdAt).toDateString();
+                const avatarSeed = message.senderId || message.storeUserId || ticket.contactEmail || ticket.id;
 
                 return (
-                  <div key={message.id} className={cn('flex max-w-[78%] flex-col gap-1', isStoreSide ? 'mr-auto items-end' : 'ml-auto items-start')}>
-                    <div className="flex items-center gap-2 px-1 text-[11px] text-zinc-400">
-                      {senderName && <span className="font-medium text-zinc-600">{senderName}</span>}
-                      <span className="tabular-nums">{formatTime(message.createdAt)}</span>
-                    </div>
-                    <div
-                      className={cn(
-                        'w-fit max-w-full rounded-2xl px-4 py-3 text-[13px] leading-6',
-                        isStoreSide ? 'rounded-tl-md bg-white text-zinc-800 ring-1 ring-zinc-200/80' : 'rounded-tr-md bg-zinc-100 text-zinc-900 ring-1 ring-zinc-200',
-                      )}
-                    >
-                      {text ? <p className="whitespace-pre-wrap break-words">{text}</p> : null}
-                      {messageAttachments.length > 0 && (
-                        <div className={cn('space-y-2', text && 'mt-3')}>
-                          {messageAttachments.map((attachment) => {
-                            const url = getAttachmentUrl(attachment);
-                            const name = decodeAttachmentName(attachment.fileName || attachment.name || 'Attachment');
-                            const available = isAttachmentAvailable(attachment);
+                  <div key={message.id} className={cn(sameRun && !newDay ? 'mt-1' : 'mt-5 first:mt-0')}>
+                    {newDay && (
+                      <div className="mb-5 flex justify-center">
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] text-zinc-500 ring-1 ring-zinc-200/80">{formatDay(message.createdAt)}</span>
+                      </div>
+                    )}
+                    <div className={cn('flex items-end gap-2.5', isStoreSide ? 'flex-row-reverse' : 'flex-row')}>
+                      <div className="w-8 shrink-0">
+                        {!(sameRun && !newDay) && (
+                          <UserAvatar seed={avatarSeed} team={!isStoreSide} className="size-8 ring-2 ring-white" />
+                        )}
+                      </div>
+                      <div className={cn('flex max-w-[72%] flex-col gap-1', isStoreSide ? 'items-end' : 'items-start')}>
+                        {!(sameRun && !newDay) && (
+                          <div className="flex items-center gap-2 px-1 text-[11px] text-zinc-400">
+                            {senderName && <span className="font-medium text-zinc-600">{senderName}</span>}
+                            <span className="tabular-nums">{formatTime(message.createdAt)}</span>
+                          </div>
+                        )}
+                        <div
+                          className={cn(
+                            'w-fit max-w-full rounded-2xl px-4 py-2.5 text-[13px] leading-6 shadow-[0_1px_2px_rgba(24,24,27,0.04)]',
+                            isStoreSide ? 'rounded-bl-md bg-white text-zinc-800 ring-1 ring-zinc-200/80' : 'rounded-br-md bg-zinc-100 text-zinc-900 ring-1 ring-zinc-200',
+                          )}
+                        >
+                          {text ? <p className="whitespace-pre-wrap break-words">{text.replace(/\n{3,}/g, '\n\n').trim()}</p> : null}
+                          {messageAttachments.length > 0 && (
+                            <div className={cn('space-y-2', text && 'mt-3')}>
+                              {messageAttachments.map((attachment) => {
+                                const url = getAttachmentUrl(attachment);
+                                const name = decodeAttachmentName(attachment.fileName || attachment.name || 'Attachment');
+                                const available = isAttachmentAvailable(attachment);
 
-                            if (!available || !url) {
-                              return (
-                                <div key={attachment.id} className={cn('rounded-xl px-3 py-2 text-xs', isStoreSide ? 'bg-red-50 text-red-600' : 'bg-white/60 text-red-600')}>
-                                  مرفق غير متوفر: {name}
-                                </div>
-                              );
-                            }
+                                if (!available || !url) {
+                                  return (
+                                    <div key={attachment.id} className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600">
+                                      مرفق غير متوفر: {name}
+                                    </div>
+                                  );
+                                }
 
-                            if (isImageAttachment(attachment)) {
-                              return (
-                                <a key={attachment.id} href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl">
-                                  <img src={url} alt={name} className="max-h-56 w-full object-cover" />
-                                </a>
-                              );
-                            }
+                                if (isImageAttachment(attachment)) {
+                                  return (
+                                    <a key={attachment.id} href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl">
+                                      <img src={url} alt={name} className="max-h-56 w-full object-cover" />
+                                    </a>
+                                  );
+                                }
 
-                            return (
-                              <a
-                                key={attachment.id}
-                                href={url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={cn('inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs', isStoreSide ? 'bg-zinc-100 text-zinc-700' : 'bg-white/70 text-zinc-700')}
-                              >
-                                <FileText className="size-3.5" strokeWidth={1.75} />
-                                {name}
-                              </a>
-                            );
-                          })}
+                                return (
+                                  <a
+                                    key={attachment.id}
+                                    href={url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs text-zinc-700 ring-1 ring-zinc-200"
+                                  >
+                                    <FileText className="size-3.5" strokeWidth={1.75} />
+                                    {name}
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
-                      )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -1086,7 +1113,11 @@ const TicketDetailsDrawer = ({
                   </div>
                 </div>
               )}
-              <div className="flex items-end gap-2 rounded-2xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-zinc-300 focus-within:ring-4 focus-within:ring-zinc-100">
+              <div className="flex items-end gap-1.5 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition focus-within:border-zinc-300 focus-within:ring-4 focus-within:ring-zinc-100">
+                <label className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700" aria-label="إرفاق ملف">
+                  <Paperclip className="size-4" strokeWidth={1.75} />
+                  <input type="file" multiple className="hidden" onChange={(event) => event.target.files && onUploadAttachments(event.target.files)} />
+                </label>
                 <textarea
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
@@ -1099,25 +1130,53 @@ const TicketDetailsDrawer = ({
                   rows={1}
                   placeholder="اكتب ردك…"
                   disabled={replySending}
-                  className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-3 py-2 text-[13px] leading-5 outline-none [field-sizing:content] placeholder:text-zinc-400 disabled:opacity-60"
+                  className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-[13px] leading-5 outline-none [field-sizing:content] placeholder:text-zinc-400 disabled:opacity-60"
                 />
                 <button
                   type="button"
                   disabled={replySending || !reply.trim()}
                   onClick={onSendReply}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-medium text-white transition hover:bg-ink/90 disabled:bg-zinc-100 disabled:text-zinc-400"
+                  aria-label="إرسال"
+                  className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-white transition hover:bg-ink/90 disabled:bg-zinc-100 disabled:text-zinc-400"
                 >
-                  {replySending ? <Spinner className="size-3.5" /> : <Send className="size-3.5 -scale-x-100" strokeWidth={1.75} />}
-                  إرسال
+                  {replySending ? <Spinner className="size-4" /> : <Send className="size-4 -scale-x-100" strokeWidth={1.75} />}
                 </button>
               </div>
+              <p className="px-1 text-[11px] text-zinc-400">Enter للإرسال · Shift + Enter لسطر جديد</p>
             </div>
           </section>
 
-          {/* Details: read-only facts, contact and files. */}
-          <aside className="space-y-6 border-zinc-100 px-6 py-5 lg:overflow-y-auto lg:border-r [scrollbar-width:thin]">
-            <div>
-              <h3 className="mb-3 text-xs font-medium text-zinc-400">التفاصيل</h3>
+          {/* Side column: who, where, and the files. */}
+          <aside className="space-y-3 border-zinc-100 bg-zinc-50/60 p-4 lg:overflow-y-auto lg:border-r [scrollbar-width:thin]">
+            {/* A contact-form visitor has no account and never sees this
+                thread — a reply reaches them by WhatsApp or email, so the
+                address has to be one click away. */}
+            {ticket.contactEmail && (
+              <SideCard>
+                <div className="flex items-center gap-3">
+                  <UserAvatar seed={ticket.contactEmail} className="size-10" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-zinc-900">{ticket.contactName || '—'}</p>
+                    <p className="text-[11px] text-zinc-400">من صفحة الهبوط</p>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-2 text-[13px]">
+                  <a href={`mailto:${ticket.contactEmail}`} className="flex min-w-0 items-center gap-2.5 text-zinc-600 hover:text-zinc-900">
+                    <Mail className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                    <span dir="ltr" className="truncate">{ticket.contactEmail}</span>
+                  </a>
+                  {ticket.contactPhone && (
+                    <a href={`tel:${ticket.contactPhone}`} className="flex items-center gap-2.5 text-zinc-600 hover:text-zinc-900">
+                      <Phone className="size-4 text-zinc-400" strokeWidth={1.75} />
+                      <span dir="ltr" className="tabular-nums">{ticket.contactPhone}</span>
+                    </a>
+                  )}
+                </div>
+                <LandingContactActions ticketId={ticket.id} hasPhone={Boolean(ticket.contactPhone)} />
+              </SideCard>
+            )}
+
+            <SideCard title="التفاصيل">
               <dl className="space-y-3 text-[13px]">
                 <DetailRow label="المتجر">
                   {ticket.storeId || ticket.store ? (
@@ -1125,47 +1184,22 @@ const TicketDetailsDrawer = ({
                       <StoreLogo logo={storeLogo} className="size-6" />
                       <span className="truncate">{storeName}</span>
                     </span>
-                  ) : '—'}
+                  ) : <span className="text-zinc-400">بدون متجر</span>}
                 </DetailRow>
+                <DetailRow label="القسم">{departmentLabel}</DetailRow>
                 {ticket.createdAt && <DetailRow label="أُنشئت"><span className="tabular-nums">{formatDate(ticket.createdAt)} · {formatTime(ticket.createdAt)}</span></DetailRow>}
+                <DetailRow label="الرسائل"><span className="tabular-nums">{messages.length}</span></DetailRow>
               </dl>
-            </div>
+            </SideCard>
 
-            {/* A contact-form visitor has no account and never sees this
-                thread — a reply reaches them by email or WhatsApp, so the
-                address has to be one click away. */}
-            {ticket.contactEmail && (
-              <div>
-                <h3 className="mb-3 text-xs font-medium text-zinc-400">وارد من صفحة الهبوط</h3>
-                <div className="space-y-2.5 rounded-2xl border border-zinc-200/80 p-4 text-[13px]">
-                  <p className="flex items-center gap-2 font-medium text-zinc-900">
-                    <UserRound className="size-4 text-zinc-400" strokeWidth={1.75} />
-                    {ticket.contactName || '—'}
-                  </p>
-                  <a href={`mailto:${ticket.contactEmail}`} className="flex min-w-0 items-center gap-2 text-zinc-600 hover:text-zinc-900">
-                    <Mail className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
-                    <span dir="ltr" className="truncate">{ticket.contactEmail}</span>
-                  </a>
-                  {ticket.contactPhone && (
-                    <a href={`tel:${ticket.contactPhone}`} className="flex items-center gap-2 text-zinc-600 hover:text-zinc-900">
-                      <Phone className="size-4 text-zinc-400" strokeWidth={1.75} />
-                      <span dir="ltr" className="tabular-nums">{ticket.contactPhone}</span>
-                    </a>
-                  )}
-                  <LandingContactActions ticketId={ticket.id} hasPhone={Boolean(ticket.contactPhone)} />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 className="text-xs font-medium text-zinc-400">المرفقات{attachments.length > 0 && ` · ${attachments.length}`}</h3>
-                {hasUnavailableAttachments && (
-                  <button type="button" onClick={onRepairAttachments} className="text-xs font-medium text-amber-700 hover:underline">
-                    إصلاح المرفقات
-                  </button>
-                )}
-              </div>
+            <SideCard
+              title={`المرفقات${attachments.length > 0 ? ` · ${attachments.length}` : ''}`}
+              action={hasUnavailableAttachments ? (
+                <button type="button" onClick={onRepairAttachments} className="text-xs font-medium text-amber-700 hover:underline">
+                  إصلاح
+                </button>
+              ) : undefined}
+            >
               <div className="space-y-2">
                 {attachments.map((attachment) => {
                   const available = isAttachmentAvailable(attachment);
@@ -1174,43 +1208,71 @@ const TicketDetailsDrawer = ({
                   const isImage = isImageAttachment(attachment);
 
                   return (
-                    <div key={attachment.id} className="flex items-center gap-3 rounded-xl border border-zinc-200/80 p-2">
+                    <div key={attachment.id} className="group flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-zinc-50">
                       {available && isImage && fileUrl ? (
                         <img src={fileUrl} alt="" className="size-9 shrink-0 rounded-lg object-cover" />
                       ) : (
-                        <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg', available ? 'bg-zinc-100 text-zinc-400' : 'bg-red-50 text-red-400')}>
+                        <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg', available ? 'bg-zinc-100 text-zinc-500' : 'bg-red-50 text-red-400')}>
                           <FileText className="size-4" strokeWidth={1.6} />
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] text-zinc-800">{fileName}</p>
+                        <p className="truncate text-[13px] text-zinc-800" dir="auto">{fileName}</p>
                         <p className={cn('text-[11px]', available ? 'text-zinc-400' : 'text-red-500')}>
                           {available ? formatFileSize(attachment.size) : 'غير متوفر في التخزين'}
                         </p>
                       </div>
-                      {available && fileUrl && (
-                        <a href={fileUrl} target="_blank" rel="noreferrer" aria-label={`تنزيل ${fileName}`} className="grid size-7 place-items-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
-                          <Download className="size-4" strokeWidth={1.75} />
-                        </a>
-                      )}
-                      <button type="button" onClick={() => onDeleteAttachment(attachment.id)} aria-label={`حذف ${fileName}`} className="grid size-7 place-items-center rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-500">
-                        <Trash2 className="size-4" strokeWidth={1.75} />
-                      </button>
+                      <div className="flex items-center opacity-60 transition group-hover:opacity-100">
+                        {available && fileUrl && (
+                          <a href={fileUrl} target="_blank" rel="noreferrer" aria-label={`تنزيل ${fileName}`} className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800">
+                            <Download className="size-4" strokeWidth={1.75} />
+                          </a>
+                        )}
+                        <button type="button" onClick={() => onDeleteAttachment(attachment.id)} aria-label={`حذف ${fileName}`} className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-500">
+                          <Trash2 className="size-4" strokeWidth={1.75} />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
-                <label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-xs font-medium text-zinc-500 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-700">
-                  <Paperclip className="size-4" strokeWidth={1.75} />
+                {attachments.length === 0 && <p className="py-2 text-xs text-zinc-400">لا توجد مرفقات</p>}
+                <label className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-xs font-medium text-zinc-500 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-700">
+                  <Paperclip className="size-3.5" strokeWidth={1.75} />
                   رفع مرفق
                   <input type="file" multiple className="hidden" onChange={(event) => event.target.files && onUploadAttachments(event.target.files)} />
                 </label>
               </div>
-            </div>
+            </SideCard>
           </aside>
         </div>
       </div>
     </ModalOverlay>
   );
+};
+
+const SideCard = ({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) => (
+  <section className="rounded-2xl bg-white p-4 ring-1 ring-zinc-200/70">
+    {title && (
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-medium text-zinc-500">{title}</h3>
+        {action}
+      </div>
+    )}
+    {children}
+  </section>
+);
+
+const MetaChip = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex h-7 items-center rounded-full bg-zinc-100/80 px-2.5 text-zinc-600">{children}</span>
+);
+
+const formatDay = (date: string) => {
+  const d = new Date(date);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - 86_400_000);
+  if (d.toDateString() === today.toDateString()) return 'اليوم';
+  if (d.toDateString() === yesterday.toDateString()) return 'أمس';
+  return d.toLocaleDateString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
