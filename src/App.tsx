@@ -20,6 +20,7 @@ import Developer from './pages/Developer';
 import DomainHealth from './pages/DomainHealth';
 import UnlimitedAi from './pages/UnlimitedAi';
 import SalesTeam from './pages/SalesTeam';
+import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
 
@@ -93,6 +94,14 @@ function App() {
               element={
                 <ProtectedRoute requiredRoles={['owner', 'developer']}>
                   <AiGenerations />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="partners"
+              element={
+                <ProtectedRoute requiredRoles={['owner', 'accountant']}>
+                  <Partners />
                 </ProtectedRoute>
               }
             />

@@ -55,6 +55,9 @@ const Dashboard = () => {
   if (user?.role === 'support') {
     return <Navigate to="/dashboard/support" replace />;
   }
+  if (user?.role === 'accountant') {
+    return <Navigate to="/dashboard/partners" replace />;
+  }
 
   return <OwnerDashboard />;
 };

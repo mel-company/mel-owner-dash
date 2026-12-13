@@ -6,6 +6,7 @@ export const EmployeeRoleEnum = {
   EMPLOYEE: 'EMPLOYEE',
   DEVELOPER: 'DEVELOPER',
   SUPPORT: 'SUPPORT',
+  ACCOUNTANT: 'ACCOUNTANT',
 } as const;
 
 export type EmployeeRoleEnum = typeof EmployeeRoleEnum[keyof typeof EmployeeRoleEnum];
@@ -51,11 +52,11 @@ export interface SearchEmployeesParams {
   page?: number;
   limit?: number;
   search?: string;
-  role?: 'OWNER' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT';
+  role?: 'OWNER' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT' | 'ACCOUNTANT';
   status?: string;
 }
 
-const VALID_ROLES = new Set(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT']);
+const VALID_ROLES = new Set(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
 
 const sanitizeRole = (role?: string): EmployeeRoleEnum | undefined => {
   if (role == null || role === '') return undefined;
