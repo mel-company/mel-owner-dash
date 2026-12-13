@@ -1362,39 +1362,58 @@ export const MenuItem = ({
   </button>
 );
 
-export const LoadingState = () => (
-  <div className="page-shell space-y-4 text-right" dir="rtl">
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-9 rounded-lg" />
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-56 max-w-full" />
-        </div>
-      </div>
-      <Skeleton className="h-9 w-full rounded-lg sm:w-32" />
+/** Skeleton rows for a list that is loading inside an already drawn page. */
+export const TableSkeleton = ({ rows = 6 }: { rows?: number }) => (
+  <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white" aria-busy="true">
+    <div className="flex items-center gap-6 border-b border-zinc-100 bg-zinc-50/60 px-4 py-3">
+      {[16, 24, 14, 20, 12].map((w, i) => <Skeleton key={i} className="h-2.5" style={{ width: `${w * 4}px` }} />)}
     </div>
-    <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="rounded-xl border bg-card p-5 shadow-sm">
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-3 w-32" />
-            </div>
-            <Skeleton className="size-10 rounded-xl" />
+    <div className="divide-y divide-zinc-100">
+      {Array.from({ length: rows }).map((_, index) => (
+        <div key={index} className="flex items-center gap-4 px-4 py-3.5">
+          <Skeleton className="size-8 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3 w-40 max-w-full" />
+            <Skeleton className="h-2.5 w-24" />
           </div>
-          <Skeleton className="h-8 w-20" />
+          <Skeleton className="hidden h-3 w-24 md:block" />
+          <Skeleton className="hidden h-3 w-16 md:block" />
+          <Skeleton className="h-3 w-14" />
         </div>
       ))}
     </div>
-    <div className="rounded-xl border bg-card p-5 shadow-sm">
-      <div className="mb-4 space-y-2">
-        <Skeleton className="h-5 w-36" />
-        <Skeleton className="h-4 w-48" />
+  </div>
+);
+
+/**
+ * Whole-page skeleton in the page's own shape: title, one stat strip, the
+ * toolbar and the table. Used instead of a spinner while a page first loads.
+ */
+export const LoadingState = () => (
+  <div className="page-shell space-y-6 text-right" dir="rtl" aria-busy="true">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-3.5 w-56 max-w-full" />
       </div>
-      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-8 w-full rounded-xl sm:w-32" />
     </div>
+    <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white xl:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="space-y-3 border-zinc-100 px-5 py-4 [&:not(:last-child)]:border-l">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-6 w-20" />
+        </div>
+      ))}
+    </div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <Skeleton className="h-4 w-32" />
+      <div className="flex gap-2">
+        <Skeleton className="h-9 w-20 rounded-xl" />
+        <Skeleton className="h-9 flex-1 rounded-xl sm:w-72 sm:flex-none" />
+      </div>
+    </div>
+    <TableSkeleton />
   </div>
 );
 

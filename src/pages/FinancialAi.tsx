@@ -10,7 +10,7 @@ import {
 import {
   AlertMessage,
   EmptyState,
-  LoadingState,
+  LoadingState, TableSkeleton,
   PageHeader,
   Pagination,
   SearchFiltersBar,
@@ -928,7 +928,7 @@ const FinancialAi = () => {
           onClose={closeStore}
         >
           {detailLoading || !detail ? (
-            <LoadingState />
+            <TableSkeleton />
           ) : (
             <div className="space-y-6">
               <div className="stat-grid grid grid-cols-2">
