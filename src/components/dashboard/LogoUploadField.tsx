@@ -56,13 +56,13 @@ export const LogoUploadField = ({
           placeholder="https://"
           dir="ltr"
           onChange={(event) => onChange(event.target.value)}
-          className="h-12 min-w-0 flex-1 rounded-2xl border-zinc-200 px-4 text-sm font-semibold"
+          className="h-10 min-w-0 flex-1 rounded-xl border-zinc-200 px-4 text-sm font-semibold"
         />
         <button
           type="button"
           disabled={uploading}
           onClick={() => input.current?.click()}
-          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-zinc-200 px-4 text-sm font-semibold text-zinc-600 transition-all hover:bg-zinc-50 active:scale-95 disabled:opacity-60"
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-600 transition-all hover:bg-zinc-50 active:scale-95 disabled:opacity-60"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           رفع

@@ -36,29 +36,40 @@ type AppMenuItem = {
   label: string;
   icon: ComponentType<LucideProps>;
   roles: Array<'owner' | 'employee' | 'support' | 'developer' | 'accountant'>;
-  section: 'system' | 'user';
+  section: MenuGroup;
   badge?: string;
   dynamicBadge?: 'support-unread';
 };
 
+type MenuGroup = 'home' | 'stores' | 'money' | 'ai' | 'team';
+
+/** Sidebar groups in order; `home` has no heading. */
+const menuGroups: Array<{ key: MenuGroup; label?: string }> = [
+  { key: 'home' },
+  { key: 'stores', label: 'المتاجر' },
+  { key: 'money', label: 'الاشتراكات والمال' },
+  { key: 'ai', label: 'الذكاء الاصطناعي' },
+  { key: 'team', label: 'الفريق والشركاء' },
+];
+
 const menuItems: AppMenuItem[] = [
-  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutGrid, roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
-  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, roles: ['owner', 'accountant'], section: 'system' },
-  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: Users, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: ReceiptText, roles: ['owner', 'employee'], section: 'system' },
-  { path: '/dashboard/financial-ai', label: 'مالية الذكاء الاصطناعي', icon: Coins, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: Sparkles, roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCard, roles: ['owner'], section: 'system' },
-  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, roles: ['owner', 'employee'], section: 'user' },
-  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, roles: ['owner'], section: 'user' },
-  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: Crown, roles: ['owner'], section: 'user' },
-  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, roles: ['owner'], section: 'user' },
-  { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, roles: ['support', 'owner', 'developer'], section: 'user', dynamicBadge: 'support-unread' },
-  { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, roles: ['developer'], section: 'user' },
+  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutGrid, roles: ['owner', 'employee', 'support', 'developer'], section: 'home' },
+  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route, roles: ['owner'], section: 'home' },
+  { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, roles: ['owner', 'employee'], section: 'stores' },
+  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, roles: ['owner'], section: 'stores' },
+  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, roles: ['owner', 'developer'], section: 'stores' },
+  { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, roles: ['support', 'owner', 'developer'], section: 'stores', dynamicBadge: 'support-unread' },
+  { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, roles: ['developer'], section: 'stores' },
+  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, roles: ['owner'], section: 'money' },
+  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: Crown, roles: ['owner'], section: 'money' },
+  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: ReceiptText, roles: ['owner', 'employee'], section: 'money' },
+  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCard, roles: ['owner'], section: 'money' },
+  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: Sparkles, roles: ['owner', 'developer'], section: 'ai' },
+  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, roles: ['owner'], section: 'ai' },
+  { path: '/dashboard/financial-ai', label: 'مالية الذكاء', icon: Coins, roles: ['owner'], section: 'ai' },
+  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, roles: ['owner', 'accountant'], section: 'team' },
+  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, roles: ['owner'], section: 'team' },
+  { path: '/dashboard/employees', label: 'إدارة الموظفين', icon: Users, roles: ['owner'], section: 'team' },
 ];
 
 /**
@@ -103,8 +114,9 @@ const AppSidebar = () => {
   };
 
   const items = menuItems.filter((item) => item.roles.includes(user?.role as AppMenuItem['roles'][number]));
-  const systemItems = items.filter((i) => i.section === 'system');
-  const userItems = items.filter((i) => i.section === 'user');
+  const groups = menuGroups
+    .map((group) => ({ ...group, items: items.filter((i) => i.section === group.key) }))
+    .filter((group) => group.items.length > 0);
 
   const getBadge = (item: AppMenuItem) => {
     if (item.dynamicBadge === 'support-unread' && unreadTotal > 0) return unreadTotal > 99 ? '99+' : String(unreadTotal);
@@ -160,11 +172,11 @@ const AppSidebar = () => {
 
   const panel = (
     <aside className="flex h-full w-[min(100vw,224px)] flex-col bg-zinc-50 px-3 py-4 md:w-56 md:bg-transparent md:px-2 md:py-2">
-      <Link to="/dashboard" onClick={onNav} className="mb-5 flex items-center gap-2 px-3" aria-label="mel.iq">
-        <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200/80">
-          <BrandLogo variant="mark" imageClassName="h-4.5 w-4.5" />
+      <Link to="/dashboard" onClick={onNav} className="mb-6 flex items-center gap-2.5 px-2" aria-label="منصة ميل">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-zinc-200/80">
+          <BrandLogo variant="mark" imageClassName="!size-6" />
         </span>
-        <span className="text-[15px] font-semibold text-ink" dir="ltr">mel.iq</span>
+        <span className="text-base font-semibold text-ink">منصة ميل</span>
         <span className="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white" dir="ltr">
           Admin
         </span>
@@ -178,13 +190,14 @@ const AppSidebar = () => {
             style={{ top: pill.top, height: pill.height }}
           />
         )}
-        {systemItems.length > 0 && <nav className="flex flex-col gap-0.5">{systemItems.map(renderNavItem)}</nav>}
-        {userItems.length > 0 && (
-          <>
-            <p className="relative z-10 mt-5 mb-1 px-3 text-[11px] font-medium text-zinc-400">المتاجر والاشتراكات</p>
-            <nav className="flex flex-col gap-0.5">{userItems.map(renderNavItem)}</nav>
-          </>
-        )}
+        {groups.map((group, index) => (
+          <div key={group.key} className={index > 0 ? 'mt-4' : undefined}>
+            {group.label && (
+              <p className="relative z-10 mb-1 px-3 text-[11px] font-medium text-zinc-400">{group.label}</p>
+            )}
+            <nav className="flex flex-col gap-0.5">{group.items.map(renderNavItem)}</nav>
+          </div>
+        ))}
       </div>
 
       <div ref={menuRef} className="relative mt-3 border-t border-zinc-200/80 pt-3">

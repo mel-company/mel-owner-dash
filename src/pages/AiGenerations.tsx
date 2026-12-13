@@ -338,7 +338,7 @@ const AiGenerations = () => {
       {error && <AlertMessage>{error}</AlertMessage>}
 
       {summary && counts && (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="stat-grid grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatCard
             title="نسبة النجاح"
             value={summary.successPercent == null ? '—' : `${summary.successPercent}%`}

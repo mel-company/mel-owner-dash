@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent} from '@/components/ui/card';
@@ -108,9 +108,28 @@ export const PrimaryActionButton = ({
  * must not borrow that styling, or the next reader cannot tell a measured
  * figure from a described one.
  */
+/** `2,480,000 د.ع`: an amount with the Iraqi dinar after it. */
+const MONEY_RE = /^\s*([-+]?[\d.,]+)\s*(د\.ع|دينار)\s*$/;
+
+/**
+ * A big figure. Money is drawn right to left so the currency sits at the end
+ * of the amount (on its left), small and grey, as an Arabic reader expects;
+ * a plain `dir=ltr` box put it before the number.
+ */
+export const Figure = ({ value }: { value: ReactNode }) => {
+  const m = typeof value === 'string' ? MONEY_RE.exec(value) : null;
+  if (!m) return <>{value}</>;
+  return (
+    <span dir="rtl" className="inline-flex items-baseline gap-1">
+      <span dir="ltr" className="tabular-nums">{m[1]}</span>
+      <span className="text-sm font-normal text-zinc-400">{m[2]}</span>
+    </span>
+  );
+};
+
 /** Text that is not a figure: has a letter in it (Latin or Arabic), or is a link/node. */
 const isWordValue = (value: ReactNode) => {
-  if (typeof value === 'string') return /[A-Za-z\u0600-\u06FF]/.test(value);
+  if (typeof value === 'string') return !MONEY_RE.test(value) && /[A-Za-z\u0600-\u06FF]/.test(value);
   if (typeof value === 'number' || typeof value === 'bigint') return false;
   return value != null && typeof value !== 'boolean';
 };
@@ -131,7 +150,7 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
             numericValue ? 'text-2xl tabular-nums' : 'text-base leading-6 wrap-anywhere',
           )}
         >
-          {value}
+          <Figure value={value} />
         </span>
         {hint != null && hint !== false && (
           <span dir="ltr" className="text-[11px] font-medium tabular-nums text-emerald-600">{hint}</span>
@@ -160,7 +179,7 @@ export const StatStrip = ({
         <div key={item.label} className="-mb-px -me-px min-w-0 border-e border-b border-zinc-100 px-5 py-4 text-start">
           <p className="truncate text-xs text-zinc-500">{item.label}</p>
           <p dir="ltr" className="mt-1.5 truncate text-end text-2xl font-semibold tracking-tight text-ink tabular-nums rtl:text-right">
-            {item.value}
+            <Figure value={item.value} />
           </p>
           {item.sub != null && <p className="mt-1 truncate text-xs text-zinc-400">{item.sub}</p>}
         </div>
@@ -244,7 +263,7 @@ export const StatTile = ({
   label: string;
   value: string;
   hint?: string;
-  /** Tailwind background + foreground for the icon chip, e.g. `bg-sky-50 text-sky-600`. */
+  /** Tailwind background + foreground for the icon chip, e.g. `bg-zinc-100 text-zinc-700`. */
   tone: string;
   icon: ReactNode;
   /**
@@ -390,7 +409,7 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-8 gap-1.5 rounded-md border-zinc-200 px-2.5 text-[12.5px] font-medium shadow-none transition-all active:scale-95',
+          'h-9 gap-1.5 rounded-xl border-zinc-200 px-3 text-xs font-medium shadow-none transition-all active:scale-95',
           filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-zinc-900 hover:bg-zinc-100',
         )}
       >
@@ -430,7 +449,7 @@ export const SearchFiltersBar = ({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="h-8 rounded-md border-zinc-200 bg-white pr-8 pl-3 text-[12.5px] shadow-none"
+          className="h-9 rounded-xl border-zinc-200 bg-white pr-8 pl-3 text-[13px] shadow-none"
         />
       </div>
     </div>
@@ -540,12 +559,12 @@ export const Pagination = ({
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="h-7 rounded-md border border-zinc-200 bg-white px-2 font-medium text-zinc-700 outline-none"
+          className="h-8 rounded-xl border border-zinc-200 bg-white px-3 font-medium text-zinc-700 outline-none"
         >
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       </label>
-      <div className="flex flex-wrap items-center justify-center gap-1 sm:flex-row-reverse">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {totalPages > 1 && (
           <Button
             type="button"
@@ -553,9 +572,9 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="size-7 rounded-md"
+            className="size-8 rounded-lg"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" />
           </Button>
         )}
         {pages.map((item, index) => (
@@ -566,7 +585,7 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-zinc-100 text-zinc-900 ring-1 ring-zinc-300 hover:bg-zinc-100')}
+              className={cn('size-8 rounded-lg text-xs font-medium tabular-nums', item === page && 'bg-zinc-100 text-zinc-900 ring-1 ring-zinc-300 hover:bg-zinc-100')}
             >
               {item}
             </Button>
@@ -581,9 +600,9 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="size-7 rounded-md"
+            className="size-8 rounded-lg"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
           </Button>
         )}
       </div>
@@ -881,7 +900,6 @@ export const SelectField = ({ label, value, options, onChange, required }: { lab
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
     </div>
   </div>
 );
@@ -940,10 +958,10 @@ export const CheckboxListField = ({
                 type="checkbox"
                 checked={selected.includes(option.id)}
                 onChange={() => toggle(option.id)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-blue-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-ink"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-700">
+                <span className="block text-sm font-medium text-zinc-700">
                   {option.name}
                 </span>
                 {option.description ? (
@@ -1038,16 +1056,10 @@ export const StatusToggle = ({
     aria-label={label}
     onClick={onClick}
     title={title}
-    className={cn(
-      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-medium transition',
-      active
-        ? 'justify-start bg-emerald-100 text-emerald-600'
-        : 'justify-end bg-orange-100 text-orange-500',
-    )}
+    className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.97]"
   >
-    <span className="grid h-6 place-items-center rounded-full bg-white px-2.5 shadow-sm">
-      {active ? 'مفعل' : 'معطل'}
-    </span>
+    <span aria-hidden className={cn('size-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-zinc-300')} />
+    {active ? 'مفعل' : 'معطل'}
   </button>
 );
 
@@ -1130,7 +1142,7 @@ export const ActionButtons = ({
     <button
       type="button"
       onClick={onEdit}
-      className="text-zinc-400 transition hover:text-blue-500"
+      className="text-zinc-400 transition hover:text-brand-600"
       aria-label={subject ? `تعديل ${subject}` : 'تعديل'}
     >
       <Pencil className="h-4 w-4" />

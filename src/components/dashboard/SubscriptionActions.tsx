@@ -485,9 +485,9 @@ export const SubscriptionActions = ({
                   الفاتورة (اختياري)
                 </span>
                 {invoice ? (
-                  <div className="flex h-12 items-center gap-2 rounded-2xl border border-zinc-200 px-4">
+                  <div className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 px-4">
                     <FileText className="h-4 w-4 shrink-0 text-zinc-400" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-700" dir="ltr">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-700" dir="ltr">
                       {invoice.name}
                     </span>
                     <button
@@ -502,7 +502,7 @@ export const SubscriptionActions = ({
                   <button
                     type="button"
                     onClick={() => invoiceInput.current?.click()}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
                   >
                     <Paperclip className="h-4 w-4" />
                     رفع صورة أو PDF
@@ -517,7 +517,7 @@ export const SubscriptionActions = ({
                 />
               </div>
             </div>
-            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
+            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm text-zinc-500">
               {renewPaid
                 ? 'يُضاف المبلغ إلى صفحة الحسابات كدفعة يدوية.'
                 : 'تجديد بدون دفع: لا يُضاف شيء إلى الحسابات.'}
@@ -585,12 +585,13 @@ export const SubscriptionActions = ({
   );
 };
 
+// Outline buttons; only the risky ones turn red on hover (Warid ops: no tinted fills).
 const TONES: Record<string, string> = {
-  amber: 'bg-orange-50 text-orange-600 hover:bg-orange-100',
-  green: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100',
-  violet: 'bg-violet-50 text-violet-600 hover:bg-violet-100',
-  red: 'bg-red-50 text-red-600 hover:bg-red-100',
-  slate: 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
+  amber: 'text-zinc-700 hover:bg-zinc-50',
+  green: 'text-zinc-700 hover:bg-zinc-50',
+  violet: 'text-zinc-700 hover:bg-zinc-50',
+  red: 'text-red-600 hover:border-red-200 hover:bg-red-50',
+  slate: 'text-zinc-700 hover:bg-zinc-50',
 };
 
 const ActionButton = ({
@@ -610,7 +611,7 @@ const ActionButton = ({
     type="button"
     onClick={onClick}
     disabled={busy}
-    className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${
+    className={`inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium transition active:scale-[0.97] disabled:opacity-60 [&_svg]:size-3.5 ${
       TONES[tone] ?? TONES.slate
     }`}
   >
@@ -758,7 +759,7 @@ export const CreateSubscriptionPanel = ({
       <button
         type="button"
         onClick={() => void openDrawer()}
-        className="inline-flex items-center gap-2 rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
+        className="inline-flex items-center gap-2 rounded-2xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
       >
         <CalendarClock className="h-4 w-4" />
         إنشاء اشتراك
@@ -817,7 +818,7 @@ export const CreateSubscriptionPanel = ({
                 }
               />
             </div>
-            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
+            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm text-zinc-500">
               هذا الاشتراك يُمنح بدون دفع، ولا يستهلك التجربة المجانية
               للتاجر.
             </p>

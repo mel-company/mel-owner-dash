@@ -153,7 +153,7 @@ const Subscriptions = () => {
         description={
           <>
             هناك{' '}
-            <span className="font-semibold text-violet-600">{stats.all} اشتراك</span>{' '}
+            <span className="font-semibold text-ink">{stats.all} اشتراك</span>{' '}
             على المنصة
           </>
         }
@@ -162,7 +162,7 @@ const Subscriptions = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-4">
         <StatCard
           title="إجمالي الاشتراكات"
           value={stats.all}
@@ -258,7 +258,7 @@ const Subscriptions = () => {
                   <td className="px-5 py-4 font-semibold text-zinc-950">
                     {row.store?.name || '—'}
                   </td>
-                  <td className="px-5 py-4 font-semibold text-zinc-600">
+                  <td className="px-5 py-4 font-medium text-zinc-600">
                     {row.plan?.name || '—'}
                   </td>
                   <td className="px-5 py-4">
@@ -266,7 +266,7 @@ const Subscriptions = () => {
                       {subscriptionStatusLabel(row.status)}
                     </StatusPill>
                   </td>
-                  <td className="px-5 py-4 font-semibold text-zinc-600">
+                  <td className="px-5 py-4 font-medium text-zinc-600">
                     <div className="flex flex-col gap-1">
                       <span>{formatDate(row.end_at)}</span>
                       {/* The state the risk panel could not see: the term has

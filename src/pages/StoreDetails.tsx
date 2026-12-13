@@ -6,6 +6,7 @@ import {
   AlertMessage,
   LoadingState,
   PageHeader,
+  SecondaryActionButton,
   PrimaryActionButton,
   StatCard,
   StatusPill,
@@ -75,10 +76,10 @@ const StoreDetails = () => {
         title={store.name}
         description="تفاصيل المتجر الكاملة ومعلومات الاشتراك والمالك"
         icon={logo ? <img src={logo} alt="" className="h-8 w-8 rounded-xl object-cover" /> : <StoreIcon className="h-6 w-6" />}
-        action={<PrimaryActionButton onClick={() => navigate('/dashboard/stores')}><ArrowRight className="h-4 w-4" />العودة إلى المتاجر</PrimaryActionButton>}
+        action={<SecondaryActionButton onClick={() => navigate('/dashboard/stores')}><ArrowRight className="h-4 w-4" />العودة إلى المتاجر</SecondaryActionButton>}
       />
 
-      <div className="grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-4">
         <StatCard title="نوع المتجر" value={getStoreType(store.store_type)} icon={<StoreIcon />} tone="blue" hint={null} />
         <StatCard title="حالة الاشتراك" value={subscriptionStatusLabel(subscriptionStatus)} icon={<CalendarDays />} tone={subscriptionStatus === 'ACTIVE' ? 'teal' : 'amber'} hint={null} />
         <StatCard title="المالك" value={store.owner?.name || 'غير محدد'} icon={<UserRound />} tone="violet" hint={null} />
@@ -90,7 +91,7 @@ const StoreDetails = () => {
                 href={primaryLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex max-w-full items-center gap-1.5 text-cyan-700 underline-offset-4 transition hover:text-cyan-900 hover:underline"
+                className="inline-flex max-w-full items-center gap-1.5 text-zinc-700 underline-offset-4 transition hover:text-zinc-700 hover:underline"
                 title="فتح المتجر"
               >
                 <span className="truncate" dir="ltr">
@@ -110,7 +111,7 @@ const StoreDetails = () => {
 
       {/* Live (not soft-deleted) counts from the detail route's `_count`. */}
       {store._count && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="stat-grid grid grid-cols-2 gap-4">
           <StatCard title="الطلبات" value={store._count.orders ?? '—'} icon={<ShoppingBag />} tone="blue" hint={null} />
           <StatCard title="المنتجات" value={store._count.products ?? '—'} icon={<Package />} tone="violet" hint={null} />
         </div>
@@ -139,13 +140,13 @@ const StoreDetails = () => {
         <DetailsCard title="معلومات الاشتراك">
           {store.subscription ? (
             <>
-              <div className="mb-4 flex items-center justify-between rounded-2xl bg-violet-50 px-4 py-3">
+              <div className="flex items-center justify-between py-2.5">
                 <StatusPill tone={subscriptionStatusTone(subscriptionStatus)}>
                   {subscriptionStatusLabel(subscriptionStatus)}
                 </StatusPill>
                 <div>
-                  <p className="text-sm font-medium text-zinc-400">الخطة</p>
-                  <p className="text-lg font-semibold text-violet-700">{store.subscription.plan.name}</p>
+                  <p className="text-xs text-zinc-500">الخطة</p>
+                  <p className="text-base font-semibold text-ink">{store.subscription.plan.name}</p>
                 </div>
               </div>
               <InfoItem label="وصف الخطة" value={store.subscription.plan.description} />
@@ -173,7 +174,7 @@ const StoreDetails = () => {
                subscription at all, and until now nothing in the dashboard could
                give it one. */
             <div className="space-y-4">
-              <p className="rounded-2xl bg-zinc-50 p-5 text-sm font-medium text-zinc-400">
+              <p className="py-4 text-sm text-zinc-400">
                 لا يوجد اشتراك مرتبط بهذا المتجر
               </p>
               {id && (
@@ -193,12 +194,10 @@ const StoreDetails = () => {
               {storeLinks.map((link) => (
                 <div
                   key={link.type}
-                  className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${
-                    link.primary ? 'bg-cyan-50 ring-1 ring-cyan-100' : 'bg-zinc-50'
-                  }`}
+                  className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <div className="min-w-0 text-right">
-                    <p className="text-xs font-semibold text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       {link.label}
                       {link.primary ? ' · الرئيسي' : ''}
                     </p>
@@ -214,7 +213,7 @@ const StoreDetails = () => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-medium text-violet-700 shadow-sm ring-1 ring-zinc-100 transition hover:bg-violet-50 hover:text-violet-900"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-medium text-ink shadow-sm ring-1 ring-zinc-100 transition hover:bg-zinc-100 hover:text-ink"
                   >
                     فتح
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -273,20 +272,20 @@ const StoreDetails = () => {
 };
 
 const DetailsCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-zinc-100">
-    <h2 className="mb-5 text-xl font-semibold text-zinc-950">{title}</h2>
-    <div className="space-y-3">{children}</div>
+  <div className="rounded-2xl border border-zinc-200/80 bg-white p-5">
+    <h2 className="mb-2 text-sm font-semibold text-ink">{title}</h2>
+    <div className="divide-y divide-zinc-100">{children}</div>
   </div>
 );
 
 const InfoItem = ({ label, value, icon }: { label: string; value: ReactNode; icon?: ReactNode }) => (
-  <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3">
+  <div className="flex items-center justify-between gap-3 py-2.5">
     {/* label first under dir=rtl → right side; value follows to the left */}
-    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-zinc-400">
+    <span className="flex shrink-0 items-center gap-2 text-[13px] text-zinc-500 [&_svg]:size-3.5">
       {label}
       {icon}
     </span>
-    <span className="min-w-0 truncate text-left font-medium text-zinc-800" dir="auto">
+    <span className="min-w-0 truncate text-left text-[13px] font-medium text-ink" dir="auto">
       {value}
     </span>
   </div>
@@ -297,7 +296,7 @@ const StorefrontLink = ({ href, label }: { href: string; label: string }) => (
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex max-w-full items-center gap-1.5 text-violet-700 underline-offset-4 transition hover:text-violet-900 hover:underline"
+    className="inline-flex max-w-full items-center gap-1.5 text-ink underline-offset-4 transition hover:text-ink hover:underline"
     title="فتح المتجر"
   >
     <span className="truncate" dir="ltr">{label}</span>
@@ -360,7 +359,7 @@ const getStoreDomainLinks = (store: Store) => {
 const SummaryRow = ({ label, value, missing = value === 'غير محدد' }: { label: string; value: string; missing?: boolean }) => (
   <tr className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
     <td className="px-5 py-4 text-right font-semibold text-zinc-950">{label}</td>
-    <td className="px-5 py-4 text-right font-semibold text-zinc-600" dir="auto">{value}</td>
+    <td className="px-5 py-4 text-right font-medium text-zinc-600" dir="auto">{value}</td>
     <td className="px-5 py-4 text-right">
       <StatusPill tone={missing ? 'slate' : 'green'}>
         {missing ? 'ناقص' : 'متوفر'}

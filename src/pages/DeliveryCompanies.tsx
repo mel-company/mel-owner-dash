@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  type ReactNode,
   useMemo,
   useState,
   type FormEvent,
@@ -28,6 +29,7 @@ import {
   PrimaryActionButton,
   RowMenu,
   SearchFiltersBar,
+  Segmented,
   SelectField,
   SideDrawer,
   StatusPill,
@@ -440,42 +442,16 @@ const DeliveryCompanies = () => {
 
       {/* The question an operator actually arrives with: which of these can
           ship right now, and which cannot. */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            ['all', 'الكل', counts.all],
-            ['connected', 'متصلة', counts.connected],
-            ['pending', 'في الانتظار', counts.pending],
-            ['disconnected', 'غير متصلة', counts.disconnected],
-          ] as Array<['all' | RowState, string, number]>
-        ).map(([key, label, count]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-95 ${
-              tab === key
-                ? 'bg-white text-zinc-950 shadow-sm ring-1 ring-zinc-100'
-                : 'text-zinc-400 hover:text-zinc-600'
-            }`}
-          >
-            {label}
-            <span
-              className={`grid min-w-6 place-items-center rounded-full px-1.5 py-0.5 text-xs ${
-                key === 'connected'
-                  ? 'bg-emerald-50 text-emerald-600'
-                  : key === 'pending'
-                    ? 'bg-amber-50 text-amber-600'
-                    : key === 'disconnected'
-                      ? 'bg-red-50 text-red-600'
-                      : 'bg-zinc-100 text-zinc-700'
-              }`}
-            >
-              {count}
-            </span>
-          </button>
-        ))}
-      </div>
+      <Segmented
+        options={[
+          { key: 'all', label: <>الكل <span className="tabular-nums text-zinc-400">{counts.all}</span></> },
+          { key: 'connected', label: <>متصلة <span className="tabular-nums text-zinc-400">{counts.connected}</span></> },
+          { key: 'pending', label: <>في الانتظار <span className="tabular-nums text-zinc-400">{counts.pending}</span></> },
+          { key: 'disconnected', label: <>غير متصلة <span className="tabular-nums text-zinc-400">{counts.disconnected}</span></> },
+        ] as Array<{ key: 'all' | RowState; label: ReactNode }>}
+        value={tab}
+        onChange={setTab}
+      />
 
       <TableShell
         footer={
@@ -497,7 +473,7 @@ const DeliveryCompanies = () => {
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
-              <span className="grid size-9 place-items-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-600">
+              <span className="grid size-9 place-items-center rounded-xl bg-zinc-100 text-sm font-medium text-zinc-600">
                 {page}
               </span>
               <button
@@ -520,7 +496,7 @@ const DeliveryCompanies = () => {
             filterCount={statusFilter ? 1 : 0}
             filterPanel={
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-zinc-500">حالة الشركة</p>
+                <p className="text-xs text-zinc-500">حالة الشركة</p>
                 <div className="space-y-1">
                   {(
                     [
@@ -535,7 +511,7 @@ const DeliveryCompanies = () => {
                       onClick={() => setStatusFilter(value)}
                       className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-right text-sm font-medium transition-colors ${
                         statusFilter === value
-                          ? 'bg-violet-50 text-violet-700'
+                          ? 'bg-zinc-100 text-ink'
                           : 'text-zinc-600 hover:bg-zinc-50'
                       }`}
                     >
@@ -567,7 +543,7 @@ const DeliveryCompanies = () => {
                 title="المُسلَّم ÷ (المُسلَّم + الفاشل + المرتجع) خلال آخر 30 يوماً — الملغى وقيد التوصيل غير محسوبين"
               >
                 معدل التسليم
-                <span className="block text-[10px] font-semibold text-zinc-400">
+                <span className="block text-[10px] text-zinc-400">
                   من الطرود المنتهية
                 </span>
               </th>
@@ -609,7 +585,7 @@ const DeliveryCompanies = () => {
                         <p className="truncate font-semibold text-zinc-950">
                           {company.name}
                         </p>
-                        <p className="truncate text-xs font-semibold text-zinc-400">
+                        <p className="truncate text-xs text-zinc-400">
                           {entry?.profile.nameEn ?? company.code ?? 'بدون كود'}
                         </p>
                       </div>
@@ -641,7 +617,7 @@ const DeliveryCompanies = () => {
                         ))}
                         {enabled.length > 2 && (
                           <span
-                            className="rounded-lg bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-600"
+                            className="rounded-lg bg-zinc-100 px-2 py-1 text-xs font-semibold text-ink"
                             title={enabled
                               .slice(2)
                               .map(([, label]) => label)
@@ -675,7 +651,7 @@ const DeliveryCompanies = () => {
                       </div>
                       {/* A dash, never 0% — a courier nobody has results for
                           is not a courier failing everything. */}
-                      <span className="text-sm font-semibold text-zinc-700">
+                      <span className="text-sm font-medium text-zinc-700">
                         {rate === null ? '–' : `${Math.round(rate * 100)}%`}
                       </span>
                     </div>
@@ -771,7 +747,7 @@ const DeliveryCompanies = () => {
                   options={codeOptions}
                   onChange={(value) => setFormData((current) => ({ ...current, code: value }))}
                 />
-                <p className="mt-1.5 text-xs font-semibold text-zinc-400">
+                <p className="mt-1.5 text-xs text-zinc-400">
                   {formData.code
                     ? 'الشحن والتتبّع والإلغاء تمر عبر هذا التكامل.'
                     : 'بدون كود لن تستطيع هذه الشركة شحن أي طلب — التسعير فقط.'}

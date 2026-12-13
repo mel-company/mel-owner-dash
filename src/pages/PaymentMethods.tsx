@@ -13,6 +13,7 @@ import {
   Pagination,
   PrimaryActionButton,
   SearchFiltersBar,
+  Segmented,
   SelectField,
   SideDrawer,
   StatCard,
@@ -513,7 +514,7 @@ const PaymentMethods = () => {
         no credentials, which otherwise looks identical to a working one until
         a shopper reaches the gateway.
       */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard title="إجمالي البوابات" value={providers.length} icon={<Database />} tone="blue" />
         <StatCard title="مفعلة" value={gatewayCounts.active} icon={<CheckCircle2 />} tone="emerald" />
         <StatCard title="معطلة" value={gatewayCounts.disabled} icon={<XCircle />} tone="slate" />
@@ -587,10 +588,11 @@ const PaymentMethods = () => {
               />
             </>
           )}
-          <div className="flex gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100">
-            <button onClick={() => { setActiveTab('providers'); setPage(1); }} className={tabClass(activeTab === 'providers')}>البوابات</button>
-            <button onClick={() => { setActiveTab('methods'); setPage(1); }} className={tabClass(activeTab === 'methods')}>طرق الدفع</button>
-          </div>
+          <Segmented
+            options={[{ key: 'providers', label: 'البوابات' }, { key: 'methods', label: 'طرق الدفع' }] as const}
+            value={activeTab}
+            onChange={(key) => { setActiveTab(key); setPage(1); }}
+          />
         </div>
       </SearchFiltersBar>
 
@@ -717,7 +719,7 @@ const PaymentMethods = () => {
             <div className="rounded-3xl bg-white p-6 shadow-sm">
               <Landmark className="mx-auto mb-4 h-12 w-12 text-orange-500" />
               <p className="text-xl font-semibold text-zinc-950">{deactivateTarget.name}</p>
-              <p className="mt-1 text-sm font-semibold text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-500">
                 {deactivateTarget._count?.methods ?? 0} طريقة دفع ستتوقف
               </p>
             </div>
@@ -762,7 +764,7 @@ const MethodsTable = ({ rows, providers, onEdit, onDelete, onToggle }: { rows: P
       {rows.map((method, index) => (
         <tr key={method.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
           <td className="px-5 py-4 font-semibold text-zinc-950">{method.name}</td>
-          <td className="px-5 py-4 font-semibold text-zinc-600">{method.code}</td>
+          <td className="px-5 py-4 font-medium text-zinc-600">{method.code}</td>
           <td className="px-5 py-4 text-zinc-600">{method.provider?.name || providers.find((provider) => provider.id === method.providerId)?.name || '-'}</td>
           <td className="px-5 py-4 text-zinc-600">{method.sortOrder ?? index + 1}</td>
           <td className="px-5 py-4">
@@ -811,10 +813,10 @@ const FilterSelect = ({
       onChange(event.target.value);
       onPick?.();
     }}
-    className={`h-11 rounded-2xl px-4 text-sm font-medium shadow-sm ring-1 outline-none transition ${
+    className={`h-9 rounded-xl border px-3 text-xs font-medium outline-none transition ${
       value
-        ? 'bg-violet-50 text-violet-700 ring-violet-200'
-        : 'bg-white text-zinc-700 ring-zinc-100'
+        ? 'border-zinc-300 bg-zinc-100 text-ink'
+        : 'border-zinc-200 bg-white text-zinc-700'
     }`}
   >
     {options.map((option) => (
@@ -824,9 +826,5 @@ const FilterSelect = ({
     ))}
   </select>
 );
-
-const tabClass = (active: boolean) => active
-  ? 'rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white'
-  : 'rounded-xl px-4 py-2 text-sm font-semibold text-zinc-500 hover:bg-zinc-50';
 
 export default PaymentMethods;

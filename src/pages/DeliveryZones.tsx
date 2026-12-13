@@ -74,7 +74,7 @@ const CodeInput = ({
         }}
         dir="ltr"
         className={`w-32 rounded-lg border px-2.5 py-1.5 text-sm outline-none transition-colors ${
-          dirty ? 'border-violet-400 bg-violet-50' : 'border-zinc-200 bg-white'
+          dirty ? 'border-zinc-300 bg-zinc-100' : 'border-zinc-200 bg-white'
         }`}
       />
       <span className="w-12 text-xs text-zinc-400">
@@ -166,7 +166,7 @@ const DeliveryZonesPage = () => {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/dashboard/delivery"
-          className="flex items-center gap-1.5 rounded-xl bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-600"
+          className="flex items-center gap-1.5 rounded-xl bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-600"
         >
           <ArrowRight className="h-4 w-4" />
           شركات الشحن
@@ -175,7 +175,7 @@ const DeliveryZonesPage = () => {
         <button
           onClick={handleSync}
           disabled={syncing}
-          className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl bg-ink px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
           {syncing ? 'جاري الجلب…' : 'جلب الأكواد من الشركة'}
@@ -187,7 +187,7 @@ const DeliveryZonesPage = () => {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="ابحث عن محافظة أو مدينة"
-            className="w-full rounded-xl border border-zinc-200 py-2 pr-9 pl-3 text-sm outline-none"
+            className="h-9 w-full rounded-xl border border-zinc-200 pr-9 pl-3 text-[13px] outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
           />
         </div>
 

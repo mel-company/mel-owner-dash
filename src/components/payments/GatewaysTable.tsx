@@ -186,7 +186,7 @@ export const GatewaysTable = ({
               // Violet rather than a white card: the rows are already white,
               // so an elevated-white row reads as nothing at all.
               activeId === provider.id
-                ? 'bg-violet-50/60 ring-1 ring-inset ring-violet-200'
+                ? 'bg-zinc-50 ring-1 ring-inset ring-zinc-200'
                 : 'hover:bg-zinc-50/70',
             )}
           >
@@ -201,7 +201,7 @@ export const GatewaysTable = ({
                   <span className="block font-semibold text-zinc-900">
                     {provider.name}
                   </span>
-                  <span className="block text-xs font-semibold text-zinc-400">
+                  <span className="block text-xs text-zinc-400">
                     {provider.gateway?.name ?? provider.code}
                   </span>
                 </span>
@@ -357,7 +357,7 @@ const SurfaceCard = ({
           className={cn(
             'grid size-9 place-items-center rounded-xl',
             enabled && editable
-              ? 'bg-violet-100 text-violet-600'
+              ? 'bg-zinc-100 text-ink'
               : 'bg-zinc-100 text-zinc-400',
           )}
         >
@@ -368,7 +368,7 @@ const SurfaceCard = ({
           className={cn(
             'grid size-5 shrink-0 place-items-center rounded-md border-2 transition',
             enabled && editable
-              ? 'border-violet-600 bg-violet-600 text-white'
+              ? 'border-brand-600 bg-brand-600 text-white'
               : 'border-zinc-200 bg-white text-transparent',
           )}
           aria-hidden
@@ -391,7 +391,7 @@ const SurfaceCard = ({
   const shell = cn(
     'block rounded-2xl border p-3 text-right transition',
     enabled && editable
-      ? 'border-violet-200 bg-violet-50/50'
+      ? 'border-zinc-300 bg-zinc-50'
       : 'border-zinc-100 bg-zinc-50',
     saving && 'opacity-60',
   );
@@ -418,7 +418,7 @@ const SurfaceCard = ({
       aria-label={`${label} — ${name}`}
       disabled={saving}
       onClick={onToggle}
-      className={cn(shell, 'w-full hover:border-violet-300 disabled:cursor-wait')}
+      className={cn(shell, 'w-full hover:border-zinc-300 disabled:cursor-wait')}
     >
       {content}
     </button>
@@ -523,7 +523,7 @@ export const GatewayDetailPanel = ({
         <GatewayMark provider={provider} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-zinc-900">{provider.name}</div>
-          <div className="text-xs font-semibold text-zinc-400">
+          <div className="text-xs text-zinc-400">
             {health?.name ?? provider.code}
           </div>
         </div>
@@ -604,14 +604,14 @@ export const GatewayDetailPanel = ({
             label="المبلغ الإجمالي"
             value={activity ? `${formatIqd(activity.window.amount)} د.ع` : '—'}
             hint="المسوّى فقط"
-            tone="bg-violet-50 text-violet-600"
+            tone="bg-zinc-100 text-ink"
             icon={<BadgeDollarSign className="h-4 w-4" />}
             layout="stack"
           />
           <StatTile
             label="إجمالي المعاملات"
             value={activity ? formatIqd(activity.window.transactions) : '—'}
-            tone="bg-sky-50 text-sky-600"
+            tone="bg-zinc-100 text-zinc-700"
             icon={<Receipt className="h-4 w-4" />}
             layout="stack"
           />
@@ -627,7 +627,7 @@ export const GatewayDetailPanel = ({
                 ? '—'
                 : `${activity.window.successRate}%`
             }
-            tone="bg-emerald-50 text-emerald-600"
+            tone="bg-zinc-100 text-zinc-500"
             icon={<Gauge className="h-4 w-4" />}
             layout="stack"
           />
@@ -656,7 +656,7 @@ export const GatewayDetailPanel = ({
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-zinc-800">معلومات الربط</h3>
-            <p className="text-[11px] font-semibold text-zinc-400">
+            <p className="text-[11px] text-zinc-400">
               أسماء المتغيّرات فقط — لا تُعرض أي قيمة
             </p>
           </div>
@@ -700,10 +700,10 @@ export const GatewayDetailPanel = ({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium',
                     health.credentialsValid
-                      ? 'bg-emerald-50 text-emerald-700'
+                      ? 'bg-zinc-100 text-zinc-700'
                       : health.configured
                         ? 'bg-zinc-100 text-zinc-500'
-                        : 'bg-amber-50 text-amber-700',
+                        : 'bg-zinc-100 text-zinc-700',
                   )}
                 >
                   <span

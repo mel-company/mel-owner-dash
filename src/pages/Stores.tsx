@@ -9,6 +9,7 @@ import {
   Search,
   Store as StoreIcon,
   Trash2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   AlertMessage,
@@ -462,13 +463,14 @@ const Stores = () => {
             type="button"
             onClick={() => setShowFilters(true)}
             className={cn(
-              'view-button relative justify-center',
+              'view-button h-9 relative justify-center',
               filterCount > 0 && 'view-button-active'
             )}
           >
             الفلاتر
+            <SlidersHorizontal className="size-4" strokeWidth={1.75} />
             {filterCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
+              <span className="rounded-full bg-zinc-700 px-1.5 text-[10px] leading-4 text-white">
                 +{filterCount}
               </span>
             )}
@@ -616,7 +618,7 @@ const Stores = () => {
               <button
                 type="button"
                 onClick={() => setShowFilters(false)}
-                className="h-9 rounded-lg bg-blue-600 px-4 text-[13px] font-medium text-white hover:bg-blue-700"
+                className="h-9 rounded-lg bg-ink px-4 text-[13px] font-medium text-white hover:bg-ink/90"
               >
                 تطبيق الفلاتر
               </button>
@@ -685,7 +687,7 @@ const StoreCard = ({
 }) => (
   <div className="group relative flex flex-col gap-3.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-zinc-100 transition hover:-translate-y-0.5 hover:shadow-lg">
     <div className="flex items-start gap-3">
-      <div className="grid h-14 w-[68px] shrink-0 place-items-center rounded-xl bg-sky-50">
+      <div className="grid h-14 w-[68px] shrink-0 place-items-center rounded-xl bg-zinc-100">
         <BrandMark logo={row.logo} name={row.name} size="md" />
       </div>
       <div className="min-w-0 flex-1">
@@ -717,7 +719,7 @@ const StoreCard = ({
     {(onEdit || onDelete) && (
       <div className="absolute bottom-3 left-3 flex gap-1 opacity-0 transition group-hover:opacity-100">
         {onEdit && (
-          <button type="button" onClick={onEdit} className="rounded-lg bg-white p-1.5 text-zinc-400 shadow ring-1 ring-zinc-100 hover:text-blue-500" aria-label="تعديل">
+          <button type="button" onClick={onEdit} className="rounded-lg bg-white p-1.5 text-zinc-400 shadow ring-1 ring-zinc-100 hover:text-brand-600" aria-label="تعديل">
             <Pencil className="h-3.5 w-3.5" />
           </button>
         )}
@@ -793,7 +795,7 @@ const StoreFormFields = ({
                   <span className="text-sm font-medium text-zinc-400">لا توجد صورة</span>
                 )}
               </div>
-              <p className="mt-2 text-sm font-semibold text-zinc-400">
+              <p className="mt-2 text-sm text-zinc-400">
                 تُرفع صورة المتجر عند الإنشاء ولا تُعدَّل من هنا.
               </p>
             </>
@@ -802,7 +804,7 @@ const StoreFormFields = ({
           <label
             className={cn(
               'flex h-40 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-zinc-50 text-center transition',
-              missingImage ? 'border-red-300 bg-red-50 text-red-500' : 'border-sky-300 text-sky-600'
+              missingImage ? 'border-red-300 bg-red-50 text-red-500' : 'border-zinc-300 text-zinc-700'
             )}
           >
             {formData.imagePreview ? (
@@ -811,7 +813,7 @@ const StoreFormFields = ({
               <>
                 <ImagePlus className="mb-3 h-10 w-10" />
                 <span className="font-semibold">اضافة صورة المتجر</span>
-                <span className="mt-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-500">PNG, JPG حتى 2MB</span>
+                <span className="mt-2 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-ink">PNG, JPG حتى 2MB</span>
               </>
             )}
             <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(event) => onImageChange(event.target.files?.[0])} />
@@ -827,7 +829,7 @@ const StoreFormFields = ({
           these are create-only. Shown read-only while editing rather than
           accepting a change that would answer 200 and do nothing. */}
       {isEditing && (
-        <p className="mb-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
+        <p className="mb-4 rounded-2xl bg-zinc-50 p-4 text-sm text-zinc-500">
           بيانات المالك تُسجَّل عند إنشاء المتجر ولا تُعدَّل من هنا.
         </p>
       )}
@@ -840,7 +842,7 @@ const StoreFormFields = ({
           {isEditing ? (
             <>
               <label className="mb-2 block text-sm font-medium text-zinc-700">اسم المالك</label>
-              <p className="flex h-12 items-center rounded-2xl bg-zinc-50 px-4 text-sm font-medium text-zinc-500">
+              <p className="flex h-10 items-center rounded-xl bg-zinc-50 px-4 text-sm font-medium text-zinc-500">
                 {formData.owner || 'غير محدد'}
               </p>
             </>
@@ -859,7 +861,7 @@ const StoreFormFields = ({
         </div>
         <div>
           <label className="mb-2 block text-sm font-medium text-zinc-700">رقم الهاتف</label>
-          <div className="flex h-12 items-center rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+          <div className="flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 shadow-sm">
             <span className="ml-3 flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
               🇮🇶 +964
             </span>
@@ -867,7 +869,7 @@ const StoreFormFields = ({
               value={formData.phone}
               placeholder="771 345 1330"
               onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-              className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-zinc-400"
+              className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400"
             />
           </div>
         </div>
@@ -881,7 +883,7 @@ const StoreFormFields = ({
             placeholder="Faisal@alphabet.com"
             disabled={isEditing}
             onChange={(event) => setFormData((current) => ({ ...current, ownerEmail: event.target.value }))}
-            className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-zinc-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100 disabled:bg-zinc-50 disabled:text-zinc-400"
+            className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100 disabled:bg-zinc-50 disabled:text-zinc-400"
           />
         </div>
       </div>
@@ -900,7 +902,7 @@ const StoreFormFields = ({
           A store's plan and term are now managed where they live — the
           subscription panel on the store's detail page, and /dashboard/subscriptions. */}
       <SectionTitle>معلومات الاشتراك</SectionTitle>
-      <div className="rounded-2xl bg-zinc-50 p-5 text-sm font-semibold text-zinc-500">
+      <div className="rounded-2xl bg-zinc-50 p-5 text-sm text-zinc-500">
         تُدار الخطة ومدة الاشتراك من صفحة تفاصيل المتجر أو من صفحة الاشتراكات.
       </div>
     </div>
@@ -908,7 +910,7 @@ const StoreFormFields = ({
 };
 
 const SectionTitle = ({ children }: { children: string }) => (
-  <h3 className="mb-5 mt-6 text-xl font-semibold text-sky-700 first:mt-0">{children}</h3>
+  <h3 className="mb-5 mt-6 text-xl font-medium text-zinc-700 first:mt-0">{children}</h3>
 );
 
 const DeleteStoreModal = ({
@@ -930,12 +932,12 @@ const DeleteStoreModal = ({
 
   return (
     <ModalOverlay onClose={onClose} locked={busy} className="grid place-items-center bg-black/70 p-6">
-      <div role="alertdialog" aria-modal="true" className="modal-panel w-full max-w-3xl rounded-[2rem] bg-white p-8 text-center shadow-2xl">
-        <div className="mx-auto mb-8 flex min-h-56 max-w-sm items-center justify-center rounded-[2rem] bg-red-50 p-6">
+      <div role="alertdialog" aria-modal="true" className="modal-panel w-full max-w-3xl rounded-2xl bg-white p-8 text-center shadow-2xl">
+        <div className="mx-auto mb-8 flex min-h-56 max-w-sm items-center justify-center rounded-2xl bg-red-50 p-6">
           <StoreCard row={row} onView={() => undefined} />
         </div>
         <h2 className="text-3xl font-semibold text-red-600">هل انت متأكد من حذف المتجر</h2>
-        <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold leading-8 text-zinc-600">
+        <p className="mx-auto mt-5 max-w-2xl text-lg font-medium leading-8 text-zinc-600">
           سوف تقوم بحذف المتجر من النظام ولن تستطيع إعادته مرة أخرى، لتأكيد العملية يرجى كتابة اسم المتجر الكامل والضغط على حذف المتجر
         </p>
         <input
@@ -945,7 +947,7 @@ const DeleteStoreModal = ({
           className="mt-6 h-14 w-full rounded-2xl border border-zinc-200 px-5 text-sm font-medium outline-none focus:border-red-300 focus:ring-4 focus:ring-red-100"
         />
         <div className="mt-8 grid grid-cols-[1fr_2fr] gap-5">
-          <ModalCancelButton disabled={busy} className="h-14 rounded-2xl bg-zinc-100 text-lg font-semibold text-zinc-600 disabled:opacity-60" />
+          <ModalCancelButton disabled={busy} className="h-14 rounded-2xl bg-zinc-100 text-lg font-medium text-zinc-600 disabled:opacity-60" />
           <button
             type="button"
             onClick={() => void run(onDelete)}

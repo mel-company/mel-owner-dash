@@ -186,7 +186,7 @@ export default function MapboxMap({
           href="https://account.mapbox.com/access-tokens/"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 text-blue-600 hover:underline text-sm"
+          className="mt-4 text-brand-600 hover:underline text-sm"
         >
           احصل على Mapbox token مجاني →
         </a>
