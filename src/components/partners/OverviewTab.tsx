@@ -28,7 +28,7 @@ export const OverviewTab = () => {
               { label: 'أول دفع', value: fmt(data.merchants.paid), tone: 'green' },
             ]}
           />
-          <p className="pt-2 text-xs font-bold text-slate-500">العمولات كلها (كل الأشهر)</p>
+          <p className="pt-2 text-xs font-medium text-slate-500">العمولات كلها (كل الأشهر)</p>
           <SummaryStrip
             items={[
               { label: 'معلّقة', value: money(m.PENDING ?? 0) },

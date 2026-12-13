@@ -15,7 +15,7 @@ const TONES: Record<Tone, string> = {
 };
 
 export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
-  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap h-5 rounded px-1.5 text-[11px] leading-5 font-bold', TONES[tone])}>{children}</span>
+  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap h-5 rounded px-1.5 text-[11px] leading-5 font-medium', TONES[tone])}>{children}</span>
 );
 
 export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-3 py-1.5 text-right">{children}</th>;
@@ -33,7 +33,7 @@ export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: 
     <button type="button" aria-label="الشهر السابق" onClick={() => onChange(shiftMonth(month, -1))} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100">
       <ChevronRight className="h-4 w-4" />
     </button>
-    <span className="min-w-[120px] text-center text-[13px] font-bold text-slate-800">{monthLabel(month)}</span>
+    <span className="min-w-[120px] text-center text-[13px] font-medium text-slate-800">{monthLabel(month)}</span>
     <button
       type="button"
       aria-label="الشهر التالي"
@@ -56,7 +56,7 @@ export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readon
         aria-selected={value === t.key}
         onClick={() => onChange(t.key)}
         className={cn(
-          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-bold transition',
+          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition',
           value === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
         )}
       >
@@ -123,10 +123,10 @@ export const SummaryStrip = ({ items }: { items: { label: string; value: string;
   <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white md:grid-cols-5">
     {items.map((item) => (
       <div key={item.label} className="border-slate-100 px-3 py-2 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
-        <p className="text-[11.5px] font-bold text-slate-500">{item.label}</p>
+        <p className="text-[11.5px] text-slate-500">{item.label}</p>
         <p
           className={cn(
-            'mt-0.5 text-[17px] leading-6 font-bold tabular-nums',
+            'mt-0.5 text-[17px] leading-6 font-semibold tabular-nums',
             item.tone === 'green' ? 'text-emerald-600' : item.tone === 'amber' ? 'text-amber-600' : item.tone === 'red' ? 'text-red-600' : 'text-slate-900',
           )}
         >

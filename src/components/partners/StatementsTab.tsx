@@ -150,7 +150,7 @@ export const StatementsTab = () => {
                   <tr key={s.id} className="text-slate-700 hover:bg-slate-50/70">
                     <Td>
                       <button type="button" onClick={() => setDetail(s)} className="text-right">
-                        <span className="block font-black text-slate-950 hover:underline">{s.partner.name}</span>
+                        <span className="block font-semibold text-slate-950 hover:underline">{s.partner.name}</span>
                         <span className="block text-xs text-slate-500" dir="ltr">{s.partner.publicId}</span>
                       </button>
                     </Td>
@@ -158,7 +158,7 @@ export const StatementsTab = () => {
                     <Td className="tabular-nums">{earned ? money(earned) : '—'}</Td>
                     <Td className="tabular-nums text-rose-600">{minus ? money(minus) : '—'}</Td>
                     <Td className="tabular-nums text-slate-500">{s.carriedIn ? money(s.carriedIn) : '—'}</Td>
-                    <Td className="font-black tabular-nums">{money(s.total)}</Td>
+                    <Td className="font-semibold tabular-nums">{money(s.total)}</Td>
                     <Td>
                       <Pill tone={tone(s.status)}>{STATEMENT_LABEL[s.status]}</Pill>
                       {s.final && <span className="mr-1"><Pill tone="grey">نهائي</Pill></span>}
@@ -210,12 +210,12 @@ export const StatementsTab = () => {
             {LINES.filter((l) => detail[l.key]).map((l) => (
               <li key={l.key} className="flex justify-between px-4 py-2.5">
                 <span className="text-slate-600">{l.label}</span>
-                <span className="font-bold tabular-nums">{money(detail[l.key] as number)}</span>
+                <span className="font-medium tabular-nums">{money(detail[l.key] as number)}</span>
               </li>
             ))}
             <li className="flex justify-between bg-slate-50 px-4 py-3">
-              <span className="font-black">الصافي</span>
-              <span className="font-black tabular-nums">{money(detail.total)}</span>
+              <span className="font-semibold">الصافي</span>
+              <span className="font-semibold tabular-nums">{money(detail.total)}</span>
             </li>
           </ul>
           {detail.lateCount > 0 && <p className="mt-3 text-xs text-slate-500">{detail.lateCount} حركة اعتُمدت بعد إغلاق شهرها وأضيفت هنا.</p>}
@@ -236,13 +236,13 @@ export const StatementsTab = () => {
           >
             <div className="grid grid-cols-1 gap-5">
               <p className="text-sm text-slate-600">
-                الحساب: <span dir="ltr" className="font-bold">{paying.partner.payoutAccount ?? '—'}</span>
+                الحساب: <span dir="ltr" className="font-medium">{paying.partner.payoutAccount ?? '—'}</span>
               </p>
               <SelectField label="طريقة الدفع" value={method} options={METHODS} onChange={setMethod} />
               <FormField label="رقم الحوالة" value={reference} required onChange={setReference} />
               <div>
                 <input ref={fileInput} type="file" accept={RECEIPT_ACCEPT} className="hidden" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} />
-                <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50">
+                <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 text-sm font-medium text-slate-600 hover:bg-slate-50">
                   <Paperclip className="h-4 w-4" />
                   {receipt ? receipt.name : 'إرفاق الإيصال'}
                 </button>

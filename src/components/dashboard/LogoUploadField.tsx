@@ -48,7 +48,7 @@ export const LogoUploadField = ({
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-bold text-slate-700">الشعار</label>
+      <label className="mb-2 block text-sm font-medium text-slate-700">الشعار</label>
       <div className="flex items-center gap-2">
         <CourierLogo src={value} name={name} />
         <Input
@@ -62,7 +62,7 @@ export const LogoUploadField = ({
           type="button"
           disabled={uploading}
           onClick={() => input.current?.click()}
-          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-slate-200 px-4 text-sm font-black text-slate-600 transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-60"
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-60"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           رفع

@@ -30,7 +30,7 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
 
   return (
     <div className="space-y-4">
-      <label className="inline-flex items-center gap-2 text-sm font-bold text-slate-600">
+      <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> عرض المغلقة أيضاً
       </label>
       {error && <AlertMessage>{error}</AlertMessage>}
@@ -55,7 +55,7 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
                 <tr key={a.id} className="text-slate-700">
                   <Td className="tabular-nums text-slate-500">{day(a.createdAt)}</Td>
                   <Td>{a.partner.name}</Td>
-                  <Td className="font-bold">{ALERT_LABEL[a.rule] ?? a.rule}</Td>
+                  <Td className="font-medium">{ALERT_LABEL[a.rule] ?? a.rule}</Td>
                   <Td>{a.merchantUserId ? 'نعم (هذا التاجر)' : 'لا (للعلم)'}</Td>
                   <Td className="max-w-[220px] truncate text-xs text-slate-500">{a.objection ?? '—'}</Td>
                   <Td>
@@ -66,11 +66,11 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
                   <Td>
                     {a.status === 'OPEN' && (
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setDeciding({ alert: a, confirm: false })} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                        <button type="button" onClick={() => setDeciding({ alert: a, confirm: false })} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
                           سليم
                         </button>
                         {a.merchantUserId && (
-                          <button type="button" onClick={() => setDeciding({ alert: a, confirm: true })} className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50">
+                          <button type="button" onClick={() => setDeciding({ alert: a, confirm: true })} className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50">
                             احتيال
                           </button>
                         )}

@@ -51,7 +51,7 @@ export const CourierLogo = ({
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <span className="text-sm font-black text-slate-400">
+        <span className="text-sm font-semibold text-slate-400">
           {name.trim().charAt(0) || '؟'}
         </span>
       )}

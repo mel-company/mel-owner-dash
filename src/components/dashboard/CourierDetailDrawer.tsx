@@ -232,7 +232,7 @@ export const CourierDetailDrawer = ({
                   ? 'غير متصل'
                   : 'في انتظار الإعداد'}
             </StatusPill>
-            <p className="mt-1.5 text-xs font-bold text-slate-400">
+            <p className="mt-1.5 text-xs font-medium text-slate-400">
               آخر فحص {sinceLabel(health.checkedAt)}
             </p>
           </div>
@@ -241,7 +241,7 @@ export const CourierDetailDrawer = ({
             type="button"
             onClick={probe}
             disabled={probing || !health.configured}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-black text-slate-600 transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:text-slate-300 disabled:active:scale-100"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:text-slate-300 disabled:active:scale-100"
             title={
               health.configured
                 ? 'إجراء اتصال حقيقي بالشركة للتحقق من الاعتماديات'
@@ -267,7 +267,7 @@ export const CourierDetailDrawer = ({
             outage. Operator information, which is why this route is system-only. */}
         {health.error && !health.ok && (
           <div className="rounded-2xl bg-slate-50 px-4 py-3">
-            <p className="text-xs font-black text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               {health.error.reason}
             </p>
             {health.error.detail && (
@@ -284,25 +284,25 @@ export const CourierDetailDrawer = ({
         <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-100 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div className="flex items-start justify-between gap-4">
             <div className="text-left" dir="ltr">
-              <p className="text-2xl font-black text-slate-950">
+              <p className="text-2xl font-semibold text-slate-950">
                 {total.toLocaleString('en-US')}
               </p>
               {stats?.trend !== null && stats?.trend !== undefined ? (
                 <p
-                  className={`text-xs font-black ${stats.trend >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
+                  className={`text-xs font-semibold ${stats.trend >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
                 >
                   {stats.trend >= 0 ? '↑' : '↓'}{' '}
                   {Math.abs(stats.trend * 100).toFixed(0)}%
                 </p>
               ) : (
                 /* No parcels in the preceding month is not a 100% rise. */
-                <p className="text-xs font-bold text-slate-400">
+                <p className="text-xs font-medium text-slate-400">
                   لا مقارنة سابقة
                 </p>
               )}
             </div>
             <div className="text-right">
-              <h3 className="text-sm font-black text-slate-700">
+              <h3 className="text-sm font-semibold text-slate-700">
                 الطرود خلال آخر 30 يوم
               </h3>
               <p className="text-xs font-semibold text-slate-400">
@@ -313,12 +313,12 @@ export const CourierDetailDrawer = ({
 
           <div className="mt-3 h-48 w-full">
             {loadingStats ? (
-              <div className="grid h-full place-items-center text-sm font-bold text-slate-300">
+              <div className="grid h-full place-items-center text-sm font-medium text-slate-300">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             ) : total === 0 ? (
               <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-200 text-center">
-                <p className="text-sm font-bold text-slate-400">
+                <p className="text-sm font-medium text-slate-400">
                   لم تحمل هذه الشركة أي طرد خلال الشهر
                 </p>
               </div>
@@ -378,25 +378,25 @@ export const CourierDetailDrawer = ({
           className="rounded-3xl bg-white p-5 ring-1 ring-slate-100 animate-in fade-in slide-in-from-bottom-2 duration-300"
           style={{ animationDelay: '160ms', animationFillMode: 'both' }}
         >
-          <h3 className="mb-3 text-sm font-black text-slate-700">آخر الطرود</h3>
+          <h3 className="mb-3 text-sm font-semibold text-slate-700">آخر الطرود</h3>
 
           {loadingStats ? (
-            <p className="py-4 text-center text-sm font-bold text-slate-300">
+            <p className="py-4 text-center text-sm font-medium text-slate-300">
               <Loader2 className="mx-auto h-4 w-4 animate-spin" />
             </p>
           ) : !stats?.recent.length ? (
-            <p className="py-4 text-center text-sm font-bold text-slate-400">
+            <p className="py-4 text-center text-sm font-medium text-slate-400">
               لا توجد طرود مسجَّلة لهذه الشركة.
             </p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-slate-400">
-                  <th className="pb-2 text-right font-bold">رقم الطلب</th>
-                  <th className="pb-2 text-right font-bold">الحالة</th>
-                  <th className="pb-2 text-right font-bold">التاريخ</th>
+                  <th className="pb-2 text-right font-medium">رقم الطلب</th>
+                  <th className="pb-2 text-right font-medium">الحالة</th>
+                  <th className="pb-2 text-right font-medium">التاريخ</th>
                   <th
-                    className="pb-2 text-right font-bold"
+                    className="pb-2 text-right font-medium"
                     title="من التسجيل حتى آخر تحديث حالة وصل من الشركة — لا تُرسل أي شركة وقت التسليم نفسه، فهو حد أعلى تقريبي"
                   >
                     وقت المعالجة (تقريبي)
@@ -406,12 +406,12 @@ export const CourierDetailDrawer = ({
               <tbody className="divide-y divide-slate-50">
                 {stats.recent.map((parcel) => (
                   <tr key={parcel.orderId}>
-                    <td className="py-2.5 font-black text-slate-700">
+                    <td className="py-2.5 font-semibold text-slate-700">
                       <span dir="ltr">{parcel.reference ?? '—'}</span>
                     </td>
                     <td className="py-2.5">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                           STATUS_TONE[parcel.status] ??
                           'bg-slate-100 text-slate-500'
                         }`}
@@ -448,7 +448,7 @@ export const CourierDetailDrawer = ({
             className="rounded-3xl bg-slate-50/70 p-5 ring-1 ring-slate-100 animate-in fade-in slide-in-from-bottom-2 duration-300"
             style={{ animationDelay: '240ms', animationFillMode: 'both' }}
           >
-            <h3 className="mb-1 text-sm font-black text-slate-700">
+            <h3 className="mb-1 text-sm font-semibold text-slate-700">
               معلومات الاتصال
             </h3>
             <p className="mb-3 text-xs font-semibold text-slate-400">
@@ -486,7 +486,7 @@ export const CourierDetailDrawer = ({
               ))}
             </ul>
 
-            <div className="mt-3 flex items-center justify-between gap-3 text-xs font-bold">
+            <div className="mt-3 flex items-center justify-between gap-3 text-xs font-medium">
               <span className="font-mono text-slate-400" dir="ltr">
                 {health.baseUrl}
               </span>

@@ -153,7 +153,7 @@ const Subscriptions = () => {
         description={
           <>
             هناك{' '}
-            <span className="font-black text-violet-600">{stats.all} اشتراك</span>{' '}
+            <span className="font-semibold text-violet-600">{stats.all} اشتراك</span>{' '}
             على المنصة
           </>
         }
@@ -255,7 +255,7 @@ const Subscriptions = () => {
                   key={row.id}
                   className="align-top text-sm text-slate-700 transition hover:bg-slate-50/70"
                 >
-                  <td className="px-5 py-4 font-black text-slate-950">
+                  <td className="px-5 py-4 font-semibold text-slate-950">
                     {row.store?.name || '—'}
                   </td>
                   <td className="px-5 py-4 font-semibold text-slate-600">
@@ -272,7 +272,7 @@ const Subscriptions = () => {
                       {/* The state the risk panel could not see: the term has
                           passed and nothing has retired the row. */}
                       {termIsPast && row.status === 'ACTIVE' && (
-                        <span className="text-xs font-black text-orange-500">
+                        <span className="text-xs font-semibold text-orange-500">
                           انتهت المدة ولم تُرحّل بعد
                         </span>
                       )}

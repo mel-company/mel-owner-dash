@@ -166,7 +166,7 @@ const DeliveryZonesPage = () => {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/dashboard/delivery"
-          className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-sm font-black text-slate-600"
+          className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-600"
         >
           <ArrowRight className="h-4 w-4" />
           شركات الشحن
@@ -175,7 +175,7 @@ const DeliveryZonesPage = () => {
         <button
           onClick={handleSync}
           disabled={syncing}
-          className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-sm font-black text-white disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
           {syncing ? 'جاري الجلب…' : 'جلب الأكواد من الشركة'}
@@ -191,7 +191,7 @@ const DeliveryZonesPage = () => {
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm font-bold text-slate-600">
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
           <input
             type="checkbox"
             checked={onlyUnmapped}
@@ -210,7 +210,7 @@ const DeliveryZonesPage = () => {
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <section className="rounded-2xl border border-slate-100 bg-white p-4">
-          <h3 className="mb-3 text-sm font-black text-slate-950">
+          <h3 className="mb-3 text-sm font-semibold text-slate-950">
             المحافظات ({mappedStates}/{zones?.states.length ?? 0} مربوطة)
           </h3>
           <div className="space-y-2">
@@ -243,7 +243,7 @@ const DeliveryZonesPage = () => {
         </section>
 
         <section className="rounded-2xl border border-slate-100 bg-white p-4">
-          <h3 className="mb-3 text-sm font-black text-slate-950">
+          <h3 className="mb-3 text-sm font-semibold text-slate-950">
             المدن ({mappedRegions}/{zones?.regions.length ?? 0} مربوطة)
           </h3>
           <div className="max-h-[70vh] space-y-2 overflow-y-auto">

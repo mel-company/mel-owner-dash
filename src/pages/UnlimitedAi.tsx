@@ -160,7 +160,7 @@ const UnlimitedAi = () => {
                 const reached = row.usedToday >= row.dailyGenerationLimit;
                 return (
                   <tr key={row.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-                    <td className="px-5 py-4 font-black text-slate-950">
+                    <td className="px-5 py-4 font-semibold text-slate-950">
                       <span dir="ltr">{formatPhone(row.phone)}</span>
                     </td>
                     <td className="px-5 py-4 text-slate-600">

@@ -453,7 +453,7 @@ const DeliveryCompanies = () => {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-black transition-all duration-200 active:scale-95 ${
+            className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition-all duration-200 active:scale-95 ${
               tab === key
                 ? 'bg-white text-slate-950 shadow-sm ring-1 ring-slate-100'
                 : 'text-slate-400 hover:text-slate-600'
@@ -480,7 +480,7 @@ const DeliveryCompanies = () => {
       <TableShell
         footer={
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <span className="text-sm font-bold text-slate-400">
+            <span className="text-sm font-medium text-slate-400">
               عرض {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} -{' '}
               {Math.min(page * PAGE_SIZE, filtered.length)} من {filtered.length}{' '}
               شركات شحن
@@ -497,7 +497,7 @@ const DeliveryCompanies = () => {
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
-              <span className="grid size-9 place-items-center rounded-xl bg-slate-900 text-sm font-black text-white">
+              <span className="grid size-9 place-items-center rounded-xl bg-slate-900 text-sm font-semibold text-white">
                 {page}
               </span>
               <button
@@ -520,7 +520,7 @@ const DeliveryCompanies = () => {
             filterCount={statusFilter ? 1 : 0}
             filterPanel={
               <div className="space-y-3">
-                <p className="text-xs font-black text-slate-500">حالة الشركة</p>
+                <p className="text-xs font-semibold text-slate-500">حالة الشركة</p>
                 <div className="space-y-1">
                   {(
                     [
@@ -533,7 +533,7 @@ const DeliveryCompanies = () => {
                       key={value || 'all'}
                       type="button"
                       onClick={() => setStatusFilter(value)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-right text-sm font-bold transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-right text-sm font-medium transition-colors ${
                         statusFilter === value
                           ? 'bg-violet-50 text-violet-700'
                           : 'text-slate-600 hover:bg-slate-50'
@@ -554,16 +554,16 @@ const DeliveryCompanies = () => {
         <table className="w-full min-w-[980px]">
           <thead>
             <tr className="border-b border-slate-100 text-sm text-slate-400">
-              <th className="px-5 py-4 text-right font-bold">شركة الشحن</th>
-              <th className="px-5 py-4 text-right font-bold">الحالة</th>
-              <th className="px-5 py-4 text-right font-bold">نوع التكامل</th>
-              <th className="px-5 py-4 text-right font-bold">الخدمات المفعلة</th>
-              <th className="px-5 py-4 text-right font-bold">آخر مزامنة</th>
+              <th className="px-5 py-4 text-right font-medium">شركة الشحن</th>
+              <th className="px-5 py-4 text-right font-medium">الحالة</th>
+              <th className="px-5 py-4 text-right font-medium">نوع التكامل</th>
+              <th className="px-5 py-4 text-right font-medium">الخدمات المفعلة</th>
+              <th className="px-5 py-4 text-right font-medium">آخر مزامنة</th>
               {/* Same definition as the detail drawer (and the server):
                   delivered ÷ (delivered + failed + returned). Cancelled and
                   in-flight parcels are outside it. */}
               <th
-                className="px-5 py-4 text-right font-bold"
+                className="px-5 py-4 text-right font-medium"
                 title="المُسلَّم ÷ (المُسلَّم + الفاشل + المرتجع) خلال آخر 30 يوماً — الملغى وقيد التوصيل غير محسوبين"
               >
                 معدل التسليم
@@ -571,14 +571,14 @@ const DeliveryCompanies = () => {
                   من الطرود المنتهية
                 </span>
               </th>
-              <th className="px-5 py-4 text-right font-bold">إجراءات</th>
+              <th className="px-5 py-4 text-right font-medium">إجراءات</th>
             </tr>
           </thead>
           <tbody key={`${tab}-${statusFilter}-${page}`} className="divide-y divide-slate-100">
             {pageRows.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-5 py-12 text-center">
-                  <p className="text-sm font-bold text-slate-400">
+                  <p className="text-sm font-medium text-slate-400">
                     لا توجد شركات شحن مطابقة.
                   </p>
                 </td>
@@ -606,7 +606,7 @@ const DeliveryCompanies = () => {
                         name={company.name}
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-black text-slate-950">
+                        <p className="truncate font-semibold text-slate-950">
                           {company.name}
                         </p>
                         <p className="truncate text-xs font-semibold text-slate-400">
@@ -622,26 +622,26 @@ const DeliveryCompanies = () => {
                     </StatusPill>
                   </td>
 
-                  <td className="px-5 py-4 text-sm font-bold text-slate-600">
+                  <td className="px-5 py-4 text-sm font-medium text-slate-600">
                     {entry ? 'API مباشر' : '—'}
                   </td>
 
                   <td className="px-5 py-4">
                     {enabled.length === 0 ? (
-                      <span className="text-sm font-bold text-slate-300">—</span>
+                      <span className="text-sm font-medium text-slate-300">—</span>
                     ) : (
                       <div className="flex flex-wrap items-center gap-1.5">
                         {enabled.slice(0, 2).map(([key, label]) => (
                           <span
                             key={key}
-                            className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600"
+                            className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600"
                           >
                             {label}
                           </span>
                         ))}
                         {enabled.length > 2 && (
                           <span
-                            className="rounded-lg bg-violet-50 px-2 py-1 text-xs font-black text-violet-600"
+                            className="rounded-lg bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-600"
                             title={enabled
                               .slice(2)
                               .map(([, label]) => label)
@@ -659,7 +659,7 @@ const DeliveryCompanies = () => {
                       <span
                         className={`size-2 shrink-0 rounded-full ${syncTone(counts2?.lastSyncedAt)}`}
                       />
-                      <span className="text-sm font-bold text-slate-600">
+                      <span className="text-sm font-medium text-slate-600">
                         {sinceLabel(counts2?.lastSyncedAt)}
                       </span>
                     </div>
@@ -675,7 +675,7 @@ const DeliveryCompanies = () => {
                       </div>
                       {/* A dash, never 0% — a courier nobody has results for
                           is not a courier failing everything. */}
-                      <span className="text-sm font-black text-slate-700">
+                      <span className="text-sm font-semibold text-slate-700">
                         {rate === null ? '–' : `${Math.round(rate * 100)}%`}
                       </span>
                     </div>
@@ -705,7 +705,7 @@ const DeliveryCompanies = () => {
                           />
                           <Link
                             to={`/dashboard/delivery/${company.id}/zones`}
-                            className="flex w-full items-center gap-2.5 px-4 py-2.5 text-right text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                            className="flex w-full items-center gap-2.5 px-4 py-2.5 text-right text-sm font-medium text-slate-600 transition hover:bg-slate-50"
                           >
                             <MapPinned className="h-4 w-4" />
                             المناطق والأكواد
@@ -780,7 +780,7 @@ const DeliveryCompanies = () => {
                     selectable so editing the company does not silently
                     rewrite its code to something else. */}
                 {unknownCode && (
-                  <p className="mt-1.5 text-xs font-black text-orange-600">
+                  <p className="mt-1.5 text-xs font-semibold text-orange-600">
                     لا يوجد تكامل بهذا الكود. اختر واحدًا من القائمة أو أزل الكود.
                   </p>
                 )}
@@ -796,7 +796,7 @@ const DeliveryCompanies = () => {
               <FormField label="الرمز البريدي" value={formData.zip} onChange={(value) => setFormData((current) => ({ ...current, zip: value }))} />
               <FormField label="التقييم" type="number" value={formData.rating} onChange={(value) => setFormData((current) => ({ ...current, rating: Number(value) }))} />
               <div className="sm:col-span-2 pt-2">
-                <h4 className="text-sm font-black text-slate-950">تسعير الشحن</h4>
+                <h4 className="text-sm font-semibold text-slate-950">تسعير الشحن</h4>
                 <p className="mt-1 text-xs text-slate-500">
                   تُستخدم هذه القيم عندما يتعذر الحصول على سعر مباشر من شركة الشحن — أو
                   عندما لا تكون مدينة الزبون مربوطة بكود لدى الشركة.
@@ -888,7 +888,7 @@ const DeliveryCompanies = () => {
           preview={
             <div className="rounded-3xl bg-white p-6 shadow-sm">
               <Truck className="mx-auto mb-4 h-12 w-12 text-red-500" />
-              <p className="text-xl font-black text-slate-950">{companyToDelete.name}</p>
+              <p className="text-xl font-semibold text-slate-950">{companyToDelete.name}</p>
             </div>
           }
         />

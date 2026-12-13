@@ -88,7 +88,7 @@ const CopyLink = ({ code }: { code: string }) => {
         window.setTimeout(() => setCopied(false), 1500);
       }}
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-bold transition',
+        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition',
         copied
           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
           : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white',
@@ -109,7 +109,7 @@ const Conversion = ({ stats }: { stats: SalesStats }) => {
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs font-bold tabular-nums text-slate-500">{pct}%</span>
+      <span className="text-xs font-medium tabular-nums text-slate-500">{pct}%</span>
     </div>
   );
 };
@@ -127,8 +127,8 @@ const Summary = ({ members }: { members: SalesMember[] }) => {
     <div className="flex flex-wrap divide-x divide-x-reverse divide-slate-100 rounded-2xl border border-slate-200 bg-white">
       {items.map((item) => (
         <div key={item.label} className="min-w-[110px] flex-1 px-5 py-3">
-          <p className="text-xs font-bold text-slate-500">{item.label}</p>
-          <p className={cn('mt-0.5 text-lg font-black tabular-nums', item.green ? 'text-emerald-600' : 'text-slate-900')}>{item.value}</p>
+          <p className="text-xs font-medium text-slate-500">{item.label}</p>
+          <p className={cn('mt-0.5 text-lg font-semibold tabular-nums', item.green ? 'text-emerald-600' : 'text-slate-900')}>{item.value}</p>
         </div>
       ))}
     </div>
@@ -295,7 +295,7 @@ const SalesTeam = () => {
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cn(
-              'h-9 flex-1 rounded-xl px-5 text-sm font-black transition sm:flex-none',
+              'h-9 flex-1 rounded-xl px-5 text-sm font-semibold transition sm:flex-none',
               tab === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
             )}
           >
@@ -338,7 +338,7 @@ const SalesTeam = () => {
                     <button type="button" onClick={() => void openAccounts(member)} className={cn('flex items-center gap-3 text-right', !member.active && 'opacity-50')}>
                       <UserAvatar team seed={member.id} className="size-9" />
                       <span>
-                        <span className="block font-black text-slate-950 hover:underline">{member.name}</span>
+                        <span className="block font-semibold text-slate-950 hover:underline">{member.name}</span>
                         {member.phone && <span className="block text-xs text-slate-500" dir="ltr">{formatPhone(member.phone)}</span>}
                       </span>
                     </button>
@@ -346,11 +346,11 @@ const SalesTeam = () => {
                   <td className="px-5 py-3">
                     <CopyLink code={member.code} />
                   </td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.accounts)}</td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.withStore)}</td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.paid)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.accounts)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.withStore)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.paid)}</td>
                   <td className="px-5 py-3"><Conversion stats={member.stats} /></td>
-                  <td className={cn('px-5 py-3 font-bold tabular-nums', member.stats.revenue > 0 ? 'text-emerald-600' : 'text-slate-400')}>
+                  <td className={cn('px-5 py-3 font-medium tabular-nums', member.stats.revenue > 0 ? 'text-emerald-600' : 'text-slate-400')}>
                     {member.stats.revenue > 0 ? money(member.stats.revenue) : '—'}
                   </td>
                   <td className="px-5 py-3">
@@ -399,7 +399,7 @@ const SalesTeam = () => {
                   <li key={account.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                     <UserAvatar seed={account.id} className="size-9" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-black text-slate-900">{account.name || formatPhone(account.phone)}</p>
+                      <p className="truncate font-semibold text-slate-900">{account.name || formatPhone(account.phone)}</p>
                       {store ? (
                         <Link to={`/dashboard/stores/${store.id}`} className="block truncate text-xs text-slate-500 hover:underline">
                           {store.name || store.subdomain}
@@ -408,7 +408,7 @@ const SalesTeam = () => {
                         <p className="text-xs text-slate-400">بدون متجر</p>
                       )}
                     </div>
-                    <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', account.paid > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}>
+                    <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', account.paid > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}>
                       {account.paid > 0 ? money(account.paid) : 'لم يدفع'}
                     </span>
                   </li>

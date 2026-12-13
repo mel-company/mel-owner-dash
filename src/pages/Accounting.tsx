@@ -318,7 +318,7 @@ const Accounting = () => {
         title="الحسابات المالية"
         description={(
           <>
-            هناك <span className="font-black text-violet-600">{listCount}</span> دفعة في قائمة الحسابات المالية
+            هناك <span className="font-semibold text-violet-600">{listCount}</span> دفعة في قائمة الحسابات المالية
           </>
         )}
         icon={<Wallet className="h-5 w-5 sm:h-6 sm:w-6" />}
@@ -336,14 +336,14 @@ const Accounting = () => {
                 <button
                   type="button"
                   onClick={() => handleExport('xlsx')}
-                  className="block w-full px-4 py-2.5 text-right text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700"
+                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-slate-700 transition hover:bg-violet-50 hover:text-violet-700"
                 >
                   Excel (.xlsx)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExport('pdf')}
-                  className="block w-full px-4 py-2.5 text-right text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700"
+                  className="block w-full px-4 py-2.5 text-right text-sm font-medium text-slate-700 transition hover:bg-violet-50 hover:text-violet-700"
                 >
                   PDF (.pdf)
                 </button>
@@ -395,7 +395,7 @@ const Accounting = () => {
           title="بانتظار الدفع"
           value={(
             <>
-              {stats.pendingAmount.toLocaleString()} <span className="text-sm font-bold text-slate-500">د.ع</span>
+              {stats.pendingAmount.toLocaleString()} <span className="text-sm font-medium text-slate-500">د.ع</span>
             </>
           )}
           icon={<ReceiptText />}
@@ -412,21 +412,21 @@ const Accounting = () => {
       */}
       {(stats.unpaidSubscriptionsCount ?? 0) > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-3 text-sm">
-          <span className="font-bold text-slate-600">
+          <span className="font-medium text-slate-600">
             اشتراكات بلا دفعة (تقدير بسعر القائمة)
             <span className="mr-2 text-xs font-semibold text-slate-400">
               {stats.unpaidSubscriptionsCount?.toLocaleString()} اشتراك — غير محسوبة في الإيرادات
             </span>
           </span>
-          <span className="font-black tabular-nums text-slate-700">
+          <span className="font-semibold tabular-nums text-slate-700">
             {(stats.unpaidSubscriptionsEstimate ?? 0).toLocaleString()}{' '}
-            <span className="text-xs font-bold text-slate-400">د.ع</span>
+            <span className="text-xs font-medium text-slate-400">د.ع</span>
           </span>
         </div>
       )}
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-black text-slate-900 sm:text-xl">{listTitle}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">{listTitle}</h2>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -454,7 +454,7 @@ const Accounting = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-bold text-cyan-500 sm:h-10 sm:px-5">
+            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-medium text-cyan-500 sm:h-10 sm:px-5">
               البحث
             </button>
             <div className="relative flex min-w-0 flex-1 items-center gap-2 px-2 sm:min-w-[200px]">
@@ -476,7 +476,7 @@ const Accounting = () => {
 
       {(filterCount > 0 || search) && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-slate-500">يُعرض:</span>
+          <span className="text-xs font-medium text-slate-500">يُعرض:</span>
           {search && (
             <button
               type="button"
@@ -484,7 +484,7 @@ const Accounting = () => {
                 setSearch('');
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 transition hover:bg-violet-100"
+              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-100"
             >
               <span>بحث: {search}</span>
               <X className="h-3 w-3" strokeWidth={3} />
@@ -495,7 +495,7 @@ const Accounting = () => {
               key={filter.key}
               type="button"
               onClick={() => clearFilter(filter.key)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700 transition hover:bg-violet-100"
+              className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-100"
             >
               <span>{filter.label}</span>
               <X className="h-3 w-3" strokeWidth={3} />
@@ -504,7 +504,7 @@ const Accounting = () => {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="px-1 py-1.5 text-xs font-bold text-slate-500 underline transition hover:text-slate-700"
+            className="px-1 py-1.5 text-xs font-medium text-slate-500 underline transition hover:text-slate-700"
           >
             مسح الكل
           </button>
@@ -587,13 +587,13 @@ const Accounting = () => {
                 return (
                   <tr key={transaction.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
                     <td className="px-5 py-4">
-                      <div className="font-black text-slate-950">{txnLabel}</div>
+                      <div className="font-semibold text-slate-950">{txnLabel}</div>
                       <div className="text-xs font-semibold text-slate-400">{formatDate(transaction.date)}</div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <StoreAvatar name={transaction.store?.name || 'متجر'} />
-                        <span className="font-bold text-slate-800">{transaction.store?.name || '-'}</span>
+                        <span className="font-medium text-slate-800">{transaction.store?.name || '-'}</span>
                       </div>
                     </td>
                     <td className="px-5 py-4">
@@ -630,10 +630,10 @@ const Accounting = () => {
                       trailing edge where the eye runs down them.
                     */}
                     <td className="px-5 py-4 text-left">
-                      <span className="text-[15px] font-black tabular-nums text-slate-950">
+                      <span className="text-[15px] font-semibold tabular-nums text-slate-950">
                         {transaction.amount.toLocaleString()}
                       </span>{' '}
-                      <span className="text-xs font-bold text-slate-400">د.ع</span>
+                      <span className="text-xs font-medium text-slate-400">د.ع</span>
                     </td>
                     <td className="px-5 py-4">
                       <StatusPill tone={status.tone}>{status.label}</StatusPill>
@@ -644,7 +644,7 @@ const Accounting = () => {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="rounded-xl border-rose-200 font-bold text-rose-600 hover:bg-rose-50"
+                          className="rounded-xl border-rose-200 font-medium text-rose-600 hover:bg-rose-50"
                           onClick={() => openRefund(transaction)}
                         >
                           استرجاع
@@ -654,7 +654,7 @@ const Accounting = () => {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="rounded-xl font-bold text-slate-700"
+                          className="rounded-xl font-medium text-slate-700"
                           onClick={() => void openInvoice(transaction.manualRenewal!.id)}
                         >
                           الفاتورة
@@ -687,7 +687,7 @@ const Accounting = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600"
+                className="h-14 rounded-2xl bg-slate-100 font-semibold text-slate-600"
               >
                 الغاء
               </button>
@@ -698,7 +698,7 @@ const Accounting = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-black text-white shadow-lg shadow-violet-200"
+                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white shadow-lg shadow-violet-200"
               >
                 تطبيق الفلاتر
               </button>
@@ -766,7 +766,7 @@ const Accounting = () => {
                 type="button"
                 disabled={refunding}
                 onClick={closeRefund}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600 disabled:opacity-60"
+                className="h-14 rounded-2xl bg-slate-100 font-semibold text-slate-600 disabled:opacity-60"
               >
                 إلغاء
               </button>
@@ -774,7 +774,7 @@ const Accounting = () => {
                 type="button"
                 disabled={refunding}
                 onClick={submitRefund}
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-rose-600 to-orange-500 font-black text-white shadow-lg shadow-rose-200 disabled:opacity-80"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-rose-600 to-orange-500 font-semibold text-white shadow-lg shadow-rose-200 disabled:opacity-80"
               >
                 {refunding && <Spinner />}
                 {refunding ? 'جارٍ الاسترجاع…' : 'تأكيد الاسترجاع'}
@@ -786,25 +786,25 @@ const Accounting = () => {
             <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600">
               <p>
                 المبلغ الأصلي:{' '}
-                <span className="font-black text-slate-950">
+                <span className="font-semibold text-slate-950">
                   {(refundTarget.amount ?? 0).toLocaleString()} د.ع
                 </span>
               </p>
               <p className="mt-1">
                 المسترجع سابقاً:{' '}
-                <span className="font-black text-slate-950">
+                <span className="font-semibold text-slate-950">
                   {(refundTarget.refundedAmount ?? 0).toLocaleString()} د.ع
                 </span>
               </p>
               <p className="mt-1">
                 المتبقي:{' '}
-                <span className="font-black text-rose-600">
+                <span className="font-semibold text-rose-600">
                   {remainingRefund(refundTarget).toLocaleString()} د.ع
                 </span>
               </p>
             </div>
             <label className="block space-y-2">
-              <span className="text-sm font-black text-slate-800">مبلغ الاسترجاع (د.ع)</span>
+              <span className="text-sm font-semibold text-slate-800">مبلغ الاسترجاع (د.ع)</span>
               <Input
                 value={refundAmount}
                 onChange={(event) => setRefundAmount(event.target.value)}
@@ -813,7 +813,7 @@ const Accounting = () => {
               />
             </label>
             <label className="block space-y-2">
-              <span className="text-sm font-black text-slate-800">سبب الاسترجاع (اختياري)</span>
+              <span className="text-sm font-semibold text-slate-800">سبب الاسترجاع (اختياري)</span>
               <Input
                 value={refundMessage}
                 onChange={(event) => setRefundMessage(event.target.value)}
@@ -842,14 +842,14 @@ const RevenueCard = ({ value }: { value: number }) => (
       <img src="/accounting/money.svg" alt="" className="h-7 w-7 brightness-0 invert" />
     </div>
     <div className="relative z-10 min-w-0 flex-1 text-right">
-      <p className="text-sm font-black text-white/90">أجمالي الايرادات</p>
-      <p className="mt-1.5 text-2xl font-black leading-none">{value.toLocaleString()} د.ع</p>
+      <p className="text-sm font-semibold text-white/90">أجمالي الايرادات</p>
+      <p className="mt-1.5 text-2xl font-semibold leading-none">{value.toLocaleString()} د.ع</p>
     </div>
   </div>
 );
 
 const StoreAvatar = ({ name }: { name: string }) => (
-  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-violet-50 text-sm font-black text-violet-600 ring-1 ring-slate-100">
+  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-violet-50 text-sm font-semibold text-violet-600 ring-1 ring-slate-100">
     {name.slice(0, 1)}
   </div>
 );

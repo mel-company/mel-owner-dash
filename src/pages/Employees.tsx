@@ -282,7 +282,7 @@ const Employees = () => {
     <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
       <PageHeader
         title="ادارة الموظفين"
-        description={<>هناك <span className="font-black text-violet-600">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
+        description={<>هناك <span className="font-semibold text-violet-600">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
         icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" />}
         action={(
           <PrimaryActionButton onClick={openCreateDrawer}>
@@ -316,7 +316,7 @@ const Employees = () => {
             <UserRound className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div className="min-w-0 flex-1 text-right">
-            <p className="text-xs font-black text-slate-700 sm:text-sm">أعداد الموظفين حسب دور</p>
+            <p className="text-xs font-semibold text-slate-700 sm:text-sm">أعداد الموظفين حسب دور</p>
             <div className="mt-2 flex flex-wrap items-center justify-end gap-2 sm:gap-3" dir="ltr">
               <RoleCount label="دعم فني" value={roleCounts.support} className="text-pink-500" />
               <span className="hidden h-2 w-px bg-slate-200 sm:block" />
@@ -331,7 +331,7 @@ const Employees = () => {
       </div>
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-black text-slate-900 sm:text-xl">
+        <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
           {search || filterCount > 0 ? 'نتائج البحث والفلاتر' : 'جميع الموظفين'}
         </h2>
 
@@ -356,7 +356,7 @@ const Employees = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-bold text-cyan-500 sm:h-10 sm:px-5">
+            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-medium text-cyan-500 sm:h-10 sm:px-5">
               البحث
             </button>
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
@@ -418,7 +418,7 @@ const Employees = () => {
                           {String((currentPage - 1) * pageSize + index + 1).padStart(2, '0')}
                         </span>
                         <UserAvatar team seed={employee.id} src={employee.avatar} className="size-9" />
-                        <span className="font-black text-slate-950">{employee.name}</span>
+                        <span className="font-semibold text-slate-950">{employee.name}</span>
                       </div>
                     </td>
                     <td className="px-5 py-4 font-semibold text-slate-600" dir="ltr">
@@ -492,8 +492,8 @@ const Employees = () => {
               />
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-bold text-slate-700">البريد الالكتروني</label>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-500">أختياري</span>
+                  <label className="text-sm font-medium text-slate-700">البريد الالكتروني</label>
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-500">أختياري</span>
                 </div>
                 <input
                   type="email"
@@ -504,9 +504,9 @@ const Employees = () => {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">رقم الهاتف</label>
+                <label className="mb-2 block text-sm font-medium text-slate-700">رقم الهاتف</label>
                 <div className="flex h-12 items-center rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
-                  <span className="ml-3 flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1 text-sm font-bold text-slate-500">
+                  <span className="ml-3 flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1 text-sm font-medium text-slate-500">
                     🇮🇶 +964
                   </span>
                   <input
@@ -536,7 +536,7 @@ const Employees = () => {
                 </>
               )}
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">حالة الحساب</label>
+                <label className="mb-2 block text-sm font-medium text-slate-700">حالة الحساب</label>
                 <button
                   type="button"
                   onClick={() => setFormData((current) => ({
@@ -544,7 +544,7 @@ const Employees = () => {
                     status: current.status === 'active' ? 'inactive' : 'active',
                   }))}
                   className={cn(
-                    'flex h-11 w-24 items-center rounded-full p-1 text-xs font-black transition',
+                    'flex h-11 w-24 items-center rounded-full p-1 text-xs font-semibold transition',
                     formData.status === 'active' ? 'justify-start bg-teal-100 text-teal-600' : 'justify-end bg-slate-100 text-slate-500'
                   )}
                 >
@@ -554,7 +554,7 @@ const Employees = () => {
                 </button>
               </div>
               {!editingEmployee && (
-                <label className="flex items-center gap-3 text-sm font-bold text-slate-700">
+                <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
                   <input
                     type="checkbox"
                     checked={formData.mustChangePassword}
@@ -585,7 +585,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600"
+                className="h-14 rounded-2xl bg-slate-100 font-semibold text-slate-600"
               >
                 الغاء
               </button>
@@ -596,7 +596,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-black text-white shadow-lg shadow-violet-200"
+                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white shadow-lg shadow-violet-200"
               >
                 تطبيق الفلاتر
               </button>
@@ -668,8 +668,8 @@ const Employees = () => {
 };
 
 const RoleCount = ({ label, value, className }: { label: string; value: number; className: string }) => (
-  <div className="flex items-center gap-1.5 text-sm font-black text-slate-950" dir="ltr">
-    <span className={cn('text-xs font-bold', className)}>{label}</span>
+  <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-950" dir="ltr">
+    <span className={cn('text-xs font-medium', className)}>{label}</span>
     <span>{value}</span>
   </div>
 );
@@ -710,7 +710,7 @@ const ConfirmNameModal = ({
             <div className="flex items-center gap-3">
               <UserAvatar team seed={employee.id} src={employee.avatar} className="size-12" />
               <div className="min-w-0">
-                <p className="truncate text-base font-black text-slate-950 sm:text-lg">{employee.name}</p>
+                <p className="truncate text-base font-semibold text-slate-950 sm:text-lg">{employee.name}</p>
                 <p className="mt-1 text-sm font-semibold text-violet-600">{getRoleMeta(employee.role).label}</p>
                 <p className="mt-1 text-xs font-medium text-slate-400">
                   تاريخ الانشاء {formatDisplayDate(employee.createdAt)}
@@ -720,13 +720,13 @@ const ConfirmNameModal = ({
           </div>
         </div>
 
-        <h2 className={cn('text-xl font-black sm:text-3xl', titleColor)}>{title}</h2>
+        <h2 className={cn('text-xl font-semibold sm:text-3xl', titleColor)}>{title}</h2>
         <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
-        <p className="mt-3 text-xs font-bold text-slate-400">
+        <p className="mt-3 text-xs font-medium text-slate-400">
           اكتب الاسم بالضبط:{' '}
           <button
             type="button"
-            className="font-black text-violet-600 underline-offset-2 hover:underline"
+            className="font-semibold text-violet-600 underline-offset-2 hover:underline"
             onClick={() => onChange(employee.name || '')}
           >
             {employee.name}
@@ -738,22 +738,22 @@ const ConfirmNameModal = ({
           placeholder={employee.name}
           autoFocus
           className={cn(
-            'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-bold outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
+            'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-medium outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
             showMismatch
               ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
               : 'border-slate-200 focus:border-violet-300 focus:ring-violet-100',
           )}
         />
         {showMismatch && (
-          <p className="mt-2 text-xs font-bold text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
+          <p className="mt-2 text-xs font-medium text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
         )}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <ModalCancelButton disabled={busy} className="h-12 rounded-2xl bg-slate-100 text-base font-black text-slate-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
+          <ModalCancelButton disabled={busy} className="h-12 rounded-2xl bg-slate-100 text-base font-semibold text-slate-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
           <button
             type="button"
             onClick={() => void run(onConfirm)}
             disabled={!canConfirm || busy}
-            className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-base font-black text-white disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg', busy && 'disabled:opacity-80', buttonColor)}
+            className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg', busy && 'disabled:opacity-80', buttonColor)}
           >
             {busy && <Spinner className="h-5 w-5" />}
             {confirmLabel}

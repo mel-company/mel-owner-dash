@@ -1,6 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronLeft, ImageUp, LogOut } from 'lucide-react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import {
+  AiMagicIcon,
+  Agreement01Icon,
+  Coins01Icon,
+  CreditCardIcon,
+  CrownIcon,
+  CustomerSupportIcon,
+  DashboardSquare02Icon,
+  DeliveryTruck01Icon,
+  Globe02Icon,
+  InfinityCircleIcon,
+  Invoice01Icon,
+  RepeatIcon,
+  Route01Icon,
+  SourceCodeIcon,
+  Store01Icon,
+  UserGroupIcon,
+  UserMultiple02Icon,
+} from '@hugeicons-pro/core-stroke-rounded';
 import { UserAvatar } from '@/components/UserAvatar';
 import { AvatarPickerDialog } from '@/components/AvatarPickerDialog';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,33 +32,32 @@ import { cn } from '@/lib/utils';
 type AppMenuItem = {
   path: string;
   label: string;
-  icon: string;
+  icon: IconSvgElement;
   roles: Array<'owner' | 'employee' | 'support' | 'developer' | 'accountant'>;
   section: 'system' | 'user';
   badge?: string;
   dynamicBadge?: 'support-unread';
-  flipIcon?: boolean;
 };
 
 /** Tabs: ادارة النظام + ادوات المستخدم (Figma) */
 const menuItems: AppMenuItem[] = [
-  { path: '/dashboard', label: 'لوحة التحكم', icon: '/sidebar/icon-dashboard.svg', roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
-  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: '/sidebar/icon-journey.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/partners', label: 'شركاء ميل', icon: '/sidebar/icon-employees.svg', roles: ['owner', 'accountant'], section: 'system' },
-  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: '/sidebar/icon-accounting.svg', roles: ['owner', 'employee'], section: 'system', flipIcon: true },
-  { path: '/dashboard/financial-ai', label: 'مالية الذكاء الاصطناعي', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: '/sidebar/icon-payments.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/stores', label: 'أدارة المتجر', icon: '/sidebar/icon-stores.svg', roles: ['owner', 'employee'], section: 'user' },
-  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: '/sidebar/icon-delivery.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: '/sidebar/icon-plans.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: '/sidebar/icon-plans.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/support', label: 'الدعم الفني', icon: '/sidebar/icon-support.svg', roles: ['support', 'owner', 'developer'], section: 'user', dynamicBadge: 'support-unread' },
-  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: '/sidebar/icon-developer.svg', roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/developer', label: 'مطور النظام', icon: '/sidebar/icon-developer.svg', roles: ['developer'], section: 'user' },
+  { path: '/dashboard', label: 'لوحة التحكم', icon: DashboardSquare02Icon, roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
+  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route01Icon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Agreement01Icon, roles: ['owner', 'accountant'], section: 'system' },
+  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UserGroupIcon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: UserMultiple02Icon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: Invoice01Icon, roles: ['owner', 'employee'], section: 'system' },
+  { path: '/dashboard/financial-ai', label: 'مالية الذكاء الاصطناعي', icon: Coins01Icon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: AiMagicIcon, roles: ['owner', 'developer'], section: 'system' },
+  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityCircleIcon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCardIcon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/stores', label: 'أدارة المتجر', icon: Store01Icon, roles: ['owner', 'employee'], section: 'user' },
+  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: DeliveryTruck01Icon, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: CrownIcon, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: RepeatIcon, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/support', label: 'الدعم الفني', icon: CustomerSupportIcon, roles: ['support', 'owner', 'developer'], section: 'user', dynamicBadge: 'support-unread' },
+  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe02Icon, roles: ['owner', 'developer'], section: 'system' },
+  { path: '/dashboard/developer', label: 'مطور النظام', icon: SourceCodeIcon, roles: ['developer'], section: 'user' },
 ];
 
 const AppSidebar = () => {
@@ -121,17 +140,9 @@ const AppSidebar = () => {
             active ? 'bg-slate-100' : 'hover:bg-slate-50'
           )}
         >
-          <span className="relative size-4">
-            <img
-              src={item.icon}
-              alt=""
-              width={18}
-              height={18}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active ? 'brightness-0' : 'opacity-70')}
-            />
-          </span>
+          <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.6} className={cn('shrink-0', active ? 'text-slate-900' : 'text-slate-500')} />
           {badge && (
-            <span className="absolute -left-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+            <span className="absolute -left-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium leading-none text-white">
               {badge}
             </span>
           )}
@@ -151,19 +162,11 @@ const AppSidebar = () => {
         )}
       >
         <span className="relative flex items-center gap-2.5">
-          <span className="relative size-4 shrink-0">
-            <img
-              src={item.icon}
-              alt=""
-              width={18}
-              height={18}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active ? 'brightness-0' : 'opacity-70')}
-            />
-          </span>
+          <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.6} className={cn('shrink-0', active ? 'text-slate-900' : 'text-slate-500')} />
           <span
             className={cn(
               'whitespace-nowrap text-right text-[12.5px] leading-4',
-              active ? 'font-bold text-slate-950' : 'font-medium text-slate-600'
+              active ? 'font-medium text-slate-950' : 'font-normal text-slate-600'
             )}
           >
             {item.label}
@@ -171,7 +174,7 @@ const AppSidebar = () => {
         </span>
 
         {badge ? (
-          <span className="relative flex h-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white">
+          <span className="relative flex h-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-medium leading-none text-white">
             {badge}
           </span>
         ) : (
@@ -203,7 +206,7 @@ const AppSidebar = () => {
               </span>
               {!collapsed && (
                 <div className="flex flex-col items-end gap-0.5 text-right">
-                  <p className="text-[13px] font-bold leading-none text-slate-950" dir="ltr">mel.iq</p>
+                  <p className="text-[13px] font-medium leading-none text-slate-950" dir="ltr">mel.iq</p>
                   <p className="text-[11px] text-slate-500">لوحة الإدارة</p>
                 </div>
               )}
@@ -231,7 +234,7 @@ const AppSidebar = () => {
             {systemItems.length > 0 && (
               <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-bold text-slate-400">إدارة النظام</p>
+                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-medium text-slate-400">إدارة النظام</p>
                 )}
                 <nav className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
                   {systemItems.map(renderNavItem)}
@@ -242,7 +245,7 @@ const AppSidebar = () => {
             {userItems.length > 0 && (
               <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-bold text-slate-400">المتاجر والاشتراكات</p>
+                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-medium text-slate-400">المتاجر والاشتراكات</p>
                 )}
                 <nav className={cn('flex flex-col gap-0.5', collapsed ? 'items-center' : 'w-full')}>
                   {userItems.map(renderNavItem)}
@@ -267,7 +270,7 @@ const AppSidebar = () => {
                   setMenuOpen(false);
                   setAvatarOpen(true);
                 }}
-                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 text-[13px] font-bold text-slate-700 transition hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50"
               >
                 <span>تغيير الصورة</span>
                 <ImageUp className="h-4 w-4" />
@@ -276,7 +279,7 @@ const AppSidebar = () => {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-[13px] font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-60"
+                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-[13px] font-medium text-red-500 transition hover:bg-red-50 disabled:opacity-60"
               >
                 <span>{loggingOut ? 'جاري الخروج...' : 'تسجيل الخروج'}</span>
                 <LogOut className="h-4 w-4" />
@@ -302,7 +305,7 @@ const AppSidebar = () => {
                 <UserThumb seed={user?.id} src={user?.avatar} />
                 <div className="flex min-w-0 flex-1 items-center justify-between">
                   <div className="flex min-w-0 flex-col items-start gap-0.5 text-right">
-                    <p className="truncate text-[13px] font-bold text-slate-900">{user?.name || 'مستخدم'}</p>
+                    <p className="truncate text-[13px] font-medium text-slate-900">{user?.name || 'مستخدم'}</p>
                     <p className="text-[11px] text-slate-500">{roleLabel}</p>
                   </div>
                   <ChevronDown className={cn('size-4 text-slate-400 transition', menuOpen && 'rotate-180')} />

@@ -365,7 +365,7 @@ const OwnerDashboard = () => {
       />
 
       {failed.length > 0 && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-bold text-red-600">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">
           تعذّر تحميل بعض الأرقام ({failed.join('، ')}). الأرقام الظاهرة كـ «—» غير متوفرة وليست صفراً.
         </div>
       )}
@@ -472,12 +472,12 @@ const OwnerDashboard = () => {
                     <div className="flex items-start gap-2">
                       <HugeiconsIcon icon={row.icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-slate-400" />
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-900">{row.label}</p>
+                        <p className="font-medium text-slate-900">{row.label}</p>
                         <p className="text-[11px] leading-4 text-slate-400">{row.note}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap font-bold tabular-nums text-slate-900">{row.value}</td>
+                  <td className="whitespace-nowrap font-medium tabular-nums text-slate-900">{row.value}</td>
                   <td>
                     <StatusPill tone={row.tone}>{row.status}</StatusPill>
                   </td>
@@ -542,7 +542,7 @@ const ChartBody = ({ option, empty, emptyText = 'لا توجد بيانات' }: 
   <div className="relative h-[17rem] w-full">
     {empty ? (
       <div className="flex h-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 text-center">
-        <p className="text-[13px] font-bold text-slate-500">{emptyText}</p>
+        <p className="text-[13px] font-medium text-slate-500">{emptyText}</p>
         <p className="text-[11px] text-slate-400">ستظهر الرسوم هنا عند توفر البيانات</p>
       </div>
     ) : (
@@ -567,7 +567,7 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
               aria-selected={t.key === tab.key}
               onClick={() => setActive(t.key)}
               className={cn(
-                'h-7 rounded-md px-2.5 text-[12.5px] font-bold transition',
+                'h-7 rounded-md px-2.5 text-[12.5px] font-medium transition',
                 t.key === tab.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
               )}
             >

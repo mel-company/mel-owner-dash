@@ -62,13 +62,13 @@ const Login = () => {
             <BrandLogo variant="mark" imageClassName="h-full w-full brightness-0 invert" />
           </div>
           <BrandLogo variant="dark" className="mb-3" imageClassName="h-12" />
-          <h1 className="text-xl font-black text-slate-950">تسجيل الدخول</h1>
+          <h1 className="text-xl font-semibold text-slate-950">تسجيل الدخول</h1>
           <p className="mt-1 text-sm font-medium text-slate-500">ادخل إلى لوحة إدارة mel.iq</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="block text-right">
-            <span className="mb-2 block text-sm font-bold text-slate-700">البريد الإلكتروني</span>
+            <span className="mb-2 block text-sm font-medium text-slate-700">البريد الإلكتروني</span>
             <div className="relative">
               <Mail className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -83,7 +83,7 @@ const Login = () => {
           </label>
 
           <label className="block text-right">
-            <span className="mb-2 block text-sm font-bold text-slate-700">كلمة المرور</span>
+            <span className="mb-2 block text-sm font-medium text-slate-700">كلمة المرور</span>
             <div className="relative">
               <Lock className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -114,7 +114,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 text-sm font-black text-white shadow-lg shadow-violet-200 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
           </button>

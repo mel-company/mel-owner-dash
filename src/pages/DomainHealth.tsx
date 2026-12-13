@@ -231,7 +231,7 @@ const DomainHealth = () => {
               type="button"
               onClick={() => void load({ refresh: true })}
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition disabled:opacity-50 sm:h-12 sm:px-5"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-4 text-sm font-medium text-slate-600 shadow-sm transition disabled:opacity-50 sm:h-12 sm:px-5"
             >
               <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
               إعادة الفحص
@@ -309,7 +309,7 @@ const DomainHealth = () => {
         onFilterClick={toggleOnlyBroken}
       >
         {onlyBroken && (
-          <span className="inline-flex h-11 items-center rounded-2xl bg-red-50 px-4 text-sm font-bold text-red-500 sm:h-12">
+          <span className="inline-flex h-11 items-center rounded-2xl bg-red-50 px-4 text-sm font-medium text-red-500 sm:h-12">
             المعطلة فقط
           </span>
         )}
@@ -370,7 +370,7 @@ const DomainHealth = () => {
                     key={row.storeId}
                     className="text-sm text-slate-700 transition hover:bg-slate-50/70"
                   >
-                    <td className="px-5 py-4 font-black text-slate-950">
+                    <td className="px-5 py-4 font-semibold text-slate-950">
                       {row.name || row.domain}
                     </td>
                     <td className="px-5 py-4" dir="ltr">
@@ -412,7 +412,7 @@ const DomainHealth = () => {
                         <button
                           type="button"
                           onClick={() => void recheck(row.domain)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-100 bg-white px-3 text-xs font-bold text-slate-600 shadow-sm transition hover:bg-slate-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-100 bg-white px-3 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           فحص
@@ -422,7 +422,7 @@ const DomainHealth = () => {
                           type="button"
                           onClick={() => void repairOne(row)}
                           disabled={busy}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-600 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-600 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
                         >
                           <Wrench className={busy ? 'h-3.5 w-3.5 animate-pulse' : 'h-3.5 w-3.5'} />
                           {busy ? 'جارٍ…' : 'إصلاح'}

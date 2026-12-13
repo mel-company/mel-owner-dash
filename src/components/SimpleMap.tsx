@@ -122,7 +122,7 @@ export default function SimpleMap({
               )}
               
               <div className="text-center">
-                <h3 className="font-bold text-gray-900 mb-2 text-sm">{itemName}</h3>
+                <h3 className="font-medium text-gray-900 mb-2 text-sm">{itemName}</h3>
                 <div className="space-y-1">
                   <p className="text-xs text-gray-700">
                     <span className="font-semibold">الطلبات:</span> {item.orderCount}

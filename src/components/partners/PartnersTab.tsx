@@ -151,17 +151,17 @@ export const PartnersTab = () => {
                     <div className="flex items-center gap-3">
                       <UserAvatar team seed={p.id} className="size-8" />
                       <span>
-                        <span className="block font-black text-slate-950">{p.name}</span>
+                        <span className="block font-semibold text-slate-950">{p.name}</span>
                         <span className="block text-xs text-slate-500" dir="ltr">{p.publicId ?? '—'}</span>
                       </span>
                     </div>
                   </Td>
                   <Td>{PARTNER_TYPE_LABEL[p.type]}</Td>
                   <Td><Pill tone={statusTone(p.status)}>{PARTNER_STATUS_LABEL[p.status]}</Pill></Td>
-                  <Td className="font-bold tabular-nums">{fmt(p.merchants)}</Td>
+                  <Td className="font-medium tabular-nums">{fmt(p.merchants)}</Td>
                   <Td className="tabular-nums text-slate-500">{p.pending ? money(p.pending) : '—'}</Td>
-                  <Td className="font-bold tabular-nums">{p.approved ? money(p.approved) : '—'}</Td>
-                  <Td className="font-bold tabular-nums text-emerald-600">{p.paid ? money(p.paid) : '—'}</Td>
+                  <Td className="font-medium tabular-nums">{p.approved ? money(p.approved) : '—'}</Td>
+                  <Td className="font-medium tabular-nums text-emerald-600">{p.paid ? money(p.paid) : '—'}</Td>
                   <Td className="tabular-nums">{p.monthlySalary ? money(p.monthlySalary) : '—'}</Td>
                   <Td>{p.identityVerifiedAt ? <Pill tone="green">تم التحقق</Pill> : <Pill tone="grey">لم يتحقق</Pill>}</Td>
                   <Td>

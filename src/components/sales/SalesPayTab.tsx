@@ -171,7 +171,7 @@ export const SalesPayTab = () => {
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <span className="min-w-[150px] text-center text-base font-black text-slate-900">{monthLabel(month)}</span>
+          <span className="min-w-[150px] text-center text-base font-semibold text-slate-900">{monthLabel(month)}</span>
           <button
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
@@ -182,7 +182,7 @@ export const SalesPayTab = () => {
             <ChevronLeft className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-sm font-bold text-slate-500">
+        <p className="text-sm font-medium text-slate-500">
           مستحق <span className="text-slate-900">{money(totals.due)}</span>
           <span className="mx-2 text-slate-300">·</span>
           محوّل <span className="text-emerald-600">{money(totals.sent)}</span>
@@ -215,30 +215,30 @@ export const SalesPayTab = () => {
                     <div className="flex items-center gap-3">
                       <UserAvatar team seed={row.member.id} className="size-9" />
                       <div>
-                        <p className="font-black text-slate-950">{row.member.name}</p>
+                        <p className="font-semibold text-slate-950">{row.member.name}</p>
                         <p className="text-xs text-slate-500">
                           تسجيل {row.member.signupPercent}% · تجديد {row.member.renewalPercent}%
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{money(row.salary)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{money(row.salary)}</td>
                   <td className="px-5 py-3">
                     <button type="button" onClick={() => void openDetail(row)} className="text-right hover:underline">
-                      <span className="block font-bold tabular-nums">{money(row.commission)}</span>
+                      <span className="block font-medium tabular-nums">{money(row.commission)}</span>
                       <span className="block text-xs text-slate-500">
                         {row.signups} تسجيل · {row.renewals} تجديد
                       </span>
                     </button>
                   </td>
-                  <td className="px-5 py-3 font-black tabular-nums text-slate-950">{money(row.total)}</td>
+                  <td className="px-5 py-3 font-semibold tabular-nums text-slate-950">{money(row.total)}</td>
                   <td className="px-5 py-3">
                     {row.payout ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                         حُوّل {money(row.payout.amount)}
                       </span>
                     ) : (
-                      <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">لم يُحوّل</span>
+                      <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">لم يُحوّل</span>
                     )}
                   </td>
                   <td className="px-5 py-3">
@@ -266,7 +266,7 @@ export const SalesPayTab = () => {
                         type="button"
                         disabled={isFuture}
                         onClick={() => openPay(row)}
-                        className="h-8 rounded-xl bg-slate-900 px-4 text-xs font-black text-white hover:bg-slate-800 disabled:opacity-40"
+                        className="h-8 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
                       >
                         تحويل
                       </button>
@@ -291,28 +291,28 @@ export const SalesPayTab = () => {
           >
             <div className="grid grid-cols-1 gap-5">
               <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-100 text-sm">
-                <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">الراتب</dt><dd className="font-bold tabular-nums">{money(paying.salary)}</dd></div>
-                <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">العمولة</dt><dd className="font-bold tabular-nums">{money(paying.commission)}</dd></div>
-                <div className="flex justify-between px-4 py-3"><dt className="font-bold text-slate-700">المجموع</dt><dd className="font-black tabular-nums">{money(paying.total)}</dd></div>
+                <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">الراتب</dt><dd className="font-medium tabular-nums">{money(paying.salary)}</dd></div>
+                <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">العمولة</dt><dd className="font-medium tabular-nums">{money(paying.commission)}</dd></div>
+                <div className="flex justify-between px-4 py-3"><dt className="font-medium text-slate-700">المجموع</dt><dd className="font-semibold tabular-nums">{money(paying.total)}</dd></div>
                 {paying.member.payoutAccount && (
-                  <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">حساب التحويل</dt><dd className="font-bold" dir="ltr">{paying.member.payoutAccount}</dd></div>
+                  <div className="flex justify-between px-4 py-3"><dt className="text-slate-500">حساب التحويل</dt><dd className="font-medium" dir="ltr">{paying.member.payoutAccount}</dd></div>
                 )}
               </dl>
               <FormField label="المبلغ المحوّل (د.ع)" value={amount} type="number" required onChange={setAmount} />
               <FormField label="ملاحظة" value={note} onChange={setNote} />
               <div>
-                <span className="mb-2 block text-sm font-bold text-slate-700">الإيصال</span>
+                <span className="mb-2 block text-sm font-medium text-slate-700">الإيصال</span>
                 {invoice ? (
                   <div className="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 px-4">
                     <FileText className="h-4 w-4 shrink-0 text-slate-400" />
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700" dir="ltr">{invoice.name}</span>
-                    <button type="button" onClick={() => setInvoice(null)} className="text-xs font-bold text-red-600 hover:underline">إزالة</button>
+                    <button type="button" onClick={() => setInvoice(null)} className="text-xs font-medium text-red-600 hover:underline">إزالة</button>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => invoiceInput.current?.click()}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
                   >
                     <Paperclip className="h-4 w-4" />
                     رفع صورة أو PDF
@@ -362,12 +362,12 @@ export const SalesPayTab = () => {
               {lines.map((line) => (
                 <li key={`${line.kind}-${line.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-black text-slate-900">{line.storeName || line.accountName || '—'}</p>
+                    <p className="truncate font-semibold text-slate-900">{line.storeName || line.accountName || '—'}</p>
                     <p className="text-xs text-slate-500">
                       {KIND_LABEL[line.kind]} · {new Date(line.at).toLocaleDateString('en-GB', { timeZone: 'Asia/Baghdad' })} · {line.percent}% من {line.planName ? `${line.planName} ` : ''}{money(line.base)}
                     </p>
                   </div>
-                  <span className={cn('shrink-0 text-sm font-black tabular-nums', line.commission > 0 ? 'text-emerald-600' : 'text-slate-400')}>
+                  <span className={cn('shrink-0 text-sm font-semibold tabular-nums', line.commission > 0 ? 'text-emerald-600' : 'text-slate-400')}>
                     {money(line.commission)}
                   </span>
                 </li>

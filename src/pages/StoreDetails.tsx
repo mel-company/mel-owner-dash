@@ -144,8 +144,8 @@ const StoreDetails = () => {
                   {subscriptionStatusLabel(subscriptionStatus)}
                 </StatusPill>
                 <div>
-                  <p className="text-sm font-bold text-slate-400">الخطة</p>
-                  <p className="text-lg font-black text-violet-700">{store.subscription.plan.name}</p>
+                  <p className="text-sm font-medium text-slate-400">الخطة</p>
+                  <p className="text-lg font-semibold text-violet-700">{store.subscription.plan.name}</p>
                 </div>
               </div>
               <InfoItem label="وصف الخطة" value={store.subscription.plan.description} />
@@ -173,7 +173,7 @@ const StoreDetails = () => {
                subscription at all, and until now nothing in the dashboard could
                give it one. */
             <div className="space-y-4">
-              <p className="rounded-2xl bg-slate-50 p-5 text-sm font-bold text-slate-400">
+              <p className="rounded-2xl bg-slate-50 p-5 text-sm font-medium text-slate-400">
                 لا يوجد اشتراك مرتبط بهذا المتجر
               </p>
               {id && (
@@ -203,7 +203,7 @@ const StoreDetails = () => {
                       {link.primary ? ' · الرئيسي' : ''}
                     </p>
                     <p
-                      className="truncate text-sm font-bold text-slate-800"
+                      className="truncate text-sm font-medium text-slate-800"
                       dir="ltr"
                       title={link.url}
                     >
@@ -214,7 +214,7 @@ const StoreDetails = () => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-bold text-violet-700 shadow-sm ring-1 ring-slate-100 transition hover:bg-violet-50 hover:text-violet-900"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-medium text-violet-700 shadow-sm ring-1 ring-slate-100 transition hover:bg-violet-50 hover:text-violet-900"
                   >
                     فتح
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ const StoreDetails = () => {
 
 const DetailsCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-100">
-    <h2 className="mb-5 text-xl font-black text-slate-950">{title}</h2>
+    <h2 className="mb-5 text-xl font-semibold text-slate-950">{title}</h2>
     <div className="space-y-3">{children}</div>
   </div>
 );
@@ -286,7 +286,7 @@ const InfoItem = ({ label, value, icon }: { label: string; value: ReactNode; ico
       {label}
       {icon}
     </span>
-    <span className="min-w-0 truncate text-left font-bold text-slate-800" dir="auto">
+    <span className="min-w-0 truncate text-left font-medium text-slate-800" dir="auto">
       {value}
     </span>
   </div>
@@ -359,7 +359,7 @@ const getStoreDomainLinks = (store: Store) => {
 
 const SummaryRow = ({ label, value, missing = value === 'غير محدد' }: { label: string; value: string; missing?: boolean }) => (
   <tr className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-    <td className="px-5 py-4 text-right font-black text-slate-950">{label}</td>
+    <td className="px-5 py-4 text-right font-semibold text-slate-950">{label}</td>
     <td className="px-5 py-4 text-right font-semibold text-slate-600" dir="auto">{value}</td>
     <td className="px-5 py-4 text-right">
       <StatusPill tone={missing ? 'slate' : 'green'}>

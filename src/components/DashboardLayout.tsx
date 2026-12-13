@@ -24,7 +24,7 @@ const DashboardLayout = () => {
               className="flex items-center gap-2"
               aria-label="mel.iq"
             >
-              <span className="text-sm font-bold text-slate-950" dir="ltr">mel.iq</span>
+              <span className="text-sm font-medium text-slate-950" dir="ltr">mel.iq</span>
               <span className="flex size-8 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
                 <BrandLogo variant="mark" imageClassName="h-5 w-5" />
               </span>

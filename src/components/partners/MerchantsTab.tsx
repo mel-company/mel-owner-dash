@@ -82,7 +82,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
                   <tr key={m.id} className="text-slate-700 hover:bg-slate-50/70">
                     <Td>
                       <button type="button" onClick={() => void openEntries(m)} className="text-right">
-                        <span className="block font-black text-slate-950 hover:underline">{m.store?.name || m.user.name || m.user.phone}</span>
+                        <span className="block font-semibold text-slate-950 hover:underline">{m.store?.name || m.user.name || m.user.phone}</span>
                         <span className="block text-xs text-slate-500">{m.policy}{m.activationException ? ' · استثناء تفعيل' : ''}</span>
                       </button>
                     </Td>
@@ -92,7 +92,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
                     <Td>{m.store?.subscription?.plan?.name ?? '—'}</Td>
                     <Td className="tabular-nums text-slate-500">{day(m.trialEndsAt)}</Td>
                     <Td className="tabular-nums text-slate-500">{day(m.eligibilityEndsAt)}</Td>
-                    <Td className="font-bold tabular-nums">{sumOf(m) ? money(sumOf(m)) : '—'}</Td>
+                    <Td className="font-medium tabular-nums">{sumOf(m) ? money(sumOf(m)) : '—'}</Td>
                     <Td>
                       <RowMenu label="خيارات">
                         {(close) => (

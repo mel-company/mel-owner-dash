@@ -30,7 +30,7 @@ export const EntriesTable = ({ entries, showPartner, canDecide, onChanged }: { e
               <Td className="tabular-nums text-slate-500">{day(e.effectiveAt)}</Td>
               {showPartner && <Td>{e.partner?.name}</Td>}
               <Td>{KIND_LABEL[e.kind]}</Td>
-              <Td className={e.amount < 0 ? 'font-bold tabular-nums text-rose-600' : 'font-bold tabular-nums'}>{money(e.amount)}</Td>
+              <Td className={e.amount < 0 ? 'font-medium tabular-nums text-rose-600' : 'font-medium tabular-nums'}>{money(e.amount)}</Td>
               <Td><Pill tone={statusTone(e.status)}>{STATUS_LABEL[e.status]}</Pill></Td>
               <Td className="max-w-[240px] truncate text-xs text-slate-500">{e.note ?? (e.snapshot?.reason as string) ?? (e.snapshot?.planName as string) ?? ''}</Td>
               {canDecide && (

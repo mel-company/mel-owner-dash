@@ -469,7 +469,7 @@ const Support = () => {
         title={pageTitle}
         description={
           <>
-            هناك <span className="font-black text-violet-600">{total.toLocaleString('en-US')} بطاقة</span> في {pageDescriptionLabel}
+            هناك <span className="font-semibold text-violet-600">{total.toLocaleString('en-US')} بطاقة</span> في {pageDescriptionLabel}
           </>
         }
         icon={<PageTitleIcon className="h-5 w-5 sm:h-6 sm:w-6" />}
@@ -504,7 +504,7 @@ const Support = () => {
               setShowFilters(true);
             }}
             className={cn(
-              'inline-flex h-12 items-center gap-2 rounded-2xl border border-slate-100 bg-white px-5 text-sm font-bold text-slate-600 shadow-sm',
+              'inline-flex h-12 items-center gap-2 rounded-2xl border border-slate-100 bg-white px-5 text-sm font-medium text-slate-600 shadow-sm',
               activeFilterCount > 0 && 'border-violet-300 bg-violet-600 text-white'
             )}
           >
@@ -517,7 +517,7 @@ const Support = () => {
         </div>
 
         <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          <button type="button" className="h-12 rounded-2xl bg-cyan-50 px-6 text-sm font-bold text-cyan-500">البحث</button>
+          <button type="button" className="h-12 rounded-2xl bg-cyan-50 px-6 text-sm font-medium text-cyan-500">البحث</button>
           <div className="relative min-w-[220px] max-w-md flex-1">
             <Search className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -533,7 +533,7 @@ const Support = () => {
         </div>
       </div>
 
-      <h2 className="text-xl font-black text-slate-900 sm:text-2xl">
+      <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
         {activeFilterCount > 0 ? 'نتائج البحث والفلاتر' : listTitle}
       </h2>
 
@@ -669,7 +669,7 @@ const LandingContactActions = ({ ticketId, hasPhone }: { ticketId: string; hasPh
             type="button"
             disabled={busy}
             onClick={openWhatsApp}
-            className="rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-600 disabled:opacity-60"
+            className="rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600 disabled:opacity-60"
           >
             {busy ? '...' : 'واتساب + رابط التذكرة'}
           </button>
@@ -678,7 +678,7 @@ const LandingContactActions = ({ ticketId, hasPhone }: { ticketId: string; hasPh
           type="button"
           disabled={busy}
           onClick={copyChatLink}
-          className="rounded-xl bg-violet-100 px-3 py-1.5 text-xs font-black text-violet-700 disabled:opacity-60"
+          className="rounded-xl bg-violet-100 px-3 py-1.5 text-xs font-semibold text-violet-700 disabled:opacity-60"
         >
           {copied ? 'تم النسخ' : 'نسخ رابط المحادثة'}
         </button>
@@ -689,7 +689,7 @@ const LandingContactActions = ({ ticketId, hasPhone }: { ticketId: string; hasPh
           target="_blank"
           rel="noreferrer"
           dir="ltr"
-          className="block truncate text-left text-[11px] font-bold text-violet-500 underline"
+          className="block truncate text-left text-[11px] font-medium text-violet-500 underline"
         >
           {chatUrl}
         </a>
@@ -742,10 +742,10 @@ const FiltersDrawer = ({
         />
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-4 pt-7">
-        <button type="button" onClick={onReset} className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600">
+        <button type="button" onClick={onReset} className="h-14 rounded-2xl bg-slate-100 font-semibold text-slate-600">
           إعادة تعيين
         </button>
-        <button type="button" onClick={onApply} className="h-14 rounded-2xl bg-violet-600 font-black text-white">
+        <button type="button" onClick={onApply} className="h-14 rounded-2xl bg-violet-600 font-semibold text-white">
           تطبيق الفلاتر
         </button>
       </div>
@@ -765,9 +765,9 @@ const StatCard = ({ title, value, tone, icon }: { title: string; value?: number;
     <div className="flex min-h-[78px] items-center justify-between rounded-[1.45rem] bg-white px-5 py-4 shadow-sm ring-1 ring-slate-100">
       <div className={cn('grid h-12 w-12 place-items-center rounded-2xl', tones[tone])}>{icon}</div>
       <div>
-        <p className="text-sm font-black text-slate-700">{title}</p>
+        <p className="text-sm font-semibold text-slate-700">{title}</p>
         <div className="mt-1 flex items-center gap-2" dir="ltr">
-          <span className="text-2xl font-black text-slate-950">{typeof value === 'number' ? value.toLocaleString('en-US') : '—'}</span>
+          <span className="text-2xl font-semibold text-slate-950">{typeof value === 'number' ? value.toLocaleString('en-US') : '—'}</span>
         </div>
       </div>
     </div>
@@ -821,9 +821,9 @@ const TicketTable = ({
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-4">
                     <span className="text-xs font-semibold text-slate-500">{String((page - 1) * pageSize + index + 1).padStart(2, '0')}</span>
-                    <span className="font-black text-indigo-900">#{ticket.id.slice(0, 7)}</span>
+                    <span className="font-semibold text-indigo-900">#{ticket.id.slice(0, 7)}</span>
                     {ticket.source === TicketSourceEnum.LANDING_PAGE && (
-                      <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-600">
+                      <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
                         صفحة الهبوط
                       </span>
                     )}
@@ -836,7 +836,7 @@ const TicketTable = ({
                         ticket has no store, so it shows the visitor instead;
                         falling back to the title here rendered the subject
                         twice, once under a header claiming it was a store. */}
-                    <span className="font-bold text-slate-900">
+                    <span className="font-medium text-slate-900">
                       {ticket.source === TicketSourceEnum.LANDING_PAGE
                         ? ticket.contactName || 'زائر — صفحة الهبوط'
                         : ticket.store?.name || ticket.title}
@@ -845,14 +845,14 @@ const TicketTable = ({
                   </div>
                 </td>
                 <td className="max-w-[280px] px-5 py-4">
-                  <p className="font-bold text-slate-900">{ticket.title}</p>
+                  <p className="font-medium text-slate-900">{ticket.title}</p>
                   <p className="mt-1 truncate text-xs font-medium text-slate-400">
                     {ticket.lastMessagePreview || ticket.description || '—'}
                   </p>
                 </td>
                 <td className="px-5 py-4 font-semibold text-slate-700">{getDepartmentText(ticket.department)}</td>
                 <td className="px-5 py-4 text-slate-600">
-                  <p className="font-bold">{formatDate(ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt)}</p>
+                  <p className="font-medium">{formatDate(ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt)}</p>
                   <p className="text-xs text-slate-400">{formatTime(ticket.lastMessageAt || ticket.updatedAt || ticket.createdAt)}</p>
                 </td>
                 <td className="px-5 py-4"><PriorityMeter priority={ticket.priority} /></td>
@@ -878,7 +878,7 @@ const TicketTable = ({
             )})}
             {tickets.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-5 py-12 text-center text-sm font-bold text-slate-400">لا توجد تذاكر</td>
+                <td colSpan={8} className="px-5 py-12 text-center text-sm font-medium text-slate-400">لا توجد تذاكر</td>
               </tr>
             )}
           </tbody>
@@ -886,12 +886,12 @@ const TicketTable = ({
       </CardTable>
 
       <div className="flex flex-row-reverse items-center justify-between border-t border-slate-100 px-5 py-4 text-xs text-slate-500">
-        <label className="flex items-center gap-2 font-bold text-slate-600">
+        <label className="flex items-center gap-2 font-medium text-slate-600">
           العناصر لكل صفحة
           <select
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-8 rounded-xl border border-violet-200 bg-white px-3 font-bold text-violet-600 outline-none"
+            className="h-8 rounded-xl border border-violet-200 bg-white px-3 font-medium text-violet-600 outline-none"
           >
             {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
@@ -912,7 +912,7 @@ const TicketTable = ({
             <button
               key={item}
               onClick={() => onPageChange(item)}
-              className={cn('grid h-8 w-8 place-items-center rounded-xl font-bold', item === page ? 'bg-violet-600 text-white' : 'bg-slate-50 text-slate-500')}
+              className={cn('grid h-8 w-8 place-items-center rounded-xl font-medium', item === page ? 'bg-violet-600 text-white' : 'bg-slate-50 text-slate-500')}
             >
               {item}
             </button>
@@ -1056,18 +1056,18 @@ const TicketDetailsDrawer = ({
                 address has to be one click away, not buried in the body. */}
             {ticket.contactEmail && (
               <div className="mb-4 rounded-3xl bg-violet-50/60 p-4 text-right ring-1 ring-violet-100">
-                <p className="text-[11px] font-black text-violet-600">وارد من صفحة الهبوط</p>
-                <p className="mt-2 font-black text-slate-800">{ticket.contactName || '—'}</p>
+                <p className="text-[11px] font-semibold text-violet-600">وارد من صفحة الهبوط</p>
+                <p className="mt-2 font-semibold text-slate-800">{ticket.contactName || '—'}</p>
                 <a
                   href={`mailto:${ticket.contactEmail}`}
                   dir="ltr"
-                  className="mt-1 block text-sm font-bold text-violet-600 underline"
+                  className="mt-1 block text-sm font-medium text-violet-600 underline"
                 >
                   {ticket.contactEmail}
                 </a>
                 {ticket.contactPhone && (
                   <div className="mt-3 flex items-center justify-end gap-3">
-                    <a href={`tel:${ticket.contactPhone}`} dir="ltr" className="text-sm font-bold text-slate-600">
+                    <a href={`tel:${ticket.contactPhone}`} dir="ltr" className="text-sm font-medium text-slate-600">
                       {ticket.contactPhone}
                     </a>
                   </div>
@@ -1083,12 +1083,12 @@ const TicketDetailsDrawer = ({
               <SelectField label="القسم" value={ticket.department || ''} options={departmentOptions} disabled />
             </div>
             <div className="mb-3 mt-8 flex items-center justify-between gap-3">
-              <h3 className="text-lg font-black text-slate-800">المرفقات</h3>
+              <h3 className="text-lg font-semibold text-slate-800">المرفقات</h3>
               {hasUnavailableAttachments && (
                 <button
                   type="button"
                   onClick={onRepairAttachments}
-                  className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-600"
+                  className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-600"
                 >
                   إصلاح المرفقات
                 </button>
@@ -1105,7 +1105,7 @@ const TicketDetailsDrawer = ({
                   <div key={attachment.id} className="rounded-2xl bg-white p-3 shadow-sm">
                     {!available ? (
                       <div className="mb-3 grid h-28 place-items-center rounded-2xl bg-red-50 px-4 text-center">
-                        <p className="text-sm font-black text-red-500">الملف غير متوفر في التخزين</p>
+                        <p className="text-sm font-semibold text-red-500">الملف غير متوفر في التخزين</p>
                         <p className="mt-1 text-xs font-semibold text-red-400">جرّب إصلاح المرفقات أو أعد رفع الملف</p>
                       </div>
                     ) : isImage && fileUrl ? (
@@ -1121,13 +1121,13 @@ const TicketDetailsDrawer = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1 text-right">
-                        <p className="truncate font-black text-slate-800">{fileName}</p>
+                        <p className="truncate font-semibold text-slate-800">{fileName}</p>
                         <p className="text-xs font-semibold text-slate-400">
                           {formatFileSize(attachment.size)} . {attachment.createdAt ? formatDate(attachment.createdAt) : '-'}
                           {!available ? ' . غير متوفر' : ''}
                         </p>
                       </div>
-                      <span className={cn('rounded px-2 py-1 text-[10px] font-black', available ? 'bg-violet-50 text-violet-600' : 'bg-red-50 text-red-500')}>
+                      <span className={cn('rounded px-2 py-1 text-[10px] font-semibold', available ? 'bg-violet-50 text-violet-600' : 'bg-red-50 text-red-500')}>
                         {available ? getAttachmentType(attachment) : 'MISSING'}
                       </span>
                     </div>
@@ -1135,18 +1135,18 @@ const TicketDetailsDrawer = ({
                 );
               })}
               {attachments.length === 0 && (
-                <p className="py-8 text-center text-sm font-bold text-slate-400">لا توجد مرفقات</p>
+                <p className="py-8 text-center text-sm font-medium text-slate-400">لا توجد مرفقات</p>
               )}
             </div>
-            <label className="mt-5 grid h-14 cursor-pointer place-items-center rounded-2xl bg-violet-600 font-black text-white">
+            <label className="mt-5 grid h-14 cursor-pointer place-items-center rounded-2xl bg-violet-600 font-semibold text-white">
               رفع مرفقات
               <input type="file" multiple className="hidden" onChange={(event) => event.target.files && onUploadAttachments(event.target.files)} />
             </label>
-            <button onClick={onClose} className="mt-3 h-14 rounded-2xl bg-slate-100 font-black text-slate-600">إلغاء</button>
+            <button onClick={onClose} className="mt-3 h-14 rounded-2xl bg-slate-100 font-semibold text-slate-600">إلغاء</button>
           </div>
 
           <div className="flex flex-col lg:min-h-0">
-            <h3 className="mb-3 text-lg font-black text-slate-800">المحادثة</h3>
+            <h3 className="mb-3 text-lg font-semibold text-slate-800">المحادثة</h3>
             <div className="h-[60dvh] space-y-4 overflow-y-auto rounded-3xl bg-slate-50 p-5 [scrollbar-width:none] lg:h-auto lg:min-h-0 lg:flex-1 [&::-webkit-scrollbar]:hidden">
               {messages.map((message) => {
                 const isStoreSide = message.senderType === 'STORE_USER' || message.senderType === 'CUSTOMER' || message.senderType === 'USER';
@@ -1163,7 +1163,7 @@ const TicketDetailsDrawer = ({
                     )}
                   >
                     {senderName && (
-                      <p className={cn('mb-2 text-[11px] font-black', isStoreSide ? 'text-violet-600' : 'text-white/80')}>
+                      <p className={cn('mb-2 text-[11px] font-semibold', isStoreSide ? 'text-violet-600' : 'text-white/80')}>
                         {senderName}
                       </p>
                     )}
@@ -1177,7 +1177,7 @@ const TicketDetailsDrawer = ({
 
                           if (!available || !url) {
                             return (
-                              <div key={attachment.id} className={cn('rounded-2xl px-3 py-2 text-xs font-bold', isStoreSide ? 'bg-red-50 text-red-500' : 'bg-white/15 text-white')}>
+                              <div key={attachment.id} className={cn('rounded-2xl px-3 py-2 text-xs font-medium', isStoreSide ? 'bg-red-50 text-red-500' : 'bg-white/15 text-white')}>
                                 مرفق غير متوفر: {name}
                               </div>
                             );
@@ -1197,7 +1197,7 @@ const TicketDetailsDrawer = ({
                               href={url}
                               target="_blank"
                               rel="noreferrer"
-                              className={cn('inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-black', isStoreSide ? 'bg-slate-100 text-slate-700' : 'bg-white/15 text-white')}
+                              className={cn('inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold', isStoreSide ? 'bg-slate-100 text-slate-700' : 'bg-white/15 text-white')}
                             >
                               <Download className="h-3.5 w-3.5" />
                               {name}
@@ -1211,16 +1211,16 @@ const TicketDetailsDrawer = ({
                 );
               })}
               {messages.length === 0 && (
-                <p className="py-10 text-center text-sm font-bold text-slate-400">لا توجد رسائل بعد</p>
+                <p className="py-10 text-center text-sm font-medium text-slate-400">لا توجد رسائل بعد</p>
               )}
             </div>
             <div className="mt-4 space-y-2">
               {replyError && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-600">{replyError}</p>
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">{replyError}</p>
               )}
               {customerNotify && (
                 <div className="rounded-2xl bg-emerald-50 px-3 py-3 text-right ring-1 ring-emerald-100">
-                  <p className="text-xs font-black text-emerald-700">
+                  <p className="text-xs font-semibold text-emerald-700">
                     تم حفظ الرد وإرساله للزبون عبر OTP IQ (واتساب / SMS)
                   </p>
                   <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
@@ -1229,7 +1229,7 @@ const TicketDetailsDrawer = ({
                         href={customerNotify.whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-black text-white"
+                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         إعادة إرسال يدوياً واتساب
                       </a>
@@ -1238,7 +1238,7 @@ const TicketDetailsDrawer = ({
                       href={customerNotify.chatUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-xl bg-white px-3 py-1.5 text-xs font-black text-emerald-700 ring-1 ring-emerald-200"
+                      className="rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200"
                     >
                       رابط محادثة الزبون
                     </a>
@@ -1250,7 +1250,7 @@ const TicketDetailsDrawer = ({
                   type="button"
                   disabled={replySending || !reply.trim()}
                   onClick={onSendReply}
-                  className="h-10 rounded-xl bg-cyan-50 px-5 text-sm font-bold text-cyan-500 disabled:opacity-50"
+                  className="h-10 rounded-xl bg-cyan-50 px-5 text-sm font-medium text-cyan-500 disabled:opacity-50"
                 >
                   {replySending ? '...' : 'إرسال'}
                 </button>
@@ -1289,27 +1289,27 @@ const DeleteTicketModal = ({ ticket, onClose, onConfirm }: { ticket: SupportTick
             <TicketLogo index={2} />
             <div>
               <p className="text-sm text-slate-500">تاريخ الإنشاء {formatDate(ticket.createdAt)}</p>
-              <h3 className="text-xl font-black text-slate-950">{ticket.title}</h3>
+              <h3 className="text-xl font-semibold text-slate-950">{ticket.title}</h3>
             </div>
           </div>
           <PriorityMeter priority={ticket.priority} />
           <div className="mt-5 rounded-2xl bg-slate-50 p-4">
-            <p className="font-black text-slate-900">{ticket.title}</p>
+            <p className="font-semibold text-slate-900">{ticket.title}</p>
             <p className="mt-1 text-sm text-slate-500">{ticket.description}</p>
           </div>
         </div>
       </div>
-      <h2 className="text-4xl font-black text-red-600">هل انت متأكد من حذف طلب الدعم</h2>
+      <h2 className="text-4xl font-semibold text-red-600">هل انت متأكد من حذف طلب الدعم</h2>
       <p className="mx-auto mt-6 max-w-3xl text-xl font-semibold leading-9 text-slate-600">
         سوف تقوم بحذف طلب الدعم من النظام ولن تستطيع إعادته مرة أخرى؛ لتأكيد العملية يرجى التأكد من التذكرة قبل الحذف.
       </p>
       <div className="mt-8 grid grid-cols-[1fr_2fr] gap-6">
-        <ModalCancelButton disabled={busy} className="h-16 rounded-2xl bg-slate-100 text-xl font-black text-slate-600 disabled:opacity-60" />
+        <ModalCancelButton disabled={busy} className="h-16 rounded-2xl bg-slate-100 text-xl font-semibold text-slate-600 disabled:opacity-60" />
         <button
           type="button"
           disabled={busy}
           onClick={() => void run(onConfirm)}
-          className="inline-flex h-16 items-center justify-center gap-2 rounded-2xl bg-red-600 text-xl font-black text-white disabled:opacity-80"
+          className="inline-flex h-16 items-center justify-center gap-2 rounded-2xl bg-red-600 text-xl font-semibold text-white disabled:opacity-80"
         >
           {busy && <Spinner className="h-5 w-5" />}
           حذف التذكرة
@@ -1327,8 +1327,8 @@ const DrawerHeader = ({ title, subtitle, onClose }: { title: string; subtitle?: 
   <div className="mb-8 flex shrink-0 items-start justify-between">
     <div className="flex items-center gap-4">
       <div className="text-right">
-        <h2 className="text-3xl font-black text-violet-700">{title}</h2>
-        {subtitle && <p className="mt-1 text-xl font-black text-violet-600">{subtitle}</p>}
+        <h2 className="text-3xl font-semibold text-violet-700">{title}</h2>
+        {subtitle && <p className="mt-1 text-xl font-semibold text-violet-600">{subtitle}</p>}
       </div>
       <PageIcon>
         <MessageCircle className="h-6 w-6" />
@@ -1343,7 +1343,7 @@ const DrawerHeader = ({ title, subtitle, onClose }: { title: string; subtitle?: 
 
 const TextField = ({ label, value, placeholder, onChange }: { label: string; value: string; placeholder?: string; onChange: (value: string) => void }) => (
   <div className="mt-5">
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-2 block text-sm font-medium text-slate-700">{label}</label>
     <input
       value={value}
       placeholder={placeholder}
@@ -1355,7 +1355,7 @@ const TextField = ({ label, value, placeholder, onChange }: { label: string; val
 
 const TextAreaField = ({ label, value, placeholder, onChange }: { label: string; value: string; placeholder?: string; onChange: (value: string) => void }) => (
   <div className="mt-5">
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-2 block text-sm font-medium text-slate-700">{label}</label>
     <textarea
       value={value}
       placeholder={placeholder}
@@ -1368,7 +1368,7 @@ const TextAreaField = ({ label, value, placeholder, onChange }: { label: string;
 
 const SelectField = ({ label, value, options, placeholder, onChange, disabled }: { label: string; value: string; options: Array<{ value: string; label: string }>; placeholder?: string; onChange?: (value: string) => void; disabled?: boolean }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-2 block text-sm font-medium text-slate-700">{label}</label>
     <div className="relative">
       <select
         value={value}
@@ -1386,17 +1386,17 @@ const SelectField = ({ label, value, options, placeholder, onChange, disabled }:
 
 const AttachmentBox = ({ selectedFiles, onFilesChange }: { selectedFiles: File[]; onFilesChange: (files: FileList) => void }) => (
   <div className="mt-8">
-    <h3 className="mb-3 text-lg font-black text-slate-800">أضافة مرفقات للدعم</h3>
+    <h3 className="mb-3 text-lg font-semibold text-slate-800">أضافة مرفقات للدعم</h3>
     <div className="grid min-h-72 place-items-center rounded-3xl bg-slate-50">
       <label className="grid h-40 w-64 cursor-pointer place-items-center rounded-3xl border-2 border-dashed border-teal-300 bg-white/50 text-center">
         <div>
           <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-sky-700">
             <Plus className="h-6 w-6" />
           </div>
-          <p className="font-black text-sky-700">أضافة صورة للغة</p>
-          <span className="mt-3 inline-flex rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-500">PNG, JPG, PDF</span>
+          <p className="font-semibold text-sky-700">أضافة صورة للغة</p>
+          <span className="mt-3 inline-flex rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-500">PNG, JPG, PDF</span>
           {selectedFiles.length > 0 && (
-            <p className="mt-3 text-xs font-black text-emerald-500">{selectedFiles.length} مرفق محدد</p>
+            <p className="mt-3 text-xs font-semibold text-emerald-500">{selectedFiles.length} مرفق محدد</p>
           )}
         </div>
         <input type="file" multiple className="hidden" onChange={(event) => event.target.files && onFilesChange(event.target.files)} />
@@ -1408,14 +1408,14 @@ const AttachmentBox = ({ selectedFiles, onFilesChange }: { selectedFiles: File[]
 const TicketLogo = ({ index }: { index: number }) => {
   const colors = ['bg-blue-50 text-blue-600', 'bg-slate-50 text-slate-700', 'bg-violet-600 text-white', 'bg-emerald-400 text-white', 'bg-pink-500 text-white', 'bg-orange-400 text-white'];
   return (
-    <div className={cn('grid h-11 w-11 place-items-center rounded-2xl text-sm font-black', colors[index % colors.length])}>
+    <div className={cn('grid h-11 w-11 place-items-center rounded-2xl text-sm font-semibold', colors[index % colors.length])}>
       {index % 3 === 1 ? 'Logo' : <MessageCircle className="h-5 w-5" />}
     </div>
   );
 };
 
 const StatusBadge = ({ status }: { status?: TicketStatusEnum }) => (
-  <span className={cn('inline-flex rounded-full px-3 py-1 text-xs font-black', getStatusColor(status))}>
+  <span className={cn('inline-flex rounded-full px-3 py-1 text-xs font-semibold', getStatusColor(status))}>
     {getStatusText(status)}
   </span>
 );
@@ -1505,7 +1505,7 @@ const AttachmentImagePreview = ({ url, alt }: { url: string; alt: string }) => {
   if (failed) {
     return (
       <div className="mb-3 grid h-28 place-items-center rounded-2xl bg-red-50 px-4 text-center">
-        <p className="text-sm font-black text-red-500">تعذر تحميل الملف من التخزين</p>
+        <p className="text-sm font-semibold text-red-500">تعذر تحميل الملف من التخزين</p>
         <p className="mt-1 text-xs font-semibold text-red-400">المفتاح غير موجود أو رابط التوقيع غير صحيح</p>
       </div>
     );

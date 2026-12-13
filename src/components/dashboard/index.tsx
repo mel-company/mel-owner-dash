@@ -58,7 +58,7 @@ export const PageHeader = ({
     <div className="flex min-w-0 items-center gap-2.5">
       <PageIcon>{icon}</PageIcon>
       <div className="min-w-0 text-right">
-        <h1 className="truncate text-base font-bold leading-5 text-slate-950">{title}</h1>
+        <h1 className="truncate text-base font-semibold leading-5 text-slate-950">{title}</h1>
         <p className="text-[11.5px] leading-4 text-slate-500">{description}</p>
       </div>
     </div>
@@ -80,7 +80,7 @@ export const SecondaryActionButton = ({
     type="button"
     variant="outline"
     onClick={onClick}
-    className={cn('h-9 gap-1.5 rounded-lg border-slate-200 bg-white px-3.5 text-[13px] font-bold text-slate-700 shadow-none [&_svg]:size-4', className)}
+    className={cn('h-9 gap-1.5 rounded-lg border-slate-200 bg-white px-3.5 text-[13px] font-medium text-slate-700 shadow-none [&_svg]:size-4', className)}
   >
     {children}
   </Button>
@@ -101,7 +101,7 @@ export const PrimaryActionButton = ({
     type={type}
     onClick={onClick}
     className={cn(
-      'h-8 gap-1.5 rounded-md bg-blue-600 px-3 text-[12.5px] font-bold text-white shadow-none hover:bg-blue-700 [&_svg]:size-4',
+      'h-8 gap-1.5 rounded-md bg-blue-600 px-3 text-[12.5px] font-medium text-white shadow-none hover:bg-blue-700 [&_svg]:size-4',
       className,
     )}
   >
@@ -137,20 +137,20 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
       <CardContent className="min-w-0 px-3 text-right">
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={cn('shrink-0 [&_svg]:size-3.5 [&_svg]:stroke-2', color.icon)}>{icon}</span>
-          <CardTitle className="truncate text-[11.5px] leading-4 font-bold text-slate-500">{title}</CardTitle>
+          <CardTitle className="truncate text-[11.5px] leading-4 font-normal text-slate-500">{title}</CardTitle>
         </div>
         <div className="mt-0.5 flex min-w-0 items-baseline justify-start gap-1.5">
           <span
             dir={numericValue ? 'ltr' : 'auto'}
             className={cn(
-              'min-w-0 font-bold text-slate-950',
+              'min-w-0 font-semibold text-slate-950',
               numericValue ? 'text-[17px] leading-6 tabular-nums' : 'text-[13px] leading-5 wrap-anywhere',
             )}
           >
             {value}
           </span>
           {hint != null && hint !== false && (
-            <Badge variant="secondary" className="rounded px-1 py-0 text-[10.5px] font-bold text-emerald-700 bg-emerald-50">
+            <Badge variant="secondary" className="rounded px-1 py-0 text-[10.5px] font-medium text-emerald-700 bg-emerald-50">
               {hint}
             </Badge>
           )}
@@ -180,12 +180,12 @@ export const StatStrip = ({
         <div key={item.label} className="min-w-0 bg-white px-3 py-2 text-right">
           <div className="flex min-w-0 items-center gap-1.5 text-slate-400 [&_svg]:size-3.5 [&_svg]:shrink-0">
             {item.icon}
-            <span className="truncate text-[11.5px] leading-4 font-bold text-slate-500">{item.label}</span>
+            <span className="truncate text-[11.5px] leading-4 text-slate-500">{item.label}</span>
           </div>
           <div
             dir="ltr"
             className={cn(
-              'mt-0.5 truncate text-right text-[17px] leading-6 font-bold tabular-nums text-slate-950',
+              'mt-0.5 truncate text-right text-[17px] leading-6 font-semibold tabular-nums text-slate-950',
               item.tone === 'green' && 'text-emerald-700',
               item.tone === 'amber' && 'text-amber-600',
               item.tone === 'red' && 'text-red-600',
@@ -249,11 +249,11 @@ export const StatTile = ({
       // `h-full` + `mt-auto` so the chips share a baseline across a row of
       // tiles whether or not each one carries a hint line.
       <div className="flex h-full flex-col px-3 py-3 text-right">
-        <p className="text-[11px] font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 text-base font-bold leading-tight text-slate-950">
+        <p className="text-[11px] font-medium text-slate-400">{label}</p>
+        <p className="mt-0.5 text-base font-medium leading-tight text-slate-950">
           {value}
         </p>
-        {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
+        {hint && <p className="text-[11px] font-medium text-slate-400">{hint}</p>}
         <div className="mt-auto flex justify-start pt-2">{chip}</div>
       </div>
     );
@@ -263,9 +263,9 @@ export const StatTile = ({
     <div className="flex items-start justify-between gap-3 px-4 py-3">
       {chip}
       <div className="min-w-0 text-right">
-        <p className="text-xs font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 truncate text-lg font-bold text-slate-950">{value}</p>
-        {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
+        <p className="text-xs font-medium text-slate-400">{label}</p>
+        <p className="mt-0.5 truncate text-lg font-medium text-slate-950">{value}</p>
+        {hint && <p className="text-[11px] font-medium text-slate-400">{hint}</p>}
       </div>
     </div>
   );
@@ -370,7 +370,7 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-8 gap-1.5 rounded-md border-slate-200 px-2.5 text-[12.5px] font-bold shadow-none transition-all active:scale-95',
+          'h-8 gap-1.5 rounded-md border-slate-200 px-2.5 text-[12.5px] font-medium shadow-none transition-all active:scale-95',
           filterCount > 0 && 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800',
         )}
       >
@@ -515,12 +515,12 @@ export const Pagination = ({
 
   return (
     <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-3 py-2 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-3">
-      <label className="flex items-center justify-center gap-2 font-bold text-slate-600 sm:justify-start">
+      <label className="flex items-center justify-center gap-2 font-medium text-slate-600 sm:justify-start">
         <span className="whitespace-nowrap">العناصر لكل صفحة</span>
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="h-7 rounded-md border border-slate-200 bg-white px-2 font-bold text-slate-700 outline-none"
+          className="h-7 rounded-md border border-slate-200 bg-white px-2 font-medium text-slate-700 outline-none"
         >
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
@@ -546,12 +546,12 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('size-7 rounded-md text-xs font-bold', item === page && 'bg-slate-900 hover:bg-slate-900')}
+              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-slate-900 hover:bg-slate-900')}
             >
               {item}
             </Button>
           ) : (
-            <span key={`dots-${index}`} className="px-1 font-bold text-slate-400">…</span>
+            <span key={`dots-${index}`} className="px-1 font-medium text-slate-400">…</span>
           )
         ))}
         {totalPages > 1 && (
@@ -707,7 +707,7 @@ export const SideDrawer = ({
           <div className="mb-4 flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <div className="min-w-0 text-right">
-                <h2 className="text-lg font-bold text-slate-950">{title}</h2>
+                <h2 className="text-base font-semibold text-slate-950">{title}</h2>
                 {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
               </div>
               <PageIcon>{icon}</PageIcon>
@@ -754,7 +754,7 @@ export const DrawerFooter = ({
         variant="secondary"
         disabled={busy}
         onClick={() => (requestClose ? requestClose(onCancel) : onCancel())}
-        className="h-9 rounded-lg px-4 text-[13px] font-bold"
+        className="h-9 rounded-lg px-4 text-[13px] font-medium"
       >
         {cancelLabel}
       </Button>
@@ -762,7 +762,7 @@ export const DrawerFooter = ({
         type="submit"
         disabled={busy}
         aria-busy={busy || undefined}
-        className="h-9 min-w-24 rounded-lg bg-blue-600 px-4 text-[13px] font-bold text-white hover:bg-blue-700 disabled:opacity-80"
+        className="h-9 min-w-24 rounded-lg bg-blue-600 px-4 text-[13px] font-medium text-white hover:bg-blue-700 disabled:opacity-80"
       >
         {busy && <Spinner />}
         {submitLabel}
@@ -806,13 +806,13 @@ export const ConfirmDeleteModal = ({
         className="modal-panel max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 text-right shadow-xl"
       >
         {preview && <div className="mb-4 flex min-h-24 items-center justify-center rounded-lg bg-red-50 p-3">{preview}</div>}
-        <h2 className="text-base font-bold text-slate-950">{title}</h2>
+        <h2 className="text-base font-semibold text-slate-950">{title}</h2>
         <p className="mt-1.5 text-[13px] leading-6 text-slate-600">{description}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-9 rounded-lg px-4 text-[13px] font-bold">
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-9 rounded-lg px-4 text-[13px] font-medium">
             إلغاء
           </Button>
-          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-9 rounded-lg px-4 text-[13px] font-bold disabled:opacity-80">
+          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-9 rounded-lg px-4 text-[13px] font-medium disabled:opacity-80">
             {busy && <Spinner />}
             {confirmLabel}
           </Button>
@@ -824,7 +824,7 @@ export const ConfirmDeleteModal = ({
 
 export const FormField = ({ label, value, onChange, type = 'text', placeholder, required }: { label: string; value: string | number | undefined; onChange: (value: string) => void; type?: string; placeholder?: string; required?: boolean }) => (
   <div>
-    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
+    <label className="mb-1.5 block text-xs text-slate-600">{label}</label>
     <Input
       type={type}
       value={value ?? ''}
@@ -838,7 +838,7 @@ export const FormField = ({ label, value, onChange, type = 'text', placeholder, 
 
 export const TextAreaField = ({ label, value, onChange, placeholder, rows = 5 }: { label: string; value: string | undefined; onChange: (value: string) => void; placeholder?: string; rows?: number }) => (
   <div>
-    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
+    <label className="mb-1.5 block text-xs text-slate-600">{label}</label>
     <textarea
       value={value ?? ''}
       placeholder={placeholder}
@@ -851,7 +851,7 @@ export const TextAreaField = ({ label, value, onChange, placeholder, rows = 5 }:
 
 export const SelectField = ({ label, value, options, onChange, required }: { label: string; value: string | number | undefined; options: Array<{ value: string | number; label: string }>; onChange: (value: string) => void; required?: boolean }) => (
   <div>
-    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
+    <label className="mb-1.5 block text-xs text-slate-600">{label}</label>
     <div className="relative">
       <select
         value={value ?? ''}
@@ -904,7 +904,7 @@ export const CheckboxListField = ({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label className="block text-xs font-bold text-slate-600">{label}</label>
+        <label className="block text-xs font-medium text-slate-600">{label}</label>
         {hint ? <span className="text-xs text-slate-400">{hint}</span> : null}
       </div>
       <div className="max-h-56 space-y-0.5 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2">
@@ -977,7 +977,7 @@ export const StatusPill = ({
   };
 
   return (
-    <Badge variant="outline" className={cn('h-5 rounded px-1.5 py-0 text-[11px] leading-5 font-bold', tones[tone])}>
+    <Badge variant="outline" className={cn('h-5 rounded px-1.5 py-0 text-[11px] leading-5 font-medium', tones[tone])}>
       {dot && <span className={cn('me-1.5 h-1.5 w-1.5 rounded-full', dots[tone])} />}
       {children}
     </Badge>
@@ -1024,7 +1024,7 @@ export const StatusToggle = ({
     onClick={onClick}
     title={title}
     className={cn(
-      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-bold transition',
+      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-medium transition',
       active
         ? 'justify-start bg-emerald-100 text-emerald-600'
         : 'justify-end bg-orange-100 text-orange-500',
@@ -1082,7 +1082,7 @@ export const SwitchField = ({
   onChange: (checked: boolean) => void;
 }) => (
   <div className="flex h-9 items-center justify-between gap-3 self-end rounded-lg border border-slate-200 bg-white px-3">
-    <span className="text-[13px] font-bold text-slate-700">{label}</span>
+    <span className="text-[13px] font-medium text-slate-700">{label}</span>
     <StatusSwitch active={checked} label={label} onClick={() => onChange(!checked)} />
   </div>
 );
@@ -1286,7 +1286,7 @@ export const MenuItem = ({
     onClick={onClick}
     disabled={disabled}
     className={cn(
-      'flex w-full items-center gap-2 px-3 py-2 text-right text-[13px] font-bold transition-colors duration-150 hover:bg-slate-50',
+      'flex w-full items-center gap-2 px-3 py-2 text-right text-[13px] font-medium transition-colors duration-150 hover:bg-slate-50',
       tone === 'danger' ? 'text-red-600' : 'text-slate-600',
       disabled && 'cursor-not-allowed opacity-40 hover:bg-transparent',
     )}
@@ -1334,7 +1334,7 @@ export const LoadingState = () => (
 
 export const EmptyState = ({ title, action }: { title: string; action?: ReactNode }) => (
   <div className="p-6 text-center sm:p-8">
-    <p className="text-[13px] font-bold text-slate-500">{title}</p>
+    <p className="text-[13px] font-medium text-slate-500">{title}</p>
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>
 );

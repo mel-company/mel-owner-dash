@@ -243,7 +243,7 @@ const VisitorJourney = () => {
           <>
             من زيارة mel.iq حتى الاشتراك المدفوع
             {data && (
-              <span className="block font-black whitespace-nowrap text-violet-600 sm:ms-2 sm:inline">
+              <span className="block font-semibold whitespace-nowrap text-violet-600 sm:ms-2 sm:inline">
                 من <bdi>{data.range.from}</bdi> إلى <bdi>{data.range.to}</bdi>
               </span>
             )}
@@ -272,7 +272,7 @@ const VisitorJourney = () => {
       <section className={cn('space-y-3 transition-opacity', loading && 'opacity-60')}>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-black text-slate-950 sm:text-xl">مراحل الرحلة</h2>
+            <h2 className="text-lg font-semibold text-slate-950 sm:text-xl">مراحل الرحلة</h2>
             <p className="text-xs font-semibold text-slate-500">
               اضغط على مرحلة من مراحل الحسابات لعرض أصحابها في الجدول بالأسفل
             </p>
@@ -289,10 +289,10 @@ const VisitorJourney = () => {
           <div className="flex items-start gap-3 rounded-[1.25rem] border border-red-100 bg-red-50/70 px-4 py-3">
             <GlossyTile icon={<TrendingDown />} tone="rose" className="size-10" />
             <div className="min-w-0 text-sm">
-              <p className="font-black text-red-600">أكبر نقطة تسرّب</p>
+              <p className="font-semibold text-red-600">أكبر نقطة تسرّب</p>
               <p className="mt-0.5 font-semibold text-red-700/80">
                 من «{biggestDrop.from.label}» إلى «{biggestDrop.step.label}» يكمل{' '}
-                <span dir="ltr" className="font-black">
+                <span dir="ltr" className="font-semibold">
                   {percent(biggestDrop.step.count, biggestDrop.from.count)}%
                 </span>{' '}
                 فقط ({fmt(biggestDrop.step.count)} من {fmt(biggestDrop.from.count)}).
@@ -305,7 +305,7 @@ const VisitorJourney = () => {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-black text-slate-950 sm:text-xl">الحسابات وأين وصلت</h2>
+            <h2 className="text-lg font-semibold text-slate-950 sm:text-xl">الحسابات وأين وصلت</h2>
             <p className="text-xs font-semibold text-slate-500">
               {fmt(accounts?.total ?? 0)} حساب{filterLabel ? ` وصلوا إلى «${filterLabel}»` : ' أُنشئ في الفترة'}
             </p>
@@ -314,7 +314,7 @@ const VisitorJourney = () => {
             <button
               type="button"
               onClick={() => chooseStep(null)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-50 px-3 text-xs font-black text-violet-600 hover:bg-violet-100"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-50 px-3 text-xs font-semibold text-violet-600 hover:bg-violet-100"
             >
               {filterLabel}
               <X className="h-3.5 w-3.5" />
@@ -351,7 +351,7 @@ const VisitorJourney = () => {
           ) : (
             <table className={cn('w-full min-w-[760px] text-sm transition-opacity', accountsLoading && 'opacity-60')}>
               <thead>
-                <tr className="border-b border-slate-100 text-xs font-black text-slate-500">
+                <tr className="border-b border-slate-100 text-xs font-semibold text-slate-500">
                   <th className="px-5 py-4 text-right">الحساب</th>
                   <th className="px-5 py-4 text-right">المتجر</th>
                   <th className="px-5 py-4 text-right">تاريخ التسجيل</th>
@@ -371,7 +371,7 @@ const VisitorJourney = () => {
                         <div className="flex items-center gap-3">
                           <UserAvatar seed={account.id} className="shadow-sm ring-2 ring-white" />
                           <div className="min-w-0">
-                            <p className="truncate font-black text-slate-900">{account.name?.trim() || 'بدون اسم'}</p>
+                            <p className="truncate font-semibold text-slate-900">{account.name?.trim() || 'بدون اسم'}</p>
                             <p className="text-xs font-semibold text-slate-400" dir="ltr">
                               {formatPhone(account.phone)}
                             </p>
@@ -381,7 +381,7 @@ const VisitorJourney = () => {
                       <td className="px-5 py-3.5">
                         {account.store ? (
                           <Link to={`/dashboard/stores/${account.store.id}`} className="group block min-w-0">
-                            <p className="truncate font-bold text-slate-800 group-hover:text-violet-600">
+                            <p className="truncate font-medium text-slate-800 group-hover:text-violet-600">
                               {account.store.name || 'متجر بدون اسم'}
                             </p>
                             {account.store.subdomain && (
@@ -391,7 +391,7 @@ const VisitorJourney = () => {
                             )}
                           </Link>
                         ) : (
-                          <span className="text-xs font-bold text-slate-400">لا يوجد متجر</span>
+                          <span className="text-xs font-medium text-slate-400">لا يوجد متجر</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5 font-semibold text-slate-600" dir="ltr">
@@ -399,7 +399,7 @@ const VisitorJourney = () => {
                       </td>
                       <td className="px-5 py-3.5">
                         <ProgressDots keys={accountStepKeys} reached={reached} labels={stepByKey} />
-                        <p className="mt-1 text-[11px] font-bold text-slate-400">
+                        <p className="mt-1 text-[11px] font-medium text-slate-400">
                           {done} من {accountStepKeys.length} مراحل
                         </p>
                       </td>
@@ -441,7 +441,7 @@ const RangeToggle = ({ value, onChange }: { value: number; onChange: (days: numb
         type="button"
         onClick={() => onChange(range.days)}
         className={cn(
-          'h-10 flex-1 rounded-xl px-4 text-sm font-black whitespace-nowrap transition sm:flex-none',
+          'h-10 flex-1 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition sm:flex-none',
           value === range.days
             ? 'bg-linear-to-l from-violet-700 to-fuchsia-500 text-white shadow-md shadow-violet-200'
             : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
@@ -479,7 +479,7 @@ const StepTable = ({
 
   return (
     <div className="overflow-hidden rounded-[1.5rem] border border-slate-100 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:rounded-[2rem]">
-      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5 text-[11px] font-black text-slate-400 md:grid">
+      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5 text-[11px] font-semibold text-slate-400 md:grid">
         <span>المرحلة</span>
         <span />
         <span className="text-left">العدد</span>
@@ -492,7 +492,7 @@ const StepTable = ({
         return (
           <div key={group.title}>
             <div className="flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 bg-slate-50/40 px-4 py-2 sm:px-5">
-              <span className="text-xs font-black text-slate-700">{group.title}</span>
+              <span className="text-xs font-semibold text-slate-700">{group.title}</span>
               <span className="text-[11px] font-semibold text-slate-400">{group.hint}</span>
             </div>
             <ul>
@@ -520,13 +520,13 @@ const StepTable = ({
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="w-4 shrink-0 text-center text-[10px] font-black text-slate-300">{index + 1}</span>
+                        <span className="w-4 shrink-0 text-center text-[10px] font-semibold text-slate-300">{index + 1}</span>
                         <span className="shrink-0 text-blue-500 [&_svg]:h-4 [&_svg]:w-4">{look.icon}</span>
-                        <span className="min-w-0 truncate text-sm font-bold text-slate-800" title={step.note}>
+                        <span className="min-w-0 truncate text-sm font-medium text-slate-800" title={step.note}>
                           {step.label}
                         </span>
                       </span>
-                      <span className="text-left text-base font-black text-slate-950 md:order-3" dir="ltr">
+                      <span className="text-left text-base font-semibold text-slate-950 md:order-3" dir="ltr">
                         {fmt(step.count)}
                       </span>
                       <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-slate-100 md:order-2 md:col-span-1">
@@ -537,24 +537,24 @@ const StepTable = ({
                       </span>
                       <span
                         className={cn(
-                          'col-span-2 flex items-center gap-2 text-[11px] font-bold text-slate-400 md:order-4 md:col-span-1 md:justify-center',
+                          'col-span-2 flex items-center gap-2 text-[11px] font-medium text-slate-400 md:order-4 md:col-span-1 md:justify-center',
                           kept == null && share == null && 'max-md:hidden',
                         )}
                       >
                         <span className="md:hidden">من السابقة</span>
-                        <span className={cn('rounded-lg px-1.5 py-0.5 text-[11px] font-black', keptTone(kept))} dir="ltr">
+                        <span className={cn('rounded-lg px-1.5 py-0.5 text-[11px] font-semibold', keptTone(kept))} dir="ltr">
                           {kept == null ? '—' : `${kept}%`}
                         </span>
                         {share != null && (
                           <>
                             <span className="ms-2 md:hidden">من الحسابات</span>
-                            <span className="text-[11px] font-black text-slate-500 md:hidden" dir="ltr">
+                            <span className="text-[11px] font-semibold text-slate-500 md:hidden" dir="ltr">
                               {share}%
                             </span>
                           </>
                         )}
                       </span>
-                      <span className="hidden text-center text-xs font-black text-slate-500 md:order-5 md:block" dir="ltr">
+                      <span className="hidden text-center text-xs font-semibold text-slate-500 md:order-5 md:block" dir="ltr">
                         {share == null ? '' : `${share}%`}
                       </span>
                     </Tag>
@@ -595,7 +595,7 @@ const SectionTitle = ({ icon, title, hint }: { icon: ReactNode; title: string; h
       {icon}
     </span>
     <div className="min-w-0">
-      <p className="font-black text-slate-950">{title}</p>
+      <p className="font-semibold text-slate-950">{title}</p>
       <p className="text-[11px] font-semibold text-slate-400">{hint}</p>
     </div>
   </div>
@@ -720,7 +720,7 @@ const Illustrated = ({
         {icon}
       </span>
     </span>
-    <p className={cn('mt-4 font-black text-slate-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
+    <p className={cn('mt-4 font-semibold text-slate-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
     {hint && <p className="mt-1 max-w-xs text-xs font-semibold text-slate-400">{hint}</p>}
   </div>
 );
@@ -903,20 +903,20 @@ const JourneyBanner = ({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-violet-200 ring-1 ring-white/15">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-violet-200 ring-1 ring-white/15">
             <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
             من أول زيارة إلى أول دفعة
           </p>
-          <h2 className="mt-3 text-lg leading-snug font-black sm:text-2xl">{headline}</h2>
+          <h2 className="mt-3 text-lg leading-snug font-semibold sm:text-2xl">{headline}</h2>
         </div>
         <div className="rounded-2xl bg-white/10 px-4 py-2.5 text-center ring-1 ring-white/15 backdrop-blur-md">
           <p
-            className="bg-linear-to-l from-fuchsia-300 to-cyan-300 bg-clip-text text-2xl leading-none font-black text-transparent"
+            className="bg-linear-to-l from-fuchsia-300 to-cyan-300 bg-clip-text text-2xl leading-none font-semibold text-transparent"
             dir="ltr"
           >
             {signupRate == null ? '—' : `${signupRate}%`}
           </p>
-          <p className="mt-1 text-[10px] font-bold text-white/60">نسبة التسجيل</p>
+          <p className="mt-1 text-[10px] font-medium text-white/60">نسبة التسجيل</p>
         </div>
       </div>
 
@@ -938,7 +938,7 @@ const JourneyBanner = ({
           {HERO_STEPS.map((key, i) => (
             <li key={key} className="grid min-w-0 place-items-center">
               <span
-                className="journey-pop text-lg leading-none font-black drop-shadow-[0_2px_6px_rgba(12,10,31,0.6)] sm:text-3xl"
+                className="journey-pop text-lg leading-none font-semibold drop-shadow-[0_2px_6px_rgba(12,10,31,0.6)] sm:text-3xl"
                 style={{ animationDelay: `${0.15 + i * 0.18}s` }}
                 dir="ltr"
               >
@@ -954,7 +954,7 @@ const JourneyBanner = ({
             <span className="grid size-7 place-items-center rounded-lg bg-white/10 text-white/90 ring-1 ring-white/15 [&_svg]:h-3.5 [&_svg]:w-3.5">
               {lookOf(key).icon}
             </span>
-            <span className="line-clamp-2 text-[10px] leading-tight font-bold text-white/70 sm:text-xs">
+            <span className="line-clamp-2 text-[10px] leading-tight font-medium text-white/70 sm:text-xs">
               {labels.get(key)?.label ?? ''}
             </span>
           </li>

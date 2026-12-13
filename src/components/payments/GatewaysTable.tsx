@@ -119,7 +119,7 @@ const GatewayMark = ({
   return (
     <span
       className={cn(
-        'grid shrink-0 place-items-center font-black',
+        'grid shrink-0 place-items-center font-semibold',
         box,
         size === 'lg' ? 'text-base' : 'text-sm',
         MARK_FALLBACK_TONES[seed % MARK_FALLBACK_TONES.length],
@@ -175,7 +175,7 @@ export const GatewaysTable = ({
 }) => (
   <table className="w-full min-w-[980px] text-right">
     <thead>
-      <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-bold text-slate-500">
+      <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-medium text-slate-500">
         <th className="px-5 py-4">البوابة</th>
         <th className="px-5 py-4">الحالة</th>
         <th className="px-5 py-4">الاستخدام في المنصة</th>
@@ -216,7 +216,7 @@ export const GatewaysTable = ({
               >
                 <GatewayMark provider={provider} />
                 <span className="leading-tight">
-                  <span className="block font-black text-slate-900">
+                  <span className="block font-semibold text-slate-900">
                     {provider.name}
                   </span>
                   <span className="block text-xs font-semibold text-slate-400">
@@ -241,7 +241,7 @@ export const GatewaysTable = ({
                       <span
                         key={item.surface}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold',
+                          'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium',
                           item.chip,
                         )}
                       >
@@ -264,7 +264,7 @@ export const GatewaysTable = ({
               <span className="flex items-center gap-2">
                 <span
                   className={cn(
-                    'font-black tabular-nums',
+                    'font-semibold tabular-nums',
                     activity?.transactions
                       ? 'text-slate-900'
                       : 'text-slate-300',
@@ -279,7 +279,7 @@ export const GatewaysTable = ({
             <td className="px-5 py-4">
               {lastRequest ? (
                 <span className="leading-tight">
-                  <span className="block text-xs font-bold text-slate-700">
+                  <span className="block text-xs font-medium text-slate-700">
                     {lastRequest.date}
                   </span>
                   <span className="block text-xs text-slate-400">
@@ -394,13 +394,13 @@ const SurfaceCard = ({
           <Check className="h-3 w-3" strokeWidth={4} />
         </span>
       </span>
-      <span className="mt-2 block text-xs font-black text-slate-800">
+      <span className="mt-2 block text-xs font-semibold text-slate-800">
         {label}
       </span>
       <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">
         {hint}
       </span>
-      <span className="mt-1.5 block text-[11px] font-bold text-slate-500">
+      <span className="mt-1.5 block text-[11px] font-medium text-slate-500">
         {count > 0 ? `${formatIqd(count)} معاملة` : 'لا يوجد نشاط'}
       </span>
     </>
@@ -421,7 +421,7 @@ const SurfaceCard = ({
     return (
       <div className={cn(shell, 'cursor-default')}>
         {content}
-        <span className="mt-1.5 block text-[11px] font-bold text-slate-300">
+        <span className="mt-1.5 block text-[11px] font-medium text-slate-300">
           لا ينطبق
         </span>
       </div>
@@ -540,7 +540,7 @@ export const GatewayDetailPanel = ({
       <div className="flex items-start gap-3">
         <GatewayMark provider={provider} size="lg" />
         <div className="min-w-0 flex-1">
-          <div className="font-black text-slate-900">{provider.name}</div>
+          <div className="font-semibold text-slate-900">{provider.name}</div>
           <div className="text-xs font-semibold text-slate-400">
             {health?.name ?? provider.code}
           </div>
@@ -564,7 +564,7 @@ export const GatewayDetailPanel = ({
       )}
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">
+        <h3 className="mb-2 text-sm font-semibold text-slate-800">
           الاستخدام في المنصة
         </h3>
         {/*
@@ -609,7 +609,7 @@ export const GatewayDetailPanel = ({
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">
+        <h3 className="mb-2 text-sm font-semibold text-slate-800">
           إحصائيات آخر {activity?.window.days ?? 30} يوم
         </h3>
         {/*
@@ -662,7 +662,7 @@ export const GatewayDetailPanel = ({
             />
           ) : (
             <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-200 text-center">
-              <p className="text-sm font-bold text-slate-400">
+              <p className="text-sm font-medium text-slate-400">
                 لا توجد معاملات خلال النافذة
               </p>
             </div>
@@ -673,7 +673,7 @@ export const GatewayDetailPanel = ({
       <section>
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-black text-slate-800">معلومات الربط</h3>
+            <h3 className="text-sm font-semibold text-slate-800">معلومات الربط</h3>
             <p className="text-[11px] font-semibold text-slate-400">
               أسماء المتغيّرات فقط — لا تُعرض أي قيمة
             </p>
@@ -685,7 +685,7 @@ export const GatewayDetailPanel = ({
               size="sm"
               onClick={onProbe}
               disabled={probing}
-              className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-bold"
+              className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-medium"
             >
               <Activity className="h-3.5 w-3.5" />
               {probing ? 'جاري الفحص...' : 'اختبار الاتصال'}
@@ -696,13 +696,13 @@ export const GatewayDetailPanel = ({
         {health ? (
           <div className="space-y-2 rounded-2xl bg-slate-50 p-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-500">الوضع</span>
-              <span className="font-black text-slate-800">
+              <span className="font-medium text-slate-500">الوضع</span>
+              <span className="font-semibold text-slate-800">
                 {health.mode === 'PRODUCTION' ? 'إنتاج' : 'تجريبي'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-slate-500">الاتصال</span>
+              <span className="font-medium text-slate-500">الاتصال</span>
               <span className="flex items-center gap-2">
                 {/*
                   Latency is the probe's own measurement and only exists after
@@ -710,13 +710,13 @@ export const GatewayDetailPanel = ({
                   figure of its own that would read «—» until clicked.
                 */}
                 {probed?.credentialsValid && probed.latencyMs !== null && (
-                  <span className="font-bold tabular-nums text-slate-400">
+                  <span className="font-medium tabular-nums text-slate-400">
                     {probed.latencyMs}ms
                   </span>
                 )}
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-bold',
+                    'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium',
                     health.credentialsValid
                       ? 'bg-emerald-50 text-emerald-700'
                       : health.configured
@@ -762,7 +762,7 @@ export const GatewayDetailPanel = ({
                     <span className="truncate font-mono text-slate-600">
                       {credential.name}
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-bold text-amber-600">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-600">
                       <X className="h-3 w-3" strokeWidth={3} />
                       غير مضبوط
                     </span>
@@ -772,7 +772,7 @@ export const GatewayDetailPanel = ({
                   <button
                     type="button"
                     onClick={() => setShowAllCredentials((value) => !value)}
-                    className="flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-bold text-slate-500 transition hover:text-slate-700"
+                    className="flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-medium text-slate-500 transition hover:text-slate-700"
                   >
                     {showAllCredentials
                       ? 'عرض أقل'
@@ -781,7 +781,7 @@ export const GatewayDetailPanel = ({
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 ring-1 ring-slate-100">
+              <div className="flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-medium text-emerald-600 ring-1 ring-slate-100">
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 جميع متغيّرات الربط مضبوطة
               </div>
@@ -802,7 +802,7 @@ export const GatewayDetailPanel = ({
             */}
             {probed?.reason && (
               <div className="space-y-1 pt-1">
-                <div className="text-[11px] font-bold text-slate-500">
+                <div className="text-[11px] font-medium text-slate-500">
                   رد البوابة
                 </div>
                 <p
@@ -822,7 +822,7 @@ export const GatewayDetailPanel = ({
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">آخر طلب</h3>
+        <h3 className="mb-2 text-sm font-semibold text-slate-800">آخر طلب</h3>
         {lastRequest ? (
           <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5 text-xs">
             <ChevronLeft className="h-4 w-4 shrink-0 text-slate-300" aria-hidden />
@@ -832,10 +832,10 @@ export const GatewayDetailPanel = ({
               that transaction — no reference, no outcome, no figure — so this
               names what it is rather than dressing a different number as it.
             */}
-            <span className="flex-1 font-black text-slate-900">
+            <span className="flex-1 font-semibold text-slate-900">
               {formatIqd(activity?.window.transactions ?? 0)} معاملة خلال النافذة
             </span>
-            <span className="shrink-0 font-bold text-slate-700">
+            <span className="shrink-0 font-medium text-slate-700">
               {lastRequest.date}{' '}
               <span className="text-slate-400">{lastRequest.time}</span>
             </span>

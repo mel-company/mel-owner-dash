@@ -46,10 +46,10 @@ export const AuditTab = () => {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="text-sm font-black text-slate-900">نقل بيانات فريق المبيعات القديمة</p>
+        <p className="text-sm font-semibold text-slate-900">نقل بيانات فريق المبيعات القديمة</p>
         <p className="mt-1 text-xs text-slate-500">مرة واحدة: الحسابات القديمة تبقى على نظام 5% + 15%، ورواتب الأشهر المدفوعة تصبح كشوفاً مدفوعة. التجربة لا تحفظ شيئاً، والتشغيل مرة ثانية لا يكرر.</p>
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => void legacy(true)} className="h-10 rounded-2xl border border-slate-200 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={() => void legacy(true)} className="h-10 rounded-2xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
             تجربة
           </button>
           {report && (report as { dryRun?: boolean }).dryRun && <PrimaryActionButton onClick={() => void legacy(false)}>نقل فعلي</PrimaryActionButton>}
@@ -73,7 +73,7 @@ export const AuditTab = () => {
                 <tr key={r.id} className="text-slate-700">
                   <Td className="tabular-nums text-slate-500">{day(r.createdAt)}</Td>
                   <Td>{r.adminName ?? (r.adminId ? r.adminId.slice(0, 8) : 'النظام')}</Td>
-                  <Td className="font-bold">{ACTION_LABEL[r.action] ?? r.action}</Td>
+                  <Td className="font-medium">{ACTION_LABEL[r.action] ?? r.action}</Td>
                   <Td className="max-w-[360px] truncate text-xs text-slate-500">{r.reason ?? ''}</Td>
                 </tr>
               ))}

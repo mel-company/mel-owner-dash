@@ -88,7 +88,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
       </p>
       {SECTIONS.map((section) => (
         <div key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="mb-4 text-sm font-black text-slate-900">{section.title}</p>
+          <p className="mb-4 text-sm font-semibold text-slate-900">{section.title}</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {section.fields.map((f) => (
               <FormField key={f.key} label={f.label} type="number" value={String(get(values, f.key))} onChange={(v) => setValues(set(values, f.key, Number(v)))} />
@@ -97,7 +97,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
         </div>
       ))}
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-4 text-sm font-black text-slate-900">شروط تفعيل المتجر</p>
+        <p className="mb-4 text-sm font-semibold text-slate-900">شروط تفعيل المتجر</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <FormField label="عدد المنتجات الحقيقية" type="number" value={String(values.activation.minProducts)} onChange={(v) => setValues({ ...values, activation: { ...values.activation, minProducts: Number(v) } })} />
           {SWITCHES.map((s) => (
@@ -107,7 +107,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
         <p className="mt-3 text-xs text-slate-500">المنتج الحقيقي: له اسم وصورة وسعر أكبر من صفر.</p>
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="mb-2 text-sm font-black text-slate-900">العطل الرسمية</p>
+        <p className="mb-2 text-sm font-semibold text-slate-900">العطل الرسمية</p>
         <p className="mb-3 text-xs text-slate-500">تاريخ في كل سطر (2027-01-06). إذا صادف يوم الدفع عطلة أو جمعة يُدفع في يوم العمل التالي.</p>
         <textarea
           dir="ltr"
