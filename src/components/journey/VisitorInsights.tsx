@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
 import { Clock3, Laptop, Repeat, Smartphone, UserPlus, Users } from 'lucide-react';
-import { LoadingState, Pagination, TableShell, EmptyState } from '@/components/dashboard';
+import { TableSkeleton, Pagination, TableShell, EmptyState } from '@/components/dashboard';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { journeyVisitorsService, type JourneyFunnel, type JourneyVisitsPage } from '@/services/journeyService';
@@ -408,7 +408,7 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
       >
         {loading && !visits ? (
           <div className="p-6">
-            <LoadingState />
+            <TableSkeleton />
           </div>
         ) : !visits?.data.length ? (
           <EmptyState title="لا توجد زيارات في هذه الفترة" />

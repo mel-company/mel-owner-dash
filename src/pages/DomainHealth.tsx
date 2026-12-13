@@ -10,7 +10,7 @@ import {
 import {
   AlertMessage,
   EmptyState,
-  LoadingState,
+  TableSkeleton,
   PageHeader,
   Pagination,
   PrimaryActionButton,
@@ -320,7 +320,7 @@ const DomainHealth = () => {
       )}
 
       {loading ? (
-        <LoadingState />
+        <TableSkeleton />
       ) : rows.length === 0 ? (
         <TableShell>
           <EmptyState

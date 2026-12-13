@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import {
   AlertMessage,
-  LoadingState,
+  LoadingState, TableSkeleton,
   PageHeader,
   Segmented,
   Pagination,
@@ -329,7 +329,7 @@ const VisitorJourney = () => {
         >
           {accountsLoading && !accounts ? (
             <div className="p-6">
-              <LoadingState />
+              <TableSkeleton />
             </div>
           ) : !accounts?.data.length ? (
             <Illustrated

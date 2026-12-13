@@ -31,6 +31,7 @@ import { useSupportUnread } from '../contexts/SupportUnreadContext';
 import { markTicketReadLocally } from '../utils/supportUnread';
 import {
   DrawerFooter,
+  LoadingState,
   DrawerForm,
   ModalCancelButton,
   ModalOverlay,
@@ -456,11 +457,7 @@ const Support = () => {
   const currentPage = Math.min(page, totalPages);
 
   if (loading && tickets.length === 0) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-ink" />
-      </div>
-    );
+    return <LoadingState />;
   }
 
   return (
