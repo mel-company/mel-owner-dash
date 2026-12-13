@@ -997,7 +997,7 @@ const TicketDetailsDrawer = ({
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_300px] lg:overflow-hidden">
           {/* Conversation: the main column. */}
           <section className="flex min-h-[60dvh] flex-col lg:min-h-0">
-            <div ref={threadRef} className="flex-1 space-y-4 overflow-y-auto bg-zinc-50/70 px-6 py-5 [scrollbar-width:thin]">
+            <div ref={threadRef} className="chat-wallpaper flex-1 space-y-4 overflow-y-auto px-6 py-5 [scrollbar-width:thin]">
               {messages.map((message) => {
                 const isStoreSide = message.senderType === 'STORE_USER' || message.senderType === 'CUSTOMER' || message.senderType === 'USER';
                 const senderName = getMessageSenderName(message);
@@ -1013,7 +1013,7 @@ const TicketDetailsDrawer = ({
                     <div
                       className={cn(
                         'w-fit max-w-full rounded-2xl px-4 py-3 text-[13px] leading-6',
-                        isStoreSide ? 'rounded-tl-md bg-white text-zinc-800 ring-1 ring-zinc-200/80' : 'rounded-tr-md bg-zinc-200/70 text-zinc-900',
+                        isStoreSide ? 'rounded-tl-md bg-white text-zinc-800 ring-1 ring-zinc-200/80' : 'rounded-tr-md bg-zinc-100 text-zinc-900 ring-1 ring-zinc-200',
                       )}
                     >
                       {text ? <p className="whitespace-pre-wrap break-words">{text}</p> : null}

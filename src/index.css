@@ -604,3 +604,10 @@ select:not([multiple]):where([dir='ltr'], [dir='ltr'] *) {
   padding-left: 0.75rem !important;
   padding-right: 2rem !important;
 }
+
+/* Support ticket chat: a faint line-doodle wallpaper on zinc-50. */
+.chat-wallpaper {
+  background-color: #fafafa;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22 fill=%22none%22 stroke=%22%23ececef%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 18h16a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-9l-5 4v-4h-2a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z%22/%3E%3Cpath d=%22M84 12v6M81 15h6%22/%3E%3Ccircle cx=%2298%22 cy=%2246%22 r=%224%22/%3E%3Cpath d=%22M62 52l3-3 3 3 3-3 3 3%22/%3E%3Cpath d=%22M18 72h12v10H18zM18 72l6 5 6-5%22/%3E%3Cpath d=%22M88 84a6 6 0 1 1-12 0c0-4 6-9 6-9s6 5 6 9z%22/%3E%3Ccircle cx=%2250%22 cy=%2296%22 r=%221.4%22 fill=%22%23ececef%22 stroke=%22none%22/%3E%3Ccircle cx=%2244%22 cy=%2222%22 r=%221.4%22 fill=%22%23ececef%22 stroke=%22none%22/%3E%3Cpath d=%22M104 104l4 4M108 104l-4 4%22/%3E%3Cpath d=%22M46 66h10M51 61v10%22/%3E%3C/svg%3E");
+  background-size: 168px 168px;
+}
