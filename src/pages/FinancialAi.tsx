@@ -528,7 +528,7 @@ const FinancialAi = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="stat-grid grid grid-cols-2 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-5">
         <KpiCard
           title="كلفة الذكاء الاصطناعي"
           value={formatMoney(summary?.cost, currency, activeRate, 'usd')}
@@ -924,7 +924,7 @@ const FinancialAi = () => {
             <LoadingState />
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2">
+              <div className="stat-grid grid grid-cols-2">
                 <KpiCard title="الكلفة" value={formatMoney(detail.cost, currency, activeRate, 'usd')} />
                 <KpiCard
                   title="إيراد الاشتراك"
