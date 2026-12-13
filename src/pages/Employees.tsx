@@ -93,7 +93,7 @@ const Employees = () => {
   const [disableConfirmation, setDisableConfirmation] = useState('');
   const [formData, setFormData] = useState<EmployeeFormState>(defaultFormData);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   /**
    * The server's count, not `employees.length`: the list is fetched with
    * `limit: 100`, so a larger team would have been reported as 100.

@@ -537,7 +537,7 @@ export const Pagination = ({
   page,
   totalPages,
   pageSize,
-  pageSizeOptions = [10, 20, 50],
+  pageSizeOptions = [20, 50, 100],
   onPageChange,
   onPageSizeChange,
 }: {

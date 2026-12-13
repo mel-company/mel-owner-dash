@@ -142,7 +142,7 @@ type Row = {
   state: RowState;
 };
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 const sinceLabel = (iso: string | null | undefined): string => {
   if (!iso) return 'لم تتم المزامنة';
