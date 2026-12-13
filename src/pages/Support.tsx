@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
   Code2,
   Download,
   FileText,
@@ -32,15 +30,16 @@ import { supportMessagesService, type SupportMessage } from '../services/support
 import { useSupportUnread } from '../contexts/SupportUnreadContext';
 import { markTicketReadLocally } from '../utils/supportUnread';
 import {
-  CardTable,
   DrawerFooter,
   DrawerForm,
   ModalCancelButton,
   ModalOverlay,
   PageHeader,
+  Pagination,
   PrimaryActionButton,
   StatStrip,
   Spinner,
+  TableShell,
 } from '@/components/dashboard';
 import { useModalClose, usePending } from '@/components/dashboard/modal-state';
 import { cn } from '@/lib/utils';
@@ -496,8 +495,12 @@ const Support = () => {
         ]}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+      <div className="toolbar-row">
+        <h2 className="text-sm font-semibold text-ink">
+          {activeFilterCount > 0 ? 'نتائج البحث والفلاتر' : listTitle}
+        </h2>
+
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           <button
             type="button"
             onClick={() => {
@@ -515,10 +518,7 @@ const Support = () => {
             )}
             <SlidersHorizontal className="h-4 w-4" />
           </button>
-        </div>
-
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          <div className="relative min-w-[220px] max-w-xs flex-1">
+          <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
             <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               value={filters.search}
@@ -532,10 +532,6 @@ const Support = () => {
           </div>
         </div>
       </div>
-
-      <h2 className="text-sm font-semibold text-ink">
-        {activeFilterCount > 0 ? 'نتائج البحث والفلاتر' : listTitle}
-      </h2>
 
       <TicketTable
         tickets={tickets}
@@ -774,12 +770,11 @@ const TicketTable = ({
   onView: (ticket: SupportTicket) => void;
   onDelete: (ticket: SupportTicket) => void;
 }) => {
-  const pages = getVisiblePages(page, totalPages);
-
   return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-100 max-md:overflow-visible max-md:rounded-none max-md:bg-transparent max-md:shadow-none max-md:ring-0">
-      <CardTable className="overflow-x-auto">
-        <table className="w-full min-w-[1050px]">
+    <TableShell
+      footer={<Pagination page={page} totalPages={totalPages} pageSize={pageSize} pageSizeOptions={pageSizeOptions} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />}
+    >
+        <table className="w-full">
           <thead>
             <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">رقم التذكرة</th>
@@ -862,52 +857,7 @@ const TicketTable = ({
             )}
           </tbody>
         </table>
-      </CardTable>
-
-      <div className="flex flex-row-reverse items-center justify-between border-t border-zinc-100 px-5 py-4 text-xs text-zinc-500">
-        <label className="flex items-center gap-2 font-medium text-zinc-600">
-          العناصر لكل صفحة
-          <select
-            value={pageSize}
-            onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            className="h-8 rounded-xl border border-zinc-200 bg-white px-3 font-medium text-zinc-700 outline-none"
-          >
-            {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select>
-        </label>
-        <div className="flex items-center gap-1">
-          {totalPages > 1 && (
-            <button
-              onClick={() => onPageChange(Math.max(1, page - 1))}
-              disabled={page === 1}
-              className="grid h-8 w-8 place-items-center rounded-xl bg-zinc-50 text-zinc-500 disabled:opacity-40"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          )}
-          {pages.map((item) => item === 'ellipsis' ? (
-            <span key={item} className="grid h-8 w-8 place-items-center rounded-xl bg-zinc-50">...</span>
-          ) : (
-            <button
-              key={item}
-              onClick={() => onPageChange(item)}
-              className={cn('grid h-8 w-8 place-items-center rounded-xl font-medium', item === page ? 'border border-zinc-300 bg-white text-ink' : 'text-zinc-500 hover:bg-zinc-100')}
-            >
-              {item}
-            </button>
-          ))}
-          {totalPages > 1 && (
-            <button
-              onClick={() => onPageChange(Math.min(totalPages, page + 1))}
-              disabled={page === totalPages}
-              className="grid h-8 w-8 place-items-center rounded-xl bg-zinc-50 text-zinc-500 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+    </TableShell>
   );
 };
 
@@ -1458,14 +1408,6 @@ const typeOptions = [
   { value: TicketTypeEnum.FEEDBACK, label: 'ملاحظات' },
   { value: TicketTypeEnum.OTHER, label: 'أخرى' },
 ];
-
-const getVisiblePages = (page: number, totalPages: number): Array<number | 'ellipsis'> => {
-  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
-  const start = Math.max(2, Math.min(page - 1, totalPages - 3));
-  const middle = Array.from({ length: 3 }, (_, index) => start + index);
-
-  return [1, ...(start > 2 ? ['ellipsis' as const] : []), ...middle, ...(start + 2 < totalPages - 1 ? ['ellipsis' as const] : []), totalPages];
-};
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString('en-GB');
 const formatTime = (date: string) => new Date(date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });

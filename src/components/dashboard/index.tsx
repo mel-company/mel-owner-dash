@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Clock3, Store as StoreGlyph, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent} from '@/components/ui/card';
@@ -110,19 +110,52 @@ export const PrimaryActionButton = ({
  */
 /** `2,480,000 د.ع`: an amount with the Iraqi dinar after it. */
 const MONEY_RE = /^\s*([-+]?[\d.,]+)\s*(د\.ع|دينار)\s*$/;
+/** `$1,234.56` or `-$12.00`. */
+const USD_RE = /^\s*(-?)\$([\d.,]+)\s*$/;
 
 /**
  * A big figure. Money is drawn right to left so the currency sits at the end
  * of the amount (on its left), small and grey, as an Arabic reader expects;
  * a plain `dir=ltr` box put it before the number.
  */
-export const Figure = ({ value }: { value: ReactNode }) => {
+export type MoneyTone = 'green' | 'amber' | 'red' | 'none';
+
+/**
+ * Money in a stat tile carries a small coloured arrow (Ali 12-13: money needs
+ * colour). Green up = money in, red down = money out or lost, amber = waiting.
+ * Money defaults to green; pass a tone where the figure is a cost or a debt.
+ */
+const TONE_ARROW: Record<Exclude<MoneyTone, 'none'>, { Icon: typeof ArrowUpRight; cls: string }> = {
+  green: { Icon: ArrowUpRight, cls: 'bg-emerald-50 text-emerald-600' },
+  amber: { Icon: Clock3, cls: 'bg-amber-50 text-amber-600' },
+  red: { Icon: ArrowDownRight, cls: 'bg-red-50 text-red-600' },
+};
+
+export const Figure = ({ value, tone }: { value: ReactNode; tone?: MoneyTone }) => {
+  const usd = typeof value === 'string' ? USD_RE.exec(value) : null;
   const m = typeof value === 'string' ? MONEY_RE.exec(value) : null;
-  if (!m) return <>{value}</>;
+  if (!m && !usd) return <>{value}</>;
+  const negative = (usd ? usd[1] : m![1]).trim().startsWith('-');
+  const t: MoneyTone = tone ?? (negative ? 'red' : 'green');
+  const arrow = t === 'none' ? null : TONE_ARROW[t];
   return (
-    <span dir="rtl" className="inline-flex items-baseline gap-1">
-      <span dir="ltr" className="tabular-nums">{m[1]}</span>
-      <span className="text-sm font-normal text-zinc-400">{m[2]}</span>
+    <span dir="rtl" className="inline-flex items-center gap-1.5">
+      {arrow && (
+        <span className={cn('grid size-5 shrink-0 place-items-center rounded-md', arrow.cls)} aria-hidden>
+          <arrow.Icon className="size-3.5" strokeWidth={2} />
+        </span>
+      )}
+      {usd ? (
+        <span dir="ltr" className="inline-flex items-baseline gap-0.5">
+          <span className="text-sm font-normal text-zinc-400">{usd[1]}$</span>
+          <span className="tabular-nums">{usd[2]}</span>
+        </span>
+      ) : (
+        <span className="inline-flex items-baseline gap-1">
+          <span dir="ltr" className="tabular-nums">{m![1]}</span>
+          <span className="text-sm font-normal text-zinc-400">{m![2]}</span>
+        </span>
+      )}
     </span>
   );
 };
@@ -169,7 +202,7 @@ export const StatStrip = ({
   items,
   cols = 4,
 }: {
-  items: Array<{ label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: 'green' | 'amber' | 'red' }>;
+  items: Array<{ label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: MoneyTone }>;
   cols?: 2 | 3 | 4 | 5;
 }) => {
   const grid = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4', 5: 'sm:grid-cols-3 lg:grid-cols-5' }[cols];
@@ -179,7 +212,7 @@ export const StatStrip = ({
         <div key={item.label} className="-mb-px -me-px min-w-0 border-e border-b border-zinc-100 px-5 py-4 text-start">
           <p className="truncate text-xs text-zinc-500">{item.label}</p>
           <p dir="ltr" className="mt-1.5 truncate text-end text-2xl font-semibold tracking-tight text-ink tabular-nums rtl:text-right">
-            <Figure value={item.value} />
+            <Figure value={item.value} tone={item.tone} />
           </p>
           {item.sub != null && <p className="mt-1 truncate text-xs text-zinc-400">{item.sub}</p>}
         </div>
@@ -394,9 +427,12 @@ export const SearchFiltersBar = ({
   }, [filtersOpen]);
 
   return (
+  // Same order on every list page: the page's own controls (tabs, title) at
+  // the start, and the search with its filter button grouped at the end.
   <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-    <div className="flex flex-wrap items-center gap-2">
-      {children}
+    <div className="flex flex-wrap items-center gap-2">{children}</div>
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+      {(filterPanel || onFilterClick) && (
       <Button
         type="button"
         ref={triggerRef}
@@ -423,6 +459,7 @@ export const SearchFiltersBar = ({
           className={cn('h-4 w-4 transition-transform duration-200', filtersOpen && 'rotate-180')}
         />
       </Button>
+      )}
       {filterPanel &&
         filtersOpen &&
         anchor &&
@@ -441,9 +478,7 @@ export const SearchFiltersBar = ({
           </div>,
           document.body,
         )}
-    </div>
-    <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[240px] sm:max-w-xs sm:justify-end">
-      <div className="relative min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
         <Search className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
         <Input
           value={search}
@@ -548,6 +583,9 @@ export const Pagination = ({
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
 }) => {
+  // Nothing to page through: hide the bar. Keep it when a bigger page size
+  // was picked, so the user can switch back.
+  if (totalPages <= 1 && pageSize <= Math.min(...pageSizeOptions)) return null;
   const pages = totalPages <= 5
     ? Array.from({ length: totalPages }, (_, index) => index + 1)
     : [1, 2, 3, '...', totalPages].filter((item, index, arr) => arr.indexOf(item) === index);
@@ -1377,6 +1415,25 @@ export const IconMark = ({ icon: Icon, className }: { icon: ComponentType<{ clas
     <Icon className="size-[55%]" strokeWidth={1.6} />
   </span>
 );
+
+const storeAssetBase = import.meta.env.VITE_PUBLIC_URL || 'https://pub-fe6c304a027a4a3b9e3efb4fd3520dcf.r2.dev/';
+
+/** A store's logo, or an outlined store icon when it has none (never a letter). */
+export const StoreLogo = ({ logo, className }: { logo?: string | null; className?: string }) => {
+  const [broken, setBroken] = useState(false);
+  if (!logo || broken) return <IconMark icon={StoreGlyph} className={cn('size-7 rounded-md', className)} />;
+  const src = /^(https?:)?\/\//.test(logo) || logo.startsWith('data:') || logo.startsWith('blob:')
+    ? logo
+    : `${storeAssetBase.replace(/\/+$/, '')}/${logo.replace(/^\/+/, '')}`;
+  return (
+    <img
+      src={src}
+      alt=""
+      onError={() => setBroken(true)}
+      className={cn('size-7 shrink-0 rounded-md object-cover ring-1 ring-zinc-200', className)}
+    />
+  );
+};
 
 /** A titled white panel (Warid ops): hairline border, rounded-2xl, optional action on the leading edge. */
 export const Panel = ({ title, description, action, children, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) => (

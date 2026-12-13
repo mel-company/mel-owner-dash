@@ -483,7 +483,7 @@ const Stores = () => {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="ابحث عن المتاجر"
-                className="h-8 w-full rounded-md border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-zinc-400"
+                className="h-[34px] w-full rounded-xl border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-zinc-400"
                 dir="rtl"
               />
             </div>
