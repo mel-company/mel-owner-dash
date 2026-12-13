@@ -37,7 +37,7 @@ export const CourierLogo = ({
 
   return (
     <div
-      className={`grid shrink-0 place-items-center overflow-hidden bg-white ring-1 ring-slate-100 ${box}`}
+      className={`grid shrink-0 place-items-center overflow-hidden bg-white ring-1 ring-zinc-100 ${box}`}
     >
       {!broken ? (
         <img
@@ -51,7 +51,7 @@ export const CourierLogo = ({
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <span className="text-sm font-semibold text-slate-400">
+        <span className="text-sm font-semibold text-zinc-400">
           {name.trim().charAt(0) || '؟'}
         </span>
       )}

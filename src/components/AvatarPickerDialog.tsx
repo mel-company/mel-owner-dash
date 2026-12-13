@@ -83,23 +83,23 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
           <div className="flex items-center gap-3">
             <UserAvatar team seed={user?.id} src={current} className="size-14 ring-4 ring-violet-50" />
             <div>
-              <h2 id="avatar-picker-title" className="text-lg font-semibold text-slate-950">
+              <h2 id="avatar-picker-title" className="text-lg font-semibold text-zinc-950">
                 صورتك الشخصية
               </h2>
-              <p className="text-xs font-semibold text-slate-500">تظهر لفريق ميل في لوحة الإدارة</p>
+              <p className="text-xs font-semibold text-zinc-500">تظهر لفريق ميل في لوحة الإدارة</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-50 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mt-6 mb-3 text-sm font-semibold text-slate-700">اختر صورة</p>
+        <p className="mt-6 mb-3 text-sm font-semibold text-zinc-700">اختر صورة</p>
         <div className="grid grid-cols-5 gap-2.5 sm:gap-3">
           {ADMIN_AVATARS.map((src, index) => {
             const preset = index + 1;
@@ -162,7 +162,7 @@ export const AvatarPickerDialog = ({ onClose }: { onClose: () => void }) => {
             الصورة الافتراضية
           </Button>
         </div>
-        <p className="mt-2 text-[11px] font-semibold text-slate-400">JPG أو PNG أو WebP، حتى 3 ميغابايت</p>
+        <p className="mt-2 text-[11px] font-semibold text-zinc-400">JPG أو PNG أو WebP، حتى 3 ميغابايت</p>
 
         {error && (
           <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600" role="alert">

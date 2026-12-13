@@ -105,17 +105,17 @@ const outcomeNote = (row: GenerationRow) => {
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-2">
-    <h3 className="text-sm font-semibold text-slate-950">{title}</h3>
+    <h3 className="text-sm font-semibold text-zinc-950">{title}</h3>
     {children}
   </section>
 );
 
 const Rows = ({ rows }: { rows: Array<[string, ReactNode]> }) => (
-  <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-100 text-sm">
+  <dl className="divide-y divide-zinc-100 rounded-2xl border border-zinc-100 text-sm">
     {rows.map(([label, value]) => (
       <div key={label} className="flex items-start justify-between gap-4 px-4 py-2.5">
-        <dt className="shrink-0 font-medium text-slate-500">{label}</dt>
-        <dd className="min-w-0 text-left font-semibold text-slate-900 wrap-anywhere">{value}</dd>
+        <dt className="shrink-0 font-medium text-zinc-500">{label}</dt>
+        <dd className="min-w-0 text-left font-semibold text-zinc-900 wrap-anywhere">{value}</dd>
       </div>
     ))}
   </dl>
@@ -152,7 +152,7 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
       {detail && (
         <div className="space-y-6 text-right">
           <Section title="الطلب">
-            <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-7 whitespace-pre-wrap text-slate-700">
+            <p className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm leading-7 whitespace-pre-wrap text-zinc-700">
               {detail.prompt}
             </p>
           </Section>
@@ -186,7 +186,7 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
                   ['ما رآه التاجر', detail.error || '—'],
                 ]}
               />
-              <pre dir="ltr" className="overflow-x-auto rounded-2xl bg-slate-950 px-4 py-3 text-left text-xs leading-6 text-slate-100">
+              <pre dir="ltr" className="overflow-x-auto rounded-2xl bg-zinc-950 px-4 py-3 text-left text-xs leading-6 text-zinc-100">
                 {[detail.failure.detail, ...detail.failure.where].join('\n')}
               </pre>
             </Section>
@@ -213,24 +213,24 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
             <Section title="فحص الجودة">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-500">
+                  <tr className="border-b border-zinc-100 text-zinc-500">
                     <th className="py-2 text-right font-medium">الصفحة</th>
                     <th className="py-2 text-right font-medium">مشاكل مانعة</th>
                     <th className="py-2 text-right font-medium">ملاحظات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-zinc-100">
                   {qaPages.map((p) => (
                     <tr key={p.page}>
-                      <td className="py-2 font-medium text-slate-900">{p.page}</td>
+                      <td className="py-2 font-medium text-zinc-900">{p.page}</td>
                       <td dir="ltr" className="py-2 text-right text-xs text-red-600">{p.hardFindings.join(', ') || '—'}</td>
-                      <td dir="ltr" className="py-2 text-right text-xs text-slate-500">{p.softFindings.join(', ') || '—'}</td>
+                      <td dir="ltr" className="py-2 text-right text-xs text-zinc-500">{p.softFindings.join(', ') || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {signals.length > 0 && (
-                <p dir="ltr" className="text-left text-xs text-slate-500">
+                <p dir="ltr" className="text-left text-xs text-zinc-500">
                   {signals.map(([code, count]) => `${code} ×${count}`).join(' · ')}
                 </p>
               )}
@@ -241,17 +241,17 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
             <Section title="الكلفة">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-500">
+                  <tr className="border-b border-zinc-100 text-zinc-500">
                     <th className="py-2 text-right font-medium">العملية</th>
                     <th className="py-2 text-right font-medium">الطلبات</th>
                     <th className="py-2 text-right font-medium">رموز الإدخال / الإخراج</th>
                     <th className="py-2 text-right font-medium">الكلفة</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-zinc-100">
                   {detail.spend.map((e, index) => (
                     <tr key={index}>
-                      <td dir="ltr" className="py-2 text-right text-xs font-medium text-slate-700">{e.kind}</td>
+                      <td dir="ltr" className="py-2 text-right text-xs font-medium text-zinc-700">{e.kind}</td>
                       <td className="py-2">{e.calls}</td>
                       <td dir="ltr" className="py-2 text-right text-xs">
                         {e.promptTokens.toLocaleString()} / {e.completionTokens.toLocaleString()}
@@ -264,7 +264,7 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
             </Section>
           )}
 
-          <p dir="ltr" className="text-left text-[11px] text-slate-400">{detail.id}</p>
+          <p dir="ltr" className="text-left text-[11px] text-zinc-400">{detail.id}</p>
         </div>
       )}
     </SideDrawer>
@@ -328,7 +328,7 @@ const AiGenerations = () => {
   const totalPages = Math.max(1, Math.ceil((total || 1) / pageSize));
 
   return (
-    <div className="page-shell space-y-6 bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell space-y-6 text-right" dir="rtl">
       <PageHeader
         title="توليدات الذكاء"
         description="كل متجر بُني بالذكاء الاصطناعي: هل نجح، وأين توقف ولماذا، وكم كلّف واستغرق."
@@ -374,16 +374,16 @@ const AiGenerations = () => {
         <TableShell>
           <table className="w-full min-w-[520px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                 <th className="px-5 py-3 text-right">سبب الفشل</th>
                 <th className="px-5 py-3 text-right">الخطوة</th>
                 <th className="px-5 py-3 text-right">العدد</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {summary.failures.map((f) => (
-                <tr key={`${f.code}-${f.step}`} className="text-sm text-slate-700">
-                  <td className="px-5 py-3 font-medium text-slate-950">
+                <tr key={`${f.code}-${f.step}`} className="text-sm text-zinc-700">
+                  <td className="px-5 py-3 font-medium text-zinc-950">
                     <span className="inline-flex items-center gap-2">
                       <TriangleAlert className="h-4 w-4 text-red-500" />
                       {FAILURES[f.code] ?? f.code}
@@ -457,7 +457,7 @@ const AiGenerations = () => {
         ) : (
           <table className="w-full min-w-[1000px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                 <th className="px-5 py-4 text-right">الوقت</th>
                 <th className="px-5 py-4 text-right">المتجر</th>
                 <th className="px-5 py-4 text-right">التاجر</th>
@@ -467,26 +467,26 @@ const AiGenerations = () => {
                 <th className="px-5 py-4 text-right">الكلفة</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((row) => (
                 <tr
                   key={row.id}
                   onClick={() => setOpenId(row.id)}
-                  className="cursor-pointer text-sm text-slate-700 transition hover:bg-slate-50/70"
+                  className="cursor-pointer text-sm text-zinc-700 transition hover:bg-zinc-50/70"
                 >
-                  <td className="px-5 py-3 whitespace-nowrap text-slate-500">{dateTime(row.createdAt)}</td>
+                  <td className="px-5 py-3 whitespace-nowrap text-zinc-500">{dateTime(row.createdAt)}</td>
                   <td className="px-5 py-3">
-                    <div className="font-semibold text-slate-950">{row.storeName || '—'}</div>
-                    <div className="max-w-[260px] truncate text-xs text-slate-400" title={row.prompt}>{row.prompt}</div>
+                    <div className="font-semibold text-zinc-950">{row.storeName || '—'}</div>
+                    <div className="max-w-[260px] truncate text-xs text-zinc-400" title={row.prompt}>{row.prompt}</div>
                   </td>
                   <td className="px-5 py-3">
                     <div className="font-medium">{row.user?.name || '—'}</div>
-                    {row.user?.phone && <div dir="ltr" className="text-right text-xs text-slate-400">{row.user.phone}</div>}
+                    {row.user?.phone && <div dir="ltr" className="text-right text-xs text-zinc-400">{row.user.phone}</div>}
                   </td>
                   <td className="px-5 py-3">
                     <StatusPill tone={STATUS[row.status].tone} dot>{STATUS[row.status].label}</StatusPill>
                   </td>
-                  <td className="min-w-[220px] px-5 py-3 text-slate-600">{outcomeNote(row)}</td>
+                  <td className="min-w-[220px] px-5 py-3 text-zinc-600">{outcomeNote(row)}</td>
                   <td className="px-5 py-3 whitespace-nowrap">{duration(row.durationSeconds)}</td>
                   <td className="px-5 py-3 font-medium whitespace-nowrap">{usd(row.costUsd)}</td>
                 </tr>

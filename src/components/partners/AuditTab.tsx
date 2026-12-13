@@ -45,21 +45,21 @@ export const AuditTab = () => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <p className="text-sm font-semibold text-slate-900">نقل بيانات فريق المبيعات القديمة</p>
-        <p className="mt-1 text-xs text-slate-500">مرة واحدة: الحسابات القديمة تبقى على نظام 5% + 15%، ورواتب الأشهر المدفوعة تصبح كشوفاً مدفوعة. التجربة لا تحفظ شيئاً، والتشغيل مرة ثانية لا يكرر.</p>
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <p className="text-sm font-semibold text-zinc-900">نقل بيانات فريق المبيعات القديمة</p>
+        <p className="mt-1 text-xs text-zinc-500">مرة واحدة: الحسابات القديمة تبقى على نظام 5% + 15%، ورواتب الأشهر المدفوعة تصبح كشوفاً مدفوعة. التجربة لا تحفظ شيئاً، والتشغيل مرة ثانية لا يكرر.</p>
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => void legacy(true)} className="h-10 rounded-2xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={() => void legacy(true)} className="h-10 rounded-2xl border border-zinc-200 px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50">
             تجربة
           </button>
           {report && (report as { dryRun?: boolean }).dryRun && <PrimaryActionButton onClick={() => void legacy(false)}>نقل فعلي</PrimaryActionButton>}
         </div>
-        {report && <pre dir="ltr" className="mt-3 max-h-64 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(report, null, 2)}</pre>}
+        {report && <pre dir="ltr" className="mt-3 max-h-64 overflow-auto rounded-xl bg-zinc-50 p-3 text-xs text-zinc-700">{JSON.stringify(report, null, 2)}</pre>}
       </div>
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>
+          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : (
           <table className="w-full min-w-[720px] text-sm">
             <HeadRow>
@@ -68,13 +68,13 @@ export const AuditTab = () => {
               <Th>الإجراء</Th>
               <Th>السبب</Th>
             </HeadRow>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((r) => (
-                <tr key={r.id} className="text-slate-700">
-                  <Td className="tabular-nums text-slate-500">{day(r.createdAt)}</Td>
+                <tr key={r.id} className="text-zinc-700">
+                  <Td className="tabular-nums text-zinc-500">{day(r.createdAt)}</Td>
                   <Td>{r.adminName ?? (r.adminId ? r.adminId.slice(0, 8) : 'النظام')}</Td>
                   <Td className="font-medium">{ACTION_LABEL[r.action] ?? r.action}</Td>
-                  <Td className="max-w-[360px] truncate text-xs text-slate-500">{r.reason ?? ''}</Td>
+                  <Td className="max-w-[360px] truncate text-xs text-zinc-500">{r.reason ?? ''}</Td>
                 </tr>
               ))}
             </tbody>

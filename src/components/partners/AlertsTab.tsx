@@ -30,13 +30,13 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
 
   return (
     <div className="space-y-4">
-      <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
+      <label className="inline-flex items-center gap-2 text-sm font-medium text-zinc-600">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> عرض المغلقة أيضاً
       </label>
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>
+          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
           <EmptyState title="لا توجد تنبيهات" />
         ) : (
@@ -50,14 +50,14 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
               <Th>الحالة</Th>
               <Th />
             </HeadRow>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((a) => (
-                <tr key={a.id} className="text-slate-700">
-                  <Td className="tabular-nums text-slate-500">{day(a.createdAt)}</Td>
+                <tr key={a.id} className="text-zinc-700">
+                  <Td className="tabular-nums text-zinc-500">{day(a.createdAt)}</Td>
                   <Td>{a.partner.name}</Td>
                   <Td className="font-medium">{ALERT_LABEL[a.rule] ?? a.rule}</Td>
                   <Td>{a.merchantUserId ? 'نعم (هذا التاجر)' : 'لا (للعلم)'}</Td>
-                  <Td className="max-w-[220px] truncate text-xs text-slate-500">{a.objection ?? '—'}</Td>
+                  <Td className="max-w-[220px] truncate text-xs text-zinc-500">{a.objection ?? '—'}</Td>
                   <Td>
                     <Pill tone={a.status === 'OPEN' ? 'amber' : a.status === 'CONFIRMED' ? 'red' : 'green'}>
                       {a.status === 'OPEN' ? 'مفتوح' : a.status === 'CONFIRMED' ? 'احتيال مؤكد' : 'سليم'}
@@ -66,7 +66,7 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
                   <Td>
                     {a.status === 'OPEN' && (
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setDeciding({ alert: a, confirm: false })} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                        <button type="button" onClick={() => setDeciding({ alert: a, confirm: false })} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                           سليم
                         </button>
                         {a.merchantUserId && (

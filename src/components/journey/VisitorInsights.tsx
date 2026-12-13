@@ -166,8 +166,8 @@ export const VisitorInsights = ({ data, range }: { data: JourneyFunnel | null; r
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-950 sm:text-xl">من هم الزوار</h2>
-        <p className="text-xs font-semibold text-slate-500">
+        <h2 className="text-lg font-semibold text-zinc-950 sm:text-xl">من هم الزوار</h2>
+        <p className="text-xs font-semibold text-zinc-500">
           المدينة والجهاز والمتصفح تُسجَّل منذ هذا التحديث، والزيارات الأقدم تظهر «غير معروف»
         </p>
       </div>
@@ -208,7 +208,7 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
 
   return (
     <Card className="gap-0 overflow-hidden rounded-[1.5rem] py-0 shadow-sm sm:rounded-[2rem]">
-      <div className="flex gap-1 overflow-x-auto border-b border-slate-100 px-3 pt-3 sm:px-5">
+      <div className="flex gap-1 overflow-x-auto border-b border-zinc-100 px-3 pt-3 sm:px-5">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -216,7 +216,7 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
             onClick={() => setActive(t.key)}
             className={cn(
               'shrink-0 border-b-2 px-3 pb-2.5 text-sm font-semibold transition',
-              t.key === tab.key ? 'border-violet-600 text-violet-700' : 'border-transparent text-slate-400 hover:text-slate-600',
+              t.key === tab.key ? 'border-violet-600 text-violet-700' : 'border-transparent text-zinc-400 hover:text-zinc-600',
             )}
           >
             {t.label}
@@ -226,7 +226,7 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
       {tab.rows.length ? (
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-[11px] font-semibold text-slate-400">
+            <tr className="text-[11px] font-semibold text-zinc-400">
               <th className="w-10 py-2.5 ps-4 text-right font-semibold sm:ps-5">#</th>
               <th className="py-2.5 text-right font-semibold">{tab.label}</th>
               <th className="hidden w-[40%] py-2.5 sm:table-cell" />
@@ -238,27 +238,27 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
             {tab.rows.slice(0, 10).map((row, i) => {
               const unknown = row.label === UNKNOWN;
               return (
-                <tr key={row.key} className="border-t border-slate-50">
-                  <td className="py-2.5 ps-4 text-[11px] font-semibold text-slate-300 sm:ps-5">{i + 1}</td>
-                  <td className={cn('py-2.5 font-medium', unknown ? 'text-slate-400' : 'text-slate-700')} dir="auto">
+                <tr key={row.key} className="border-t border-zinc-50">
+                  <td className="py-2.5 ps-4 text-[11px] font-semibold text-zinc-300 sm:ps-5">{i + 1}</td>
+                  <td className={cn('py-2.5 font-medium', unknown ? 'text-zinc-400' : 'text-zinc-700')} dir="auto">
                     {row.label}
-                    {row.hint && <span className="ms-1 text-[11px] font-semibold text-slate-400">{row.hint}</span>}
+                    {row.hint && <span className="ms-1 text-[11px] font-semibold text-zinc-400">{row.hint}</span>}
                   </td>
                   <td className="hidden py-2.5 pe-4 sm:table-cell">
-                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
                       <div
                         className={cn(
                           'h-full rounded-full transition-[width] duration-700',
-                          unknown ? 'bg-slate-300' : 'bg-blue-500',
+                          unknown ? 'bg-zinc-300' : 'bg-blue-500',
                         )}
                         style={{ width: `${(row.value / max) * 100}%` }}
                       />
                     </div>
                   </td>
-                  <td className="py-2.5 text-left font-semibold text-slate-950" dir="ltr">
+                  <td className="py-2.5 text-left font-semibold text-zinc-950" dir="ltr">
                     {fmt(row.value)}
                   </td>
-                  <td className="py-2.5 pl-4 text-left text-xs font-medium text-slate-400 sm:pl-5" dir="ltr">
+                  <td className="py-2.5 pl-4 text-left text-xs font-medium text-zinc-400 sm:pl-5" dir="ltr">
                     {total ? Math.round((row.value / total) * 100) : 0}%
                   </td>
                 </tr>
@@ -267,7 +267,7 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
           </tbody>
         </table>
       ) : (
-        <p className="py-8 text-center text-sm font-semibold text-slate-400">لا توجد زيارات بعد</p>
+        <p className="py-8 text-center text-sm font-semibold text-zinc-400">لا توجد زيارات بعد</p>
       )}
     </Card>
   );
@@ -284,7 +284,7 @@ const HoursChart = ({ hours }: { hours: Array<{ hour: number; visits: number }> 
     () => ({
       tooltip: {
         trigger: 'axis',
-        textStyle: { fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
         formatter: (params: unknown) => {
           const p = (params as Array<{ dataIndex: number; value: number }>)[0];
           return `${hourLabel(p.dataIndex)} : ${fmt(p.value)} زيارة`;
@@ -344,8 +344,8 @@ const HoursChart = ({ hours }: { hours: Array<{ hour: number; visits: number }> 
             <Clock3 />
           </span>
           <div className="min-w-0">
-            <p className="font-semibold text-slate-950">متى يزورون</p>
-            <p className="text-[11px] font-semibold text-slate-400">وقت أول زيارة في اليوم، بتوقيت بغداد</p>
+            <p className="font-semibold text-zinc-950">متى يزورون</p>
+            <p className="text-[11px] font-semibold text-zinc-400">وقت أول زيارة في اليوم، بتوقيت بغداد</p>
           </div>
         </div>
         {peak != null && (
@@ -385,10 +385,10 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="flex items-center gap-2 text-base font-semibold text-slate-950 sm:text-lg">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-zinc-950 sm:text-lg">
           <Users className="h-5 w-5 text-violet-500" /> آخر الزوار
         </h3>
-        <p className="text-xs font-semibold text-slate-500">{fmt(visits?.total ?? 0)} زيارة في الفترة، زيارة واحدة لكل زائر في اليوم</p>
+        <p className="text-xs font-semibold text-zinc-500">{fmt(visits?.total ?? 0)} زيارة في الفترة، زيارة واحدة لكل زائر في اليوم</p>
       </div>
       <TableShell
         footer={
@@ -411,11 +411,11 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
             <LoadingState />
           </div>
         ) : !visits?.data.length ? (
-          <p className="p-10 text-center text-sm font-medium text-slate-400">لا توجد زيارات في هذه الفترة</p>
+          <p className="p-10 text-center text-sm font-medium text-zinc-400">لا توجد زيارات في هذه الفترة</p>
         ) : (
           <table className={cn('w-full min-w-[820px] text-sm transition-opacity', loading && 'opacity-60')}>
             <thead>
-              <tr className="border-b border-slate-100 text-xs font-semibold text-slate-500">
+              <tr className="border-b border-zinc-100 text-xs font-semibold text-zinc-500">
                 <th className="px-5 py-4 text-right">الوقت</th>
                 <th className="px-5 py-4 text-right">المكان</th>
                 <th className="px-5 py-4 text-right">الجهاز</th>
@@ -426,25 +426,25 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
             </thead>
             <tbody>
               {visits.data.map((v) => (
-                <tr key={v.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                  <td className="px-5 py-3.5 font-medium whitespace-nowrap text-slate-700" data-card="title" dir="ltr">
+                <tr key={v.id} className="border-b border-zinc-50 last:border-0 hover:bg-zinc-50/60">
+                  <td className="px-5 py-3.5 font-medium whitespace-nowrap text-zinc-700" data-card="title" dir="ltr">
                     {formatTime(v.createdAt)}
                   </td>
                   <td className="px-5 py-3.5">
-                    <p className={cn('font-medium', v.city ? 'text-slate-800' : 'text-slate-400')}>{cityName(v.city)}</p>
-                    {v.country && <p className="text-[11px] font-semibold text-slate-400">{countryName(v.country)}</p>}
+                    <p className={cn('font-medium', v.city ? 'text-zinc-800' : 'text-zinc-400')}>{cityName(v.city)}</p>
+                    {v.country && <p className="text-[11px] font-semibold text-zinc-400">{countryName(v.country)}</p>}
                   </td>
                   <td className="px-5 py-3.5">
-                    <p className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+                    <p className="inline-flex items-center gap-1.5 font-medium text-zinc-800">
                       {v.device === 'desktop' ? <Laptop className="h-4 w-4 text-cyan-500" /> : <Smartphone className="h-4 w-4 text-violet-500" />}
                       {v.os ?? (v.device === 'desktop' ? 'حاسوب' : v.device === 'mobile' ? 'هاتف' : UNKNOWN)}
                     </p>
-                    {v.browser && <p className="text-[11px] font-semibold text-slate-400">{v.browser}</p>}
+                    {v.browser && <p className="text-[11px] font-semibold text-zinc-400">{v.browser}</p>}
                   </td>
-                  <td className="px-5 py-3.5 font-medium text-slate-700" dir="auto">
+                  <td className="px-5 py-3.5 font-medium text-zinc-700" dir="auto">
                     {sourceLabels[v.source] ?? v.source}
                   </td>
-                  <td className="px-5 py-3.5 font-semibold text-slate-500" dir="ltr">
+                  <td className="px-5 py-3.5 font-semibold text-zinc-500" dir="ltr">
                     {v.path ?? '/'}
                   </td>
                   <td className="px-5 py-3.5">
@@ -459,7 +459,7 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
                           <Repeat className="h-3.5 w-3.5" /> عائد · <span dir="ltr">{v.daysVisited}</span> أيام
                         </span>
                       ) : (
-                        <span className="rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-400">زائر جديد</span>
+                        <span className="rounded-lg bg-zinc-50 px-2 py-1 text-[11px] font-medium text-zinc-400">زائر جديد</span>
                       )}
                     </div>
                   </td>

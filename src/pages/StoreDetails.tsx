@@ -54,7 +54,7 @@ const StoreDetails = () => {
 
   if (error || !store) {
     return (
-      <div className="page-shell bg-[#f8fafc]" dir="rtl">
+      <div className="page-shell" dir="rtl">
         <AlertMessage>{error || 'المتجر غير موجود'}</AlertMessage>
         <PrimaryActionButton onClick={() => navigate('/dashboard/stores')}>العودة إلى المتاجر</PrimaryActionButton>
       </div>
@@ -70,7 +70,7 @@ const StoreDetails = () => {
   const primaryLink = storeLinks.find((link) => link.primary) ?? storeLinks[0];
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title={store.name}
         description="تفاصيل المتجر الكاملة ومعلومات الاشتراك والمالك"
@@ -144,7 +144,7 @@ const StoreDetails = () => {
                   {subscriptionStatusLabel(subscriptionStatus)}
                 </StatusPill>
                 <div>
-                  <p className="text-sm font-medium text-slate-400">الخطة</p>
+                  <p className="text-sm font-medium text-zinc-400">الخطة</p>
                   <p className="text-lg font-semibold text-violet-700">{store.subscription.plan.name}</p>
                 </div>
               </div>
@@ -173,7 +173,7 @@ const StoreDetails = () => {
                subscription at all, and until now nothing in the dashboard could
                give it one. */
             <div className="space-y-4">
-              <p className="rounded-2xl bg-slate-50 p-5 text-sm font-medium text-slate-400">
+              <p className="rounded-2xl bg-zinc-50 p-5 text-sm font-medium text-zinc-400">
                 لا يوجد اشتراك مرتبط بهذا المتجر
               </p>
               {id && (
@@ -194,16 +194,16 @@ const StoreDetails = () => {
                 <div
                   key={link.type}
                   className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${
-                    link.primary ? 'bg-cyan-50 ring-1 ring-cyan-100' : 'bg-slate-50'
+                    link.primary ? 'bg-cyan-50 ring-1 ring-cyan-100' : 'bg-zinc-50'
                   }`}
                 >
                   <div className="min-w-0 text-right">
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="text-xs font-semibold text-zinc-400">
                       {link.label}
                       {link.primary ? ' · الرئيسي' : ''}
                     </p>
                     <p
-                      className="truncate text-sm font-medium text-slate-800"
+                      className="truncate text-sm font-medium text-zinc-800"
                       dir="ltr"
                       title={link.url}
                     >
@@ -214,7 +214,7 @@ const StoreDetails = () => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-medium text-violet-700 shadow-sm ring-1 ring-slate-100 transition hover:bg-violet-50 hover:text-violet-900"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-medium text-violet-700 shadow-sm ring-1 ring-zinc-100 transition hover:bg-violet-50 hover:text-violet-900"
                   >
                     فتح
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -245,13 +245,13 @@ const StoreDetails = () => {
       <TableShell>
         <table className="w-full min-w-[760px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+            <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">المعلومة</th>
               <th className="px-5 py-5 text-right">القيمة</th>
               <th className="px-5 py-5 text-right">الحالة</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             <SummaryRow label="العملة" value={store.currency || 'غير محدد'} />
             <SummaryRow label="اللغة" value={store.language || 'غير محدد'} />
             <SummaryRow label="المنطقة الزمنية" value={store.timezone || 'غير محدد'} />
@@ -273,20 +273,20 @@ const StoreDetails = () => {
 };
 
 const DetailsCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-100">
-    <h2 className="mb-5 text-xl font-semibold text-slate-950">{title}</h2>
+  <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-zinc-100">
+    <h2 className="mb-5 text-xl font-semibold text-zinc-950">{title}</h2>
     <div className="space-y-3">{children}</div>
   </div>
 );
 
 const InfoItem = ({ label, value, icon }: { label: string; value: ReactNode; icon?: ReactNode }) => (
-  <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+  <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3">
     {/* label first under dir=rtl → right side; value follows to the left */}
-    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-slate-400">
+    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-zinc-400">
       {label}
       {icon}
     </span>
-    <span className="min-w-0 truncate text-left font-medium text-slate-800" dir="auto">
+    <span className="min-w-0 truncate text-left font-medium text-zinc-800" dir="auto">
       {value}
     </span>
   </div>
@@ -358,9 +358,9 @@ const getStoreDomainLinks = (store: Store) => {
 };
 
 const SummaryRow = ({ label, value, missing = value === 'غير محدد' }: { label: string; value: string; missing?: boolean }) => (
-  <tr className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-    <td className="px-5 py-4 text-right font-semibold text-slate-950">{label}</td>
-    <td className="px-5 py-4 text-right font-semibold text-slate-600" dir="auto">{value}</td>
+  <tr className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
+    <td className="px-5 py-4 text-right font-semibold text-zinc-950">{label}</td>
+    <td className="px-5 py-4 text-right font-semibold text-zinc-600" dir="auto">{value}</td>
     <td className="px-5 py-4 text-right">
       <StatusPill tone={missing ? 'slate' : 'green'}>
         {missing ? 'ناقص' : 'متوفر'}

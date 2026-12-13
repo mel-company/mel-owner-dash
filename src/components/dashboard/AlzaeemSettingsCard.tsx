@@ -89,8 +89,8 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
 
   if (!settings && !error) {
     return (
-      <section className="grid place-items-center rounded-3xl bg-white p-8 ring-1 ring-slate-100">
-        <Loader2 className="h-5 w-5 animate-spin text-slate-300" />
+      <section className="grid place-items-center rounded-3xl bg-white p-8 ring-1 ring-zinc-100">
+        <Loader2 className="h-5 w-5 animate-spin text-zinc-300" />
       </section>
     );
   }
@@ -99,7 +99,7 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
     <button
       type="button"
       onClick={() => copy(label, value)}
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-50"
     >
       {copied === label ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       نسخ
@@ -107,10 +107,10 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
   );
 
   return (
-    <section className="space-y-4 rounded-3xl bg-white p-5 ring-1 ring-slate-100">
+    <section className="space-y-4 rounded-3xl bg-white p-5 ring-1 ring-zinc-100">
       <div>
-        <h3 className="text-sm font-semibold text-slate-700">حساب المنصة</h3>
-        <p className="mt-1 text-xs font-semibold text-slate-400">
+        <h3 className="text-sm font-semibold text-zinc-700">حساب المنصة</h3>
+        <p className="mt-1 text-xs font-semibold text-zinc-400">
           {settings?.configured ? 'الحساب مُعدّ.' : 'أدخل بيانات الدخول ورمز النظام لتفعيل الزعيم.'}
         </p>
       </div>
@@ -149,16 +149,16 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
       </form>
 
       {settings && (
-        <div className="space-y-3 border-t border-slate-100 pt-4">
+        <div className="space-y-3 border-t border-zinc-100 pt-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-700">تحديثات الحالة</h3>
-            <p className="mt-1 text-xs font-semibold text-slate-400">
+            <h3 className="text-sm font-semibold text-zinc-700">تحديثات الحالة</h3>
+            <p className="mt-1 text-xs font-semibold text-zinc-400">
               أعطِ الزعيم هذا النطاق والرمز (وضع TOKEN).
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2">
-            <span className="truncate font-mono text-xs font-semibold text-slate-600" dir="ltr">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-50 px-3 py-2">
+            <span className="truncate font-mono text-xs font-semibold text-zinc-600" dir="ltr">
               {settings.webhookDomain}
             </span>
             <CopyButton label="domain" value={settings.webhookDomain} />
@@ -168,14 +168,14 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
             <div className="space-y-2 rounded-xl bg-amber-50 px-3 py-3">
               <p className="text-xs font-semibold text-amber-700">انسخه الآن — لن يظهر مرة أخرى.</p>
               <div className="flex items-center justify-between gap-3">
-                <span className="break-all font-mono text-xs font-semibold text-slate-700" dir="ltr">
+                <span className="break-all font-mono text-xs font-semibold text-zinc-700" dir="ltr">
                   {newToken}
                 </span>
                 <CopyButton label="token" value={newToken} />
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-500">
               <span>الرمز</span>
               <span className="font-mono" dir="ltr">
                 {settings.webhookSecretSet ? `••••${settings.webhookSecretLast4 ?? ''}` : 'غير مُعدّ'}
@@ -195,7 +195,7 @@ export const AlzaeemSettingsCard = ({ onSaved }: { onSaved?: () => void }) => {
               }
               void save(true);
             }}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-600 transition-all hover:bg-zinc-50 active:scale-95 disabled:opacity-60"
           >
             <KeyRound className="h-3.5 w-3.5" />
             {settings.webhookSecretSet ? 'رمز جديد' : 'إنشاء رمز'}

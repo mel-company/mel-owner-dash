@@ -28,7 +28,7 @@ export const EntriesTab = () => {
         <SelectField label="الحالة" value={status} options={[{ value: '', label: 'الكل' }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))]} onChange={(v) => setStatus(v as CommissionStatus | '')} />
       </div>
       {error && <AlertMessage>{error}</AlertMessage>}
-      <TableShell>{rows ? <EntriesTable entries={rows} showPartner canDecide onChanged={() => void load()} /> : <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>}</TableShell>
+      <TableShell>{rows ? <EntriesTable entries={rows} showPartner canDecide onChanged={() => void load()} /> : <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>}</TableShell>
     </div>
   );
 };

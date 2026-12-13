@@ -432,7 +432,7 @@ const Stores = () => {
     <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="إدارة المتاجر"
-        description={<>هناك <span className="font-medium text-slate-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
+        description={<>هناك <span className="font-medium text-zinc-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
         icon={<StoreIcon />}
         action={(
           <PrimaryActionButton onClick={openCreateModal}>
@@ -454,7 +454,7 @@ const Stores = () => {
       />
 
       <div className="toolbar-row">
-        <h2 className="text-[13px] font-medium text-slate-900">{listTitle}</h2>
+        <h2 className="text-[13px] font-medium text-zinc-900">{listTitle}</h2>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -475,12 +475,12 @@ const Stores = () => {
 
           <div className="search-chip" dir="ltr">
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
-              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="ابحث عن المتاجر"
-                className="h-8 w-full rounded-md border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-slate-400"
+                className="h-8 w-full rounded-md border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-zinc-400"
                 dir="rtl"
               />
             </div>
@@ -523,27 +523,27 @@ const Stores = () => {
                 <th className="text-right">العمليات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {visibleStores.map((store, index) => {
                 const row = getStoreDisplay(store);
                 // Continues across pages: page 2 starts at pageSize + 1.
                 const rowNumber = (page - 1) * pageSize + index + 1;
                 return (
-                  <tr key={store.id} className="text-slate-700 transition hover:bg-slate-50/70">
-                    <td data-card="hide" className="text-xs tabular-nums text-slate-400">{rowNumber}</td>
+                  <tr key={store.id} className="text-zinc-700 transition hover:bg-zinc-50/70">
+                    <td data-card="hide" className="text-xs tabular-nums text-zinc-400">{rowNumber}</td>
                     <td data-card="title">
                       <button
                         type="button"
                         onClick={() => navigate(`/dashboard/stores/${store.id}`)}
-                        className="flex items-center gap-2.5 font-medium text-slate-950 hover:underline"
+                        className="flex items-center gap-2.5 font-medium text-zinc-950 hover:underline"
                       >
                         <BrandMark logo={row.logo} name={row.name} />
                         {row.name}
                       </button>
                     </td>
-                    <td className="text-slate-500"><span dir="ltr">{row.domain}</span></td>
-                    <td className="text-slate-600">{row.owner}</td>
-                    <td data-card="hide" className="tabular-nums text-slate-500"><span dir="ltr">{row.ownerPhone}</span></td>
+                    <td className="text-zinc-500"><span dir="ltr">{row.domain}</span></td>
+                    <td className="text-zinc-600">{row.owner}</td>
+                    <td data-card="hide" className="tabular-nums text-zinc-500"><span dir="ltr">{row.ownerPhone}</span></td>
                     <td>
                       <StatusPill tone={statusTones[row.statusKey]}>
                         {statusLabels[row.statusKey]}
@@ -552,14 +552,14 @@ const Stores = () => {
                     <td>
                       <StatusPill tone={row.planKey === 'premium' ? 'blue' : 'violet'}>{row.planText}</StatusPill>
                     </td>
-                    <td className="whitespace-nowrap tabular-nums text-slate-600">{row.endDate}</td>
-                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-slate-400">{row.createdAt}</td>
+                    <td className="whitespace-nowrap tabular-nums text-zinc-600">{row.endDate}</td>
+                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-zinc-400">{row.createdAt}</td>
                     <td>
                       <div className="flex items-center gap-1">
-                        <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="تعديل">
+                        <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700" aria-label="تعديل">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button type="button" onClick={() => setStoreToDelete(store)} className="grid size-7 place-items-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600" aria-label="حذف">
+                        <button type="button" onClick={() => setStoreToDelete(store)} className="grid size-7 place-items-center rounded-md text-zinc-400 transition hover:bg-red-50 hover:text-red-600" aria-label="حذف">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -608,7 +608,7 @@ const Stores = () => {
               <button
                 type="button"
                 onClick={() => setFilters(defaultFilters)}
-                className="h-9 rounded-lg bg-slate-100 px-4 text-[13px] font-medium text-slate-600"
+                className="h-9 rounded-lg bg-zinc-100 px-4 text-[13px] font-medium text-zinc-600"
               >
                 إلغاء
               </button>
@@ -664,11 +664,11 @@ const Stores = () => {
 const BrandMark = ({ logo, name, size = 'sm' }: { logo?: string | null; name?: string; size?: 'sm' | 'md' }) => {
   const box = size === 'md' ? 'size-12 rounded-lg' : 'size-6 rounded';
   if (logo) {
-    return <img src={getPublicAssetUrl(logo)} alt="" className={cn(box, 'shrink-0 object-cover ring-1 ring-slate-200')} />;
+    return <img src={getPublicAssetUrl(logo)} alt="" className={cn(box, 'shrink-0 object-cover ring-1 ring-zinc-200')} />;
   }
 
   return (
-    <span className={cn(box, 'grid shrink-0 place-items-center bg-slate-100 text-[11px] font-medium text-slate-500')}>
+    <span className={cn(box, 'grid shrink-0 place-items-center bg-zinc-100 text-[11px] font-medium text-zinc-500')}>
       {name?.trim().charAt(0) || '؟'}
     </span>
   );
@@ -685,7 +685,7 @@ const StoreCard = ({
   onEdit?: () => void;
   onDelete?: () => void;
 }) => (
-  <div className="group relative flex flex-col gap-3.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-lg">
+  <div className="group relative flex flex-col gap-3.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-zinc-100 transition hover:-translate-y-0.5 hover:shadow-lg">
     <div className="flex items-start gap-3">
       <div className="grid h-14 w-[68px] shrink-0 place-items-center rounded-xl bg-sky-50">
         <BrandMark logo={row.logo} name={row.name} size="md" />
@@ -719,12 +719,12 @@ const StoreCard = ({
     {(onEdit || onDelete) && (
       <div className="absolute bottom-3 left-3 flex gap-1 opacity-0 transition group-hover:opacity-100">
         {onEdit && (
-          <button type="button" onClick={onEdit} className="rounded-lg bg-white p-1.5 text-slate-400 shadow ring-1 ring-slate-100 hover:text-blue-500" aria-label="تعديل">
+          <button type="button" onClick={onEdit} className="rounded-lg bg-white p-1.5 text-zinc-400 shadow ring-1 ring-zinc-100 hover:text-blue-500" aria-label="تعديل">
             <Pencil className="h-3.5 w-3.5" />
           </button>
         )}
         {onDelete && (
-          <button type="button" onClick={onDelete} className="rounded-lg bg-white p-1.5 text-red-400 shadow ring-1 ring-slate-100 hover:text-red-600" aria-label="حذف">
+          <button type="button" onClick={onDelete} className="rounded-lg bg-white p-1.5 text-red-400 shadow ring-1 ring-zinc-100 hover:text-red-600" aria-label="حذف">
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         )}
@@ -779,7 +779,7 @@ const StoreFormFields = ({
         </div>
 
         <div>
-          <label className={cn('mb-2 block text-sm font-medium text-slate-700', missingImage && 'text-red-500')}>
+          <label className={cn('mb-2 block text-sm font-medium text-zinc-700', missingImage && 'text-red-500')}>
             صورة المتجر
           </label>
           {/* `PUT /store/system/:id` has no file interceptor and its `logo` is a
@@ -788,14 +788,14 @@ const StoreFormFields = ({
               that accepts a file and drops it is worse than no control. */}
           {isEditing ? (
             <>
-              <div className="flex h-40 items-center justify-center overflow-hidden rounded-3xl bg-slate-50">
+              <div className="flex h-40 items-center justify-center overflow-hidden rounded-3xl bg-zinc-50">
                 {formData.imagePreview ? (
                   <img src={formData.imagePreview} alt="store" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="text-sm font-medium text-slate-400">لا توجد صورة</span>
+                  <span className="text-sm font-medium text-zinc-400">لا توجد صورة</span>
                 )}
               </div>
-              <p className="mt-2 text-sm font-semibold text-slate-400">
+              <p className="mt-2 text-sm font-semibold text-zinc-400">
                 تُرفع صورة المتجر عند الإنشاء ولا تُعدَّل من هنا.
               </p>
             </>
@@ -803,7 +803,7 @@ const StoreFormFields = ({
           <>
           <label
             className={cn(
-              'flex h-40 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-slate-50 text-center transition',
+              'flex h-40 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-zinc-50 text-center transition',
               missingImage ? 'border-red-300 bg-red-50 text-red-500' : 'border-sky-300 text-sky-600'
             )}
           >
@@ -829,7 +829,7 @@ const StoreFormFields = ({
           these are create-only. Shown read-only while editing rather than
           accepting a change that would answer 200 and do nothing. */}
       {isEditing && (
-        <p className="mb-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+        <p className="mb-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
           بيانات المالك تُسجَّل عند إنشاء المتجر ولا تُعدَّل من هنا.
         </p>
       )}
@@ -841,8 +841,8 @@ const StoreFormFields = ({
               one of them — worse than the no-op-on-save it replaced. */}
           {isEditing ? (
             <>
-              <label className="mb-2 block text-sm font-medium text-slate-700">اسم المالك</label>
-              <p className="flex h-12 items-center rounded-2xl bg-slate-50 px-4 text-sm font-medium text-slate-500">
+              <label className="mb-2 block text-sm font-medium text-zinc-700">اسم المالك</label>
+              <p className="flex h-12 items-center rounded-2xl bg-zinc-50 px-4 text-sm font-medium text-zinc-500">
                 {formData.owner || 'غير محدد'}
               </p>
             </>
@@ -860,22 +860,22 @@ const StoreFormFields = ({
           )}
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">رقم الهاتف</label>
-          <div className="flex h-12 items-center rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
-            <span className="ml-3 flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1 text-sm font-medium text-slate-500">
+          <label className="mb-2 block text-sm font-medium text-zinc-700">رقم الهاتف</label>
+          <div className="flex h-12 items-center rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+            <span className="ml-3 flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
               🇮🇶 +964
             </span>
             <input
               value={formData.phone}
               placeholder="771 345 1330"
               onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-              className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
+              className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-zinc-400"
             />
           </div>
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium text-slate-700">البريد الالكتروني</label>
+            <label className="text-sm font-medium text-zinc-700">البريد الالكتروني</label>
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-500">اختياري</span>
           </div>
           <input
@@ -883,7 +883,7 @@ const StoreFormFields = ({
             placeholder="Faisal@alphabet.com"
             disabled={isEditing}
             onChange={(event) => setFormData((current) => ({ ...current, ownerEmail: event.target.value }))}
-            className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100 disabled:bg-slate-50 disabled:text-slate-400"
+            className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-zinc-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100 disabled:bg-zinc-50 disabled:text-zinc-400"
           />
         </div>
       </div>
@@ -902,7 +902,7 @@ const StoreFormFields = ({
           A store's plan and term are now managed where they live — the
           subscription panel on the store's detail page, and /dashboard/subscriptions. */}
       <SectionTitle>معلومات الاشتراك</SectionTitle>
-      <div className="rounded-2xl bg-slate-50 p-5 text-sm font-semibold text-slate-500">
+      <div className="rounded-2xl bg-zinc-50 p-5 text-sm font-semibold text-zinc-500">
         تُدار الخطة ومدة الاشتراك من صفحة تفاصيل المتجر أو من صفحة الاشتراكات.
       </div>
     </div>
@@ -937,17 +937,17 @@ const DeleteStoreModal = ({
           <StoreCard row={row} onView={() => undefined} />
         </div>
         <h2 className="text-3xl font-semibold text-red-600">هل انت متأكد من حذف المتجر</h2>
-        <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
+        <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold leading-8 text-zinc-600">
           سوف تقوم بحذف المتجر من النظام ولن تستطيع إعادته مرة أخرى، لتأكيد العملية يرجى كتابة اسم المتجر الكامل والضغط على حذف المتجر
         </p>
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={store.name}
-          className="mt-6 h-14 w-full rounded-2xl border border-slate-200 px-5 text-sm font-medium outline-none focus:border-red-300 focus:ring-4 focus:ring-red-100"
+          className="mt-6 h-14 w-full rounded-2xl border border-zinc-200 px-5 text-sm font-medium outline-none focus:border-red-300 focus:ring-4 focus:ring-red-100"
         />
         <div className="mt-8 grid grid-cols-[1fr_2fr] gap-5">
-          <ModalCancelButton disabled={busy} className="h-14 rounded-2xl bg-slate-100 text-lg font-semibold text-slate-600 disabled:opacity-60" />
+          <ModalCancelButton disabled={busy} className="h-14 rounded-2xl bg-zinc-100 text-lg font-semibold text-zinc-600 disabled:opacity-60" />
           <button
             type="button"
             onClick={() => void run(onDelete)}

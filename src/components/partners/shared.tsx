@@ -1,21 +1,25 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, MessageSquareText } from 'lucide-react';
-import { AlertMessage, DrawerFooter, DrawerForm, FormField, SideDrawer } from '@/components/dashboard';
+import { AlertMessage, DrawerFooter, DrawerForm, FormField, Segmented, SideDrawer } from '@/components/dashboard';
 import { cn } from '@/lib/utils';
 import { errorMessage, monthLabel, shiftMonth, thisMonth } from '@/services/partnersService';
 
 export type Tone = 'green' | 'amber' | 'red' | 'grey' | 'blue';
 
-const TONES: Record<Tone, string> = {
-  green: 'bg-emerald-50 text-emerald-700',
-  amber: 'bg-amber-50 text-amber-700',
-  red: 'bg-rose-50 text-rose-700',
-  grey: 'bg-slate-100 text-slate-600',
-  blue: 'bg-sky-50 text-sky-700',
+const DOTS: Record<Tone, string> = {
+  green: 'bg-emerald-500',
+  amber: 'bg-amber-500',
+  red: 'bg-red-500',
+  grey: 'bg-zinc-300',
+  blue: 'bg-brand-500',
 };
 
+/** Status as a small dot plus a word (Warid ops style), never a coloured fill. */
 export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
-  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap h-5 rounded px-1.5 text-[11px] leading-5 font-medium', TONES[tone])}>{children}</span>
+  <span className="inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-zinc-600">
+    <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOTS[tone])} />
+    {children}
+  </span>
 );
 
 export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-3 py-1.5 text-right">{children}</th>;
@@ -24,22 +28,22 @@ export const Td = ({ children, className }: { children?: ReactNode; className?: 
 );
 export const HeadRow = ({ children }: { children: ReactNode }) => (
   <thead>
-    <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">{children}</tr>
+    <tr className="border-b border-zinc-100 text-[11px] uppercase tracking-wide text-zinc-400">{children}</tr>
   </thead>
 );
 
 export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: string) => void }) => (
-  <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5">
-    <button type="button" aria-label="الشهر السابق" onClick={() => onChange(shiftMonth(month, -1))} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100">
+  <div className="inline-flex items-center gap-0.5 rounded-xl border border-zinc-200 bg-white p-0.5">
+    <button type="button" aria-label="الشهر السابق" onClick={() => onChange(shiftMonth(month, -1))} className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100">
       <ChevronRight className="h-4 w-4" />
     </button>
-    <span className="min-w-[120px] text-center text-[13px] font-medium text-slate-800">{monthLabel(month)}</span>
+    <span className="min-w-[120px] text-center text-[13px] font-medium text-zinc-800">{monthLabel(month)}</span>
     <button
       type="button"
       aria-label="الشهر التالي"
       disabled={month >= thisMonth()}
       onClick={() => onChange(shiftMonth(month, 1))}
-      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+      className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 disabled:opacity-30"
     >
       <ChevronLeft className="h-4 w-4" />
     </button>
@@ -47,24 +51,7 @@ export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: 
 );
 
 export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readonly { key: K; label: string; badge?: number }[]; value: K; onChange: (k: K) => void }) => (
-  <div className="flex w-full gap-0.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-0.5 sm:w-fit" role="tablist">
-    {tabs.map((t) => (
-      <button
-        key={t.key}
-        type="button"
-        role="tab"
-        aria-selected={value === t.key}
-        onClick={() => onChange(t.key)}
-        className={cn(
-          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium transition',
-          value === t.key ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
-        )}
-      >
-        {t.label}
-        {!!t.badge && <span className="rounded-full bg-red-500 px-1.5 text-[10px] leading-4 text-white">{t.badge}</span>}
-      </button>
-    ))}
-  </div>
+  <Segmented options={tabs} value={value} onChange={onChange} className="w-full sm:w-fit" />
 );
 
 /** A short side form that always asks why (kept in the audit log). */
@@ -120,14 +107,14 @@ export const ReasonForm = ({
 export const SummaryStrip = ({ items }: { items: { label: string; value: string; tone?: 'green' | 'amber' | 'red' }[] }) => (
   // Five fixed columns on a desktop, so strips stacked on one page line up
   // cell for cell whatever their item count.
-  <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white md:grid-cols-5">
+  <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white md:grid-cols-5">
     {items.map((item) => (
-      <div key={item.label} className="border-slate-100 px-3 py-2 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
-        <p className="text-[11.5px] text-slate-500">{item.label}</p>
+      <div key={item.label} className="border-zinc-100 px-5 py-4 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
+        <p className="text-xs text-zinc-500">{item.label}</p>
         <p
           className={cn(
-            'mt-0.5 text-[17px] leading-6 font-semibold tabular-nums',
-            'text-slate-900',
+            'mt-1 text-2xl font-semibold tracking-tight tabular-nums',
+            'text-ink',
           )}
         >
           {item.value}

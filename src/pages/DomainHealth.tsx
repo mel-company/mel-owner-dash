@@ -231,7 +231,7 @@ const DomainHealth = () => {
               type="button"
               onClick={() => void load({ refresh: true })}
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-4 text-sm font-medium text-slate-600 shadow-sm transition disabled:opacity-50 sm:h-12 sm:px-5"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm transition disabled:opacity-50 sm:h-12 sm:px-5"
             >
               <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
               إعادة الفحص
@@ -318,7 +318,7 @@ const DomainHealth = () => {
       {/* The sweep is cached for a minute, so say when it was taken rather
           than letting a stale table look live. */}
       {audit?.cachedAt && (
-        <p className="px-1 text-xs font-medium text-slate-400">
+        <p className="px-1 text-xs font-medium text-zinc-400">
           آخر فحص: {new Date(audit.cachedAt).toLocaleTimeString('en-GB')}
           {audit.total !== audit.checked && ` — ${audit.total} من ${audit.checked}`}
         </p>
@@ -351,7 +351,7 @@ const DomainHealth = () => {
         >
           <table className="w-full min-w-[920px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                 <th className="px-5 py-5 text-right">المتجر</th>
                 <th className="px-5 py-5 text-right">العنوان</th>
                 <th className="px-5 py-5 text-right">سجل DNS</th>
@@ -361,16 +361,16 @@ const DomainHealth = () => {
                 <th className="px-5 py-5 text-right">العمليات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((row) => {
                 const state = rowState[row.domain] ?? 'idle';
                 const busy = state === 'repairing';
                 return (
                   <tr
                     key={row.storeId}
-                    className="text-sm text-slate-700 transition hover:bg-slate-50/70"
+                    className="text-sm text-zinc-700 transition hover:bg-zinc-50/70"
                   >
-                    <td className="px-5 py-4 font-semibold text-slate-950">
+                    <td className="px-5 py-4 font-semibold text-zinc-950">
                       {row.name || row.domain}
                     </td>
                     <td className="px-5 py-4" dir="ltr">
@@ -378,7 +378,7 @@ const DomainHealth = () => {
                         href={`https://${row.host}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-semibold text-slate-600 underline-offset-4 hover:text-violet-600 hover:underline"
+                        className="font-semibold text-zinc-600 underline-offset-4 hover:text-violet-600 hover:underline"
                       >
                         {row.host}
                       </a>
@@ -402,7 +402,7 @@ const DomainHealth = () => {
                         <StatusPill tone="red">معطلة</StatusPill>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-slate-600" dir="ltr">
+                    <td className="px-5 py-4 text-zinc-600" dir="ltr">
                       {row.renamedAt
                         ? new Date(row.renamedAt).toLocaleDateString('en-GB')
                         : '—'}
@@ -412,7 +412,7 @@ const DomainHealth = () => {
                         <button
                           type="button"
                           onClick={() => void recheck(row.domain)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-100 bg-white px-3 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-100 bg-white px-3 text-xs font-medium text-zinc-600 shadow-sm transition hover:bg-zinc-50"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           فحص
@@ -437,7 +437,7 @@ const DomainHealth = () => {
         </TableShell>
       )}
 
-      <p className="px-1 text-xs font-medium text-slate-400">
+      <p className="px-1 text-xs font-medium text-zinc-400">
         نطاق لوحة التحكم عمقه مستويان، فلا تغطيه شهادة النطاق العام
         <span dir="ltr"> *.mel.iq</span>. تُصدر Cloudflare شهادة خاصة به، وفقط
         إذا كان له سجل DNS صريح — لذلك يظهر العطل كفشل في مصافحة TLS لا كصفحة

@@ -74,10 +74,10 @@ const CodeInput = ({
         }}
         dir="ltr"
         className={`w-32 rounded-lg border px-2.5 py-1.5 text-sm outline-none transition-colors ${
-          dirty ? 'border-violet-400 bg-violet-50' : 'border-slate-200 bg-white'
+          dirty ? 'border-violet-400 bg-violet-50' : 'border-zinc-200 bg-white'
         }`}
       />
-      <span className="w-12 text-xs text-slate-400">
+      <span className="w-12 text-xs text-zinc-400">
         {saving ? '…' : saved ? 'تم' : ''}
       </span>
     </div>
@@ -166,7 +166,7 @@ const DeliveryZonesPage = () => {
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/dashboard/delivery"
-          className="flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-600"
+          className="flex items-center gap-1.5 rounded-xl bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-600"
         >
           <ArrowRight className="h-4 w-4" />
           شركات الشحن
@@ -182,16 +182,16 @@ const DeliveryZonesPage = () => {
         </button>
 
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="ابحث عن محافظة أو مدينة"
-            className="w-full rounded-xl border border-slate-200 py-2 pr-9 pl-3 text-sm outline-none"
+            className="w-full rounded-xl border border-zinc-200 py-2 pr-9 pl-3 text-sm outline-none"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
+        <label className="flex items-center gap-2 text-sm font-medium text-zinc-600">
           <input
             type="checkbox"
             checked={onlyUnmapped}
@@ -209,14 +209,14 @@ const DeliveryZonesPage = () => {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
-        <section className="rounded-2xl border border-slate-100 bg-white p-4">
-          <h3 className="mb-3 text-sm font-semibold text-slate-950">
+        <section className="rounded-2xl border border-zinc-100 bg-white p-4">
+          <h3 className="mb-3 text-sm font-semibold text-zinc-950">
             المحافظات ({mappedStates}/{zones?.states.length ?? 0} مربوطة)
           </h3>
           <div className="space-y-2">
             {visibleStates.map((state) => (
               <div key={state.id} className="flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-700">{displayName(state.name)}</span>
+                <span className="text-sm text-zinc-700">{displayName(state.name)}</span>
                 <CodeInput
                   zone={state}
                   placeholder="BGD"
@@ -237,21 +237,21 @@ const DeliveryZonesPage = () => {
               </div>
             ))}
             {!visibleStates.length && (
-              <p className="py-6 text-center text-sm text-slate-400">لا توجد نتائج</p>
+              <p className="py-6 text-center text-sm text-zinc-400">لا توجد نتائج</p>
             )}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-100 bg-white p-4">
-          <h3 className="mb-3 text-sm font-semibold text-slate-950">
+        <section className="rounded-2xl border border-zinc-100 bg-white p-4">
+          <h3 className="mb-3 text-sm font-semibold text-zinc-950">
             المدن ({mappedRegions}/{zones?.regions.length ?? 0} مربوطة)
           </h3>
           <div className="max-h-[70vh] space-y-2 overflow-y-auto">
             {visibleRegions.map((region) => (
               <div key={region.id} className="flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-700">
+                <span className="text-sm text-zinc-700">
                   {displayName(region.name)}
-                  <span className="mr-1.5 text-xs text-slate-400">
+                  <span className="mr-1.5 text-xs text-zinc-400">
                     {stateNameById.get(region.stateId ?? '') ?? ''}
                   </span>
                 </span>
@@ -275,7 +275,7 @@ const DeliveryZonesPage = () => {
               </div>
             ))}
             {!visibleRegions.length && (
-              <p className="py-6 text-center text-sm text-slate-400">لا توجد نتائج</p>
+              <p className="py-6 text-center text-sm text-zinc-400">لا توجد نتائج</p>
             )}
           </div>
         </section>

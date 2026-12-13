@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
@@ -30,7 +30,7 @@ import {
   type StoreMetrics,
 } from '../services/ownerStatsService';
 import { useAuth } from '../contexts/AuthContext';
-import { PageHeader, SecondaryActionButton, StatStrip, StatusPill, TableShell } from '@/components/dashboard';
+import { PageHeader, SecondaryActionButton, Segmented, StatStrip, StatusPill, TableShell } from '@/components/dashboard';
 import type { StatusTone } from '@/components/dashboard';
 import {
   Card,
@@ -116,7 +116,7 @@ const OwnerDashboard = () => {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      textStyle: { fontFamily: 'Setar XS, sans-serif' },
+      textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       valueFormatter: (value) => formatMoney(Number(value)),
     },
     grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
@@ -124,19 +124,19 @@ const OwnerDashboard = () => {
       type: 'category',
       data: revenueDaily.map((day) => day.date.slice(5).replace('-', '/')),
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
-      axisLabel: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
+      axisLine: { lineStyle: { color: '#e4e4e7' } },
+      axisLabel: { color: '#a1a1aa', fontSize: 10, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: 'rgba(148,163,184,0.2)' } },
-      axisLabel: { color: '#94a3b8', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
+      splitLine: { show: false },
+      axisLabel: { color: '#a1a1aa', fontSize: 10, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
     },
     series: [{
       name: 'إيرادات المنصة',
       type: 'bar',
       barMaxWidth: 14,
-      itemStyle: { color: '#34d399', borderRadius: [3, 3, 0, 0] },
+      itemStyle: { color: '#2a78d6', borderRadius: [4, 4, 0, 0] },
       data: revenueDaily.map((day) => day.amount),
     }],
   }), [kpis.revenue_daily]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -144,31 +144,31 @@ const OwnerDashboard = () => {
   const byStatus = ordersData.ordersByStatus;
   const ordersOption = useMemo<EChartsOption>(() => {
     const rows = [
-      { name: 'قيد الانتظار', value: byStatus?.pending ?? 0, color: '#cbd5e1' },
-      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0, color: '#fcd34d' },
-      { name: 'تم الشحن', value: byStatus?.shipped ?? 0, color: '#93c5fd' },
-      { name: 'تم التوصيل', value: byStatus?.delivered ?? 0, color: '#34d399' },
-      { name: 'ملغاة', value: byStatus?.cancelled ?? 0, color: '#fca5a5' },
+      { name: 'قيد الانتظار', value: byStatus?.pending ?? 0 },
+      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0 },
+      { name: 'تم الشحن', value: byStatus?.shipped ?? 0 },
+      { name: 'تم التوصيل', value: byStatus?.delivered ?? 0 },
+      { name: 'ملغاة', value: byStatus?.cancelled ?? 0 },
     ];
     return {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
-        textStyle: { fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: rows.map((row) => row.name),
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
-        axisLabel: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
+        axisLine: { lineStyle: { color: '#e4e4e7' } },
+        axisLabel: { color: '#a1a1aa', fontSize: 10, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       yAxis: {
         type: 'value',
         minInterval: 1,
-        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.2)' } },
-        axisLabel: { color: '#94a3b8', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
+        splitLine: { show: false },
+        axisLabel: { color: '#a1a1aa', fontSize: 10, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       series: [{
         name: 'الطلبات',
@@ -176,7 +176,7 @@ const OwnerDashboard = () => {
         barMaxWidth: 32,
         data: rows.map((row) => ({
           value: row.value,
-          itemStyle: { color: row.color, borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: '#2a78d6', borderRadius: [4, 4, 0, 0] },
         })),
       }],
     };
@@ -197,44 +197,18 @@ const OwnerDashboard = () => {
     if (empty == null) {
       // Older server: can't separate "no products" from "no orders" yet.
       return [
-        { name: 'نشطة', value: active, color: '#34d399' },
-        { name: 'لها طلبات سابقة فقط', value: dormant, color: '#fcd34d' },
-        { name: 'بدون طلبات', value: withoutOrders, color: '#fca5a5' },
+        { name: 'نشطة', value: active },
+        { name: 'لها طلبات سابقة فقط', value: dormant },
+        { name: 'بدون طلبات', value: withoutOrders },
       ];
     }
     return [
-      { name: 'نشطة', value: active, color: '#34d399' },
-      { name: 'لها طلبات سابقة فقط', value: dormant, color: '#fcd34d' },
-      { name: 'لديها منتجات بلا طلبات', value: Math.max(0, withoutOrders - empty), color: '#fdba74' },
-      { name: 'بلا منتجات ولا طلبات', value: empty, color: '#fca5a5' },
+      { name: 'نشطة', value: active },
+      { name: 'لها طلبات سابقة فقط', value: dormant },
+      { name: 'لديها منتجات بلا طلبات', value: Math.max(0, withoutOrders - empty) },
+      { name: 'بلا منتجات ولا طلبات', value: empty },
     ];
   }, [storeMetrics]);
-
-  const storeOption = useMemo<EChartsOption>(() => ({
-    tooltip: {
-      trigger: 'item',
-      textStyle: { fontFamily: 'Setar XS, sans-serif' },
-      formatter: '{b}: {c} ({d}%)',
-    },
-    legend: {
-      bottom: 0,
-      icon: 'circle',
-      itemWidth: 8,
-      itemHeight: 8,
-      itemGap: 12,
-      textStyle: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
-    },
-    series: [{
-      name: 'حالة المتاجر',
-      type: 'pie',
-      radius: ['55%', '72%'],
-      center: ['50%', '42%'],
-      avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 3, borderColor: '#fff', borderWidth: 2 },
-      label: { show: false },
-      data: storeGroups.map((row) => ({ name: row.name, value: row.value, itemStyle: { color: row.color } })),
-    }],
-  }), [storeGroups]);
 
   const revenueEmpty = !revenueDaily.some((day) => day.amount > 0);
   const ordersEmpty = !byStatus || !Object.values(byStatus).some((count) => count > 0);
@@ -371,7 +345,7 @@ const OwnerDashboard = () => {
       )}
 
       <StatStrip
-        cols={8}
+        cols={4}
         items={[
           {
             label: 'إجمالي المتاجر',
@@ -451,7 +425,7 @@ const OwnerDashboard = () => {
               description: `${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`,
               empty: storesEmpty,
               emptyText: 'لا توجد بيانات متاجر للعرض',
-              option: storeOption,
+              content: <RankedShares rows={storeGroups} total={storeMetrics.totalStores || 0} />,
             },
           ]}
         />
@@ -465,19 +439,19 @@ const OwnerDashboard = () => {
                 <th className="text-right">الحالة</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {indicatorRows.map((row) => (
-                <tr key={row.label} className="text-slate-700 transition hover:bg-slate-50/70">
+                <tr key={row.label} className="text-zinc-700 transition hover:bg-zinc-50/70">
                   <td>
                     <div className="flex items-start gap-2">
-                      <HugeiconsIcon icon={row.icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-slate-400" />
+                      <HugeiconsIcon icon={row.icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-zinc-400" />
                       <div className="min-w-0">
-                        <p className="font-medium text-slate-900">{row.label}</p>
-                        <p className="text-[11px] leading-4 text-slate-500">{row.note}</p>
+                        <p className="font-medium text-zinc-900">{row.label}</p>
+                        <p className="text-[11px] leading-4 text-zinc-500">{row.note}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap font-medium tabular-nums text-slate-900">{row.value}</td>
+                  <td className="whitespace-nowrap font-medium tabular-nums text-zinc-900">{row.value}</td>
                   <td>
                     <StatusPill tone={row.tone}>{row.status}</StatusPill>
                   </td>
@@ -533,19 +507,21 @@ type ChartTab = {
   key: string;
   label: string;
   description: string;
-  option: EChartsOption;
+  option?: EChartsOption;
+  /** Drawn instead of a chart (e.g. a ranked list). */
+  content?: ReactNode;
   empty?: boolean;
   emptyText?: string;
 };
 
-const ChartBody = ({ option, empty, emptyText = 'لا توجد بيانات' }: { option: EChartsOption; empty?: boolean; emptyText?: string }) => (
-  <div className="relative h-[17rem] w-full">
+const ChartBody = ({ option, content, empty, emptyText = 'لا توجد بيانات' }: { option?: EChartsOption; content?: ReactNode; empty?: boolean; emptyText?: string }) => (
+  <div className="relative h-[17rem] w-full" dir={content ? undefined : 'ltr'}>
     {empty ? (
-      <div className="flex h-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 text-center">
-        <p className="text-[13px] font-medium text-slate-500">{emptyText}</p>
-        <p className="text-[11px] text-slate-400">ستظهر الرسوم هنا عند توفر البيانات</p>
+      <div className="flex h-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/80 text-center" dir="rtl">
+        <p className="text-sm font-medium text-zinc-500">{emptyText}</p>
+        <p className="text-xs text-zinc-400">ستظهر الرسوم هنا عند توفر البيانات</p>
       </div>
-    ) : (
+    ) : content ?? (
       <ReactECharts option={option} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'canvas' }} notMerge lazyUpdate />
     )}
   </div>
@@ -556,31 +532,41 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
   const [active, setActive] = useState(tabs[0]?.key);
   const tab = tabs.find((t) => t.key === active) ?? tabs[0];
   return (
-    <Card className="gap-2 overflow-hidden rounded-lg py-2.5 shadow-none">
-      <CardHeader className="gap-0.5 px-3">
-        <div className="flex flex-wrap items-center gap-1" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={t.key === tab.key}
-              onClick={() => setActive(t.key)}
-              className={cn(
-                'h-7 rounded-md px-2.5 text-[12.5px] font-medium transition',
-                t.key === tab.key ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <CardDescription className="mt-0.5 text-[11.5px]">{tab.description}</CardDescription>
+    <Card className="gap-3 overflow-hidden rounded-2xl border-zinc-200/80 py-5 shadow-none">
+      <CardHeader className="gap-2 px-5">
+        <Segmented options={tabs} value={tab.key} onChange={setActive} className="w-fit" />
+        <CardDescription className="text-xs text-zinc-500">{tab.description}</CardDescription>
       </CardHeader>
-      <CardContent className="px-2 pt-0">
-        <ChartBody option={tab.option} empty={tab.empty} emptyText={tab.emptyText} />
+      <CardContent className="px-4 pt-0">
+        <ChartBody option={tab.option} content={tab.content} empty={tab.empty} emptyText={tab.emptyText} />
       </CardContent>
     </Card>
+  );
+};
+
+/** A ranked list with thin share bars: reads better than a donut for 3–4 groups. */
+const RankedShares = ({ rows, total }: { rows: { name: string; value: number }[]; total: number }) => {
+  const ranked = [...rows].sort((a, b) => b.value - a.value);
+  return (
+    <ul className="flex h-full flex-col justify-center gap-5 px-1">
+      {ranked.map((row) => {
+        const share = total ? Math.round((row.value / total) * 100) : 0;
+        return (
+          <li key={row.name}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-zinc-700">{row.name}</span>
+              <span className="tabular-nums text-ink" dir="ltr">
+                {row.value.toLocaleString('en-US')}
+                <span className="ms-2 text-xs text-zinc-400">{share}%</span>
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+              <div className="h-full rounded-full bg-[#2a78d6]" style={{ width: `${share}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 };
 

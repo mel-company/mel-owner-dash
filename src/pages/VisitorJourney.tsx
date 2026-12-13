@@ -83,7 +83,7 @@ const toneTile: Record<StatTone, { tile: string; glow: string }> = {
   rose: { tile: 'from-pink-400 to-rose-600 shadow-rose-300/60', glow: 'bg-rose-100/70' },
   violet: { tile: 'from-fuchsia-400 to-violet-700 shadow-violet-300/60', glow: 'bg-violet-100/70' },
   emerald: { tile: 'from-lime-300 to-emerald-600 shadow-emerald-300/60', glow: 'bg-emerald-100/70' },
-  slate: { tile: 'from-slate-300 to-slate-500 shadow-slate-300/60', glow: 'bg-slate-100' },
+  slate: { tile: 'from-zinc-300 to-zinc-500 shadow-zinc-300/60', glow: 'bg-zinc-100' },
 };
 
 const lookOf = (key: string) => stepLook[key] ?? { icon: <RouteIcon />, tone: 'slate' as StatTone };
@@ -105,7 +105,7 @@ const percent = (part: number, whole: number) => {
 
 /** Green when most people carry on, amber when many stop, red when most do. */
 const keptTone = (value: number | null) => {
-  if (value == null) return 'bg-slate-100 text-slate-500';
+  if (value == null) return 'bg-zinc-100 text-zinc-500';
   if (value >= 50) return 'bg-emerald-50 text-emerald-600';
   if (value >= 20) return 'bg-orange-50 text-orange-500';
   return 'bg-red-50 text-red-500';
@@ -236,7 +236,7 @@ const VisitorJourney = () => {
   const totalPages = Math.max(1, Math.ceil((accounts?.total ?? 0) / pageSize));
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="رحلة الزوار"
         description={
@@ -272,8 +272,8 @@ const VisitorJourney = () => {
       <section className={cn('space-y-3 transition-opacity', loading && 'opacity-60')}>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-slate-950 sm:text-xl">مراحل الرحلة</h2>
-            <p className="text-xs font-semibold text-slate-500">
+            <h2 className="text-lg font-semibold text-zinc-950 sm:text-xl">مراحل الرحلة</h2>
+            <p className="text-xs font-semibold text-zinc-500">
               اضغط على مرحلة من مراحل الحسابات لعرض أصحابها في الجدول بالأسفل
             </p>
           </div>
@@ -305,8 +305,8 @@ const VisitorJourney = () => {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-slate-950 sm:text-xl">الحسابات وأين وصلت</h2>
-            <p className="text-xs font-semibold text-slate-500">
+            <h2 className="text-lg font-semibold text-zinc-950 sm:text-xl">الحسابات وأين وصلت</h2>
+            <p className="text-xs font-semibold text-zinc-500">
               {fmt(accounts?.total ?? 0)} حساب{filterLabel ? ` وصلوا إلى «${filterLabel}»` : ' أُنشئ في الفترة'}
             </p>
           </div>
@@ -351,7 +351,7 @@ const VisitorJourney = () => {
           ) : (
             <table className={cn('w-full min-w-[760px] text-sm transition-opacity', accountsLoading && 'opacity-60')}>
               <thead>
-                <tr className="border-b border-slate-100 text-xs font-semibold text-slate-500">
+                <tr className="border-b border-zinc-100 text-xs font-semibold text-zinc-500">
                   <th className="px-5 py-4 text-right">الحساب</th>
                   <th className="px-5 py-4 text-right">المتجر</th>
                   <th className="px-5 py-4 text-right">تاريخ التسجيل</th>
@@ -366,13 +366,13 @@ const VisitorJourney = () => {
                   const last = lastKey ? stepByKey.get(lastKey) : undefined;
                   const done = accountStepKeys.filter((key) => reached.has(key)).length;
                   return (
-                    <tr key={account.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                    <tr key={account.id} className="border-b border-zinc-50 last:border-0 hover:bg-zinc-50/60">
                       <td className="px-5 py-3.5" data-card="title">
                         <div className="flex items-center gap-3">
                           <UserAvatar seed={account.id} className="shadow-sm ring-2 ring-white" />
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900">{account.name?.trim() || 'بدون اسم'}</p>
-                            <p className="text-xs font-semibold text-slate-400" dir="ltr">
+                            <p className="truncate font-semibold text-zinc-900">{account.name?.trim() || 'بدون اسم'}</p>
+                            <p className="text-xs font-semibold text-zinc-400" dir="ltr">
                               {formatPhone(account.phone)}
                             </p>
                           </div>
@@ -381,25 +381,25 @@ const VisitorJourney = () => {
                       <td className="px-5 py-3.5">
                         {account.store ? (
                           <Link to={`/dashboard/stores/${account.store.id}`} className="group block min-w-0">
-                            <p className="truncate font-medium text-slate-800 group-hover:text-violet-600">
+                            <p className="truncate font-medium text-zinc-800 group-hover:text-violet-600">
                               {account.store.name || 'متجر بدون اسم'}
                             </p>
                             {account.store.subdomain && (
-                              <p className="truncate text-xs font-semibold text-slate-400" dir="ltr">
+                              <p className="truncate text-xs font-semibold text-zinc-400" dir="ltr">
                                 {account.store.subdomain}.mel.iq
                               </p>
                             )}
                           </Link>
                         ) : (
-                          <span className="text-xs font-medium text-slate-400">لا يوجد متجر</span>
+                          <span className="text-xs font-medium text-zinc-400">لا يوجد متجر</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-slate-600" dir="ltr">
+                      <td className="px-5 py-3.5 font-semibold text-zinc-600" dir="ltr">
                         {formatDate(account.createdAt)}
                       </td>
                       <td className="px-5 py-3.5">
                         <ProgressDots keys={accountStepKeys} reached={reached} labels={stepByKey} />
-                        <p className="mt-1 text-[11px] font-medium text-slate-400">
+                        <p className="mt-1 text-[11px] font-medium text-zinc-400">
                           {done} من {accountStepKeys.length} مراحل
                         </p>
                       </td>
@@ -434,7 +434,7 @@ const VisitorJourney = () => {
 };
 
 const RangeToggle = ({ value, onChange }: { value: number; onChange: (days: number) => void }) => (
-  <div className="inline-flex h-12 w-full items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-100 sm:w-auto">
+  <div className="inline-flex h-12 w-full items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100 sm:w-auto">
     {RANGES.map((range) => (
       <button
         key={range.days}
@@ -444,7 +444,7 @@ const RangeToggle = ({ value, onChange }: { value: number; onChange: (days: numb
           'h-10 flex-1 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition sm:flex-none',
           value === range.days
             ? 'bg-linear-to-l from-violet-700 to-fuchsia-500 text-white shadow-md shadow-violet-200'
-            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+            : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800',
         )}
       >
         {range.label}
@@ -478,8 +478,8 @@ const StepTable = ({
   ];
 
   return (
-    <div className="overflow-hidden rounded-[1.5rem] border border-slate-100 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:rounded-[2rem]">
-      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5 text-[11px] font-semibold text-slate-400 md:grid">
+    <div className="overflow-hidden rounded-[1.5rem] border border-zinc-100 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:rounded-[2rem]">
+      <div className="hidden grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5rem_6.5rem_6rem] items-center gap-4 border-b border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-[11px] font-semibold text-zinc-400 md:grid">
         <span>المرحلة</span>
         <span />
         <span className="text-left">العدد</span>
@@ -491,9 +491,9 @@ const StepTable = ({
         const base = group.offset === FIRST_ACCOUNT_STEP ? group.rows[0] : undefined;
         return (
           <div key={group.title}>
-            <div className="flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 bg-slate-50/40 px-4 py-2 sm:px-5">
-              <span className="text-xs font-semibold text-slate-700">{group.title}</span>
-              <span className="text-[11px] font-semibold text-slate-400">{group.hint}</span>
+            <div className="flex flex-wrap items-baseline gap-x-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2 sm:px-5">
+              <span className="text-xs font-semibold text-zinc-700">{group.title}</span>
+              <span className="text-[11px] font-semibold text-zinc-400">{group.hint}</span>
             </div>
             <ul>
               {group.rows.map((step, i) => {
@@ -508,7 +508,7 @@ const StepTable = ({
                 const isSelected = selected === step.key;
                 const Tag = clickable ? 'button' : 'div';
                 return (
-                  <li key={step.key} className="border-b border-slate-100/70 last:border-b-0">
+                  <li key={step.key} className="border-b border-zinc-100/70 last:border-b-0">
                     <Tag
                       {...(clickable
                         ? { type: 'button' as const, onClick: () => onSelect(step.key), 'aria-pressed': isSelected }
@@ -520,16 +520,16 @@ const StepTable = ({
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="w-4 shrink-0 text-center text-[10px] font-semibold text-slate-300">{index + 1}</span>
+                        <span className="w-4 shrink-0 text-center text-[10px] font-semibold text-zinc-300">{index + 1}</span>
                         <span className="shrink-0 text-blue-500 [&_svg]:h-4 [&_svg]:w-4">{look.icon}</span>
-                        <span className="min-w-0 truncate text-sm font-medium text-slate-800" title={step.note}>
+                        <span className="min-w-0 truncate text-sm font-medium text-zinc-800" title={step.note}>
                           {step.label}
                         </span>
                       </span>
-                      <span className="text-left text-base font-semibold text-slate-950 md:order-3" dir="ltr">
+                      <span className="text-left text-base font-semibold text-zinc-950 md:order-3" dir="ltr">
                         {fmt(step.count)}
                       </span>
-                      <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-slate-100 md:order-2 md:col-span-1">
+                      <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-zinc-100 md:order-2 md:col-span-1">
                         <span
                           className="block h-full rounded-full bg-blue-500 transition-[width] duration-700"
                           style={{ width: `${Math.max(step.count ? 2 : 0, (step.count / max) * 100)}%` }}
@@ -537,7 +537,7 @@ const StepTable = ({
                       </span>
                       <span
                         className={cn(
-                          'col-span-2 flex items-center gap-2 text-[11px] font-medium text-slate-400 md:order-4 md:col-span-1 md:justify-center',
+                          'col-span-2 flex items-center gap-2 text-[11px] font-medium text-zinc-400 md:order-4 md:col-span-1 md:justify-center',
                           kept == null && share == null && 'max-md:hidden',
                         )}
                       >
@@ -548,13 +548,13 @@ const StepTable = ({
                         {share != null && (
                           <>
                             <span className="ms-2 md:hidden">من الحسابات</span>
-                            <span className="text-[11px] font-semibold text-slate-500 md:hidden" dir="ltr">
+                            <span className="text-[11px] font-semibold text-zinc-500 md:hidden" dir="ltr">
                               {share}%
                             </span>
                           </>
                         )}
                       </span>
-                      <span className="hidden text-center text-xs font-semibold text-slate-500 md:order-5 md:block" dir="ltr">
+                      <span className="hidden text-center text-xs font-semibold text-zinc-500 md:order-5 md:block" dir="ltr">
                         {share == null ? '' : `${share}%`}
                       </span>
                     </Tag>
@@ -583,7 +583,7 @@ const ProgressDots = ({
       <span
         key={key}
         title={labels.get(key)?.label}
-        className={cn('h-2 w-5 rounded-full', reached.has(key) ? 'bg-blue-500' : 'bg-slate-200')}
+        className={cn('h-2 w-5 rounded-full', reached.has(key) ? 'bg-blue-500' : 'bg-zinc-200')}
       />
     ))}
   </div>
@@ -595,8 +595,8 @@ const SectionTitle = ({ icon, title, hint }: { icon: ReactNode; title: string; h
       {icon}
     </span>
     <div className="min-w-0">
-      <p className="font-semibold text-slate-950">{title}</p>
-      <p className="text-[11px] font-semibold text-slate-400">{hint}</p>
+      <p className="font-semibold text-zinc-950">{title}</p>
+      <p className="text-[11px] font-semibold text-zinc-400">{hint}</p>
     </div>
   </div>
 );
@@ -605,11 +605,11 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
   const option = useMemo<EChartsOption>(() => {
     const points = data?.daily ?? [];
     return {
-      tooltip: { trigger: 'axis', textStyle: { fontFamily: 'Setar XS, sans-serif' } },
+      tooltip: { trigger: 'axis', textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' } },
       legend: {
         bottom: 0,
         icon: 'circle',
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       grid: { left: 8, right: 8, top: 16, bottom: 40, containLabel: true },
       xAxis: {
@@ -720,8 +720,8 @@ const Illustrated = ({
         {icon}
       </span>
     </span>
-    <p className={cn('mt-4 font-semibold text-slate-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
-    {hint && <p className="mt-1 max-w-xs text-xs font-semibold text-slate-400">{hint}</p>}
+    <p className={cn('mt-4 font-semibold text-zinc-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
+    {hint && <p className="mt-1 max-w-xs text-xs font-semibold text-zinc-400">{hint}</p>}
   </div>
 );
 

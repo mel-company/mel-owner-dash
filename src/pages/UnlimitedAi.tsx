@@ -128,7 +128,7 @@ const UnlimitedAi = () => {
   if (loading) return <LoadingState />;
 
   return (
-    <div className="page-shell space-y-6 bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell space-y-6 text-right" dir="rtl">
       <PageHeader
         title="الذكاء الاصطناعي غير المحدود"
         description={`أرقام لا يُخصم منها رصيد الذكاء الاصطناعي، بحد يومي لإنشاء المتاجر (${DEFAULT_DAILY_LIMIT} افتراضياً). يبدأ اليوم من منتصف الليل بتوقيت بغداد. يمكن لهذه الأرقام الدخول بالرمز 1212 أو بالرمز المرسل.`}
@@ -147,7 +147,7 @@ const UnlimitedAi = () => {
         ) : (
           <table className="w-full min-w-[760px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                 <th className="px-5 py-5 text-right">رقم الهاتف</th>
                 <th className="px-5 py-5 text-right">الحساب</th>
                 <th className="px-5 py-5 text-right">ملاحظة</th>
@@ -155,18 +155,18 @@ const UnlimitedAi = () => {
                 <th className="px-5 py-5 text-right">العمليات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((row) => {
                 const reached = row.usedToday >= row.dailyGenerationLimit;
                 return (
-                  <tr key={row.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-                    <td className="px-5 py-4 font-semibold text-slate-950">
+                  <tr key={row.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
+                    <td className="px-5 py-4 font-semibold text-zinc-950">
                       <span dir="ltr">{formatPhone(row.phone)}</span>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {row.user ? row.user.name || 'بدون اسم' : <span className="text-slate-400">لم يسجّل بعد</span>}
+                    <td className="px-5 py-4 text-zinc-600">
+                      {row.user ? row.user.name || 'بدون اسم' : <span className="text-zinc-400">لم يسجّل بعد</span>}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{row.note || '—'}</td>
+                    <td className="px-5 py-4 text-zinc-600">{row.note || '—'}</td>
                     <td className="px-5 py-4">
                       <StatusPill tone={reached ? 'red' : 'violet'}>
                         {row.usedToday} من {row.dailyGenerationLimit}
