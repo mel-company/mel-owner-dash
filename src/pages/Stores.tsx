@@ -32,6 +32,7 @@ import {
   IconMark,
 } from '@/components/dashboard';
 import { usePending } from '@/components/dashboard/modal-state';
+import { plansService } from '../services/plansService';
 import { cn } from '@/lib/utils';
 import {
   systemStoresService,
@@ -53,7 +54,8 @@ type StoreStatusKey = 'active' | 'expired' | 'inactive';
  */
 type FiltersState = {
   status: 'all' | StoreStatusKey;
-  subscriptionType: 'all' | 'basic' | 'premium';
+  /** A real plan id from /plan/system/all, or 'all'. */
+  planId: string;
 };
 
 type StoreListStats = Pick<
@@ -103,11 +105,6 @@ type StoreRow = {
   createdAt: string;
 };
 
-const subscriptionOptions = [
-  { value: 'basic', label: 'أساسي' },
-  { value: 'premium', label: 'احترافي / أعلى' },
-];
-
 const storeTypeOptions = [
   'متجر منتجات الكترونية',
   'متجر ملابس',
@@ -127,7 +124,7 @@ const defaultFormData: StoreFormState = {
 
 const defaultFilters: FiltersState = {
   status: 'all',
-  subscriptionType: 'all',
+  planId: 'all',
 };
 
 const publicAssetBaseUrl = import.meta.env.VITE_PUBLIC_URL || 'https://pub-fe6c304a027a4a3b9e3efb4fd3520dcf.r2.dev/';
@@ -218,11 +215,37 @@ const Stores = () => {
   const [total, setTotal] = useState(0);
   const [listStats, setListStats] = useState<StoreListStats>({});
 
+  // Search and filters run on the server over every store. They used to filter
+  // only the 20 rows already loaded, so most matches never showed.
+  const [query, setQuery] = useState('');
+  const [plans, setPlans] = useState<Array<{ value: string; label: string }>>([]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setQuery(searchTerm.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(id);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    plansService
+      .getAllPlans()
+      .then((response) => setPlans((response.data || []).map((plan) => ({ value: plan.id, label: plan.name }))))
+      .catch(() => setPlans([]));
+  }, []);
+
   const fetchStores = useCallback(async (nextPage: number, limit: number) => {
     try {
       setLoading(true);
       setError('');
-      const response = await systemStoresService.getAllStores({ page: nextPage, limit });
+      const response = await systemStoresService.getAllStores({
+        page: nextPage,
+        limit,
+        search: query || undefined,
+        status: filters.status === 'all' ? undefined : filters.status,
+        planId: filters.planId === 'all' ? undefined : filters.planId,
+      });
       setStores(response.data || []);
       setPage(response.page ?? nextPage);
       setPageSize(response.limit ?? limit);
@@ -239,7 +262,7 @@ const Stores = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [query, filters]);
 
   useEffect(() => {
     fetchStores(page, pageSize);
@@ -389,16 +412,7 @@ const Stores = () => {
     }
   };
 
-  const visibleStores = useMemo(() => stores.filter((store) => {
-    const row = getStoreDisplay(store);
-    const matchesSearch = [row.name, row.owner, row.planText]
-      .join(' ')
-      .toLowerCase()
-      .includes(searchTerm.trim().toLowerCase());
-    const matchesStatus = filters.status === 'all' || row.statusKey === filters.status;
-    const matchesPlan = filters.subscriptionType === 'all' || row.planKey === filters.subscriptionType;
-    return matchesSearch && matchesStatus && matchesPlan;
-  }), [stores, searchTerm, filters]);
+  const visibleStores = stores;
 
   /**
    * Whole-table counts from the server. These used to be counted over the
@@ -617,7 +631,10 @@ const Stores = () => {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setFilters(defaultFilters)}
+                onClick={() => {
+                  setFilters(defaultFilters);
+                  setPage(1);
+                }}
                 className="h-9 rounded-lg bg-zinc-100 px-4 text-[13px] font-medium text-zinc-600"
               >
                 إلغاء
@@ -642,13 +659,19 @@ const Stores = () => {
                 { value: 'expired', label: 'منتهي' },
                 { value: 'inactive', label: 'غير نشط' },
               ]}
-              onChange={(value) => setFilters((current) => ({ ...current, status: value as FiltersState['status'] }))}
+              onChange={(value) => {
+                setFilters((current) => ({ ...current, status: value as FiltersState['status'] }));
+                setPage(1);
+              }}
             />
             <SelectField
-              label="نوع الاشتراك"
-              value={filters.subscriptionType}
-              options={[{ value: 'all', label: 'الكل' }, ...subscriptionOptions]}
-              onChange={(value) => setFilters((current) => ({ ...current, subscriptionType: value as FiltersState['subscriptionType'] }))}
+              label="الباقة"
+              value={filters.planId}
+              options={[{ value: 'all', label: 'الكل' }, ...plans]}
+              onChange={(value) => {
+                setFilters((current) => ({ ...current, planId: value }));
+                setPage(1);
+              }}
             />
           </div>
         </SideDrawer>

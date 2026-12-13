@@ -27,6 +27,7 @@ import {
   StatusPill,
   TableShell,
   TextAreaField,
+  EmptyState,
 } from '@/components/dashboard';
 import {
   plansService,
@@ -332,7 +333,7 @@ const SubscriptionPlans = () => {
 
       <EditorCreditValue />
 
-      <SearchFiltersBar search={search} onSearchChange={setSearch} placeholder="ابحث عن باقة" onFilterClick={() => setSearch('')} />
+      <SearchFiltersBar search={search} onSearchChange={setSearch} placeholder="ابحث عن باقة" />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filteredPlans.map((plan) => (
@@ -390,7 +391,7 @@ const SubscriptionPlans = () => {
             ))}
             {subscriptions.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-10 text-center font-medium text-zinc-400">لا توجد اشتراكات</td>
+                <td colSpan={4} className="p-0"><EmptyState title="لا توجد اشتراكات" /></td>
               </tr>
             )}
           </tbody>

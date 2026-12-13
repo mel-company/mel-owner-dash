@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, CheckCircle2, CreditCard, Database, Landmark, Plus, Settings2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CreditCard, Database, Landmark, Settings2, XCircle } from 'lucide-react';
 import {
   ActionButtons,
   AlertMessage,
@@ -11,7 +11,6 @@ import {
   LoadingState,
   PageHeader,
   Pagination,
-  PrimaryActionButton,
   SearchFiltersBar,
   Segmented,
   SelectField,
@@ -266,14 +265,6 @@ const PaymentMethods = () => {
   const currentPage = Math.min(page, totalPages);
   const visibleRows = filteredRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const openCreateDrawer = () => {
-    setEditingMethod(null);
-    setEditingProvider(null);
-    setMethodFormData(defaultMethodForm);
-    setProviderFormData(defaultProviderForm);
-    setShowDrawer(true);
-  };
-
   const openEditMethod = (method: PaymentMethod) => {
     setEditingMethod(method);
     setEditingProvider(null);
@@ -315,11 +306,10 @@ const PaymentMethods = () => {
     try {
       setError('');
       if (activeTab === 'methods') {
+        // Gateways are fixed integrations: this page edits them, never adds one.
         if (editingMethod) await paymentMethodService.updatePaymentMethod(editingMethod.id, methodFormData);
-        else await paymentMethodService.createPaymentMethod(methodFormData);
       } else {
         if (editingProvider) await paymentProviderService.updatePaymentProvider(editingProvider.id, providerFormData);
-        else await paymentProviderService.createPaymentProvider(providerFormData);
       }
       closeDrawer();
       fetchData();
@@ -498,7 +488,6 @@ const PaymentMethods = () => {
         */
         description="إدارة وربط بوابات الدفع في المنصة."
         icon={<CreditCard className="h-6 w-6" />}
-        action={<PrimaryActionButton onClick={openCreateDrawer}>إضافة {activeTab === 'methods' ? 'طريقة دفع' : 'مزود دفع'}<Plus className="h-4 w-4" /></PrimaryActionButton>}
       />
 
       {error && <AlertMessage>{error}</AlertMessage>}
@@ -618,7 +607,7 @@ const PaymentMethods = () => {
         )}
       >
         {visibleRows.length === 0 ? (
-          <EmptyState title={activeTab === 'methods' ? 'لا توجد طرق دفع' : 'لا يوجد مزودو دفع'} action={<PrimaryActionButton onClick={openCreateDrawer}>إضافة جديد</PrimaryActionButton>} />
+          <EmptyState title={activeTab === 'methods' ? 'لا توجد طرق دفع' : 'لا يوجد مزودو دفع'} />
         ) : activeTab === 'methods' ? (
           <MethodsTable rows={visibleRows as PaymentMethod[]} providers={providers} onEdit={openEditMethod} onDelete={(method) => setDeleteTarget({ id: method.id, name: method.name, type: 'method' })} onToggle={toggleMethod} />
         ) : (
@@ -676,7 +665,7 @@ const PaymentMethods = () => {
       {showDrawer && (
         <DrawerForm onSubmit={handleSubmit}>
           <SideDrawer
-            title={activeTab === 'methods' ? (editingMethod ? 'تعديل طريقة الدفع' : 'إضافة طريقة دفع') : (editingProvider ? 'تعديل مزود الدفع' : 'إضافة مزود دفع')}
+            title={activeTab === 'methods' ? 'تعديل طريقة الدفع' : 'تعديل مزود الدفع'}
             icon={<CreditCard className="h-6 w-6" />}
             onClose={closeDrawer}
             footer={<DrawerFooter onCancel={closeDrawer} submitLabel="حفظ البيانات" />}

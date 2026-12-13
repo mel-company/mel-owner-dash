@@ -17,6 +17,7 @@ import { Card, CardContent} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { EmptyArt } from './EmptyArt';
 import { FormPendingContext, ModalCloseContext, useModalClose, useModalExit, usePending } from './modal-state';
 
 export type StatTone = 'blue' | 'cyan' | 'teal' | 'amber' | 'rose' | 'violet' | 'emerald' | 'slate';
@@ -1397,9 +1398,11 @@ export const LoadingState = () => (
   </div>
 );
 
-export const EmptyState = ({ title, action }: { title: string; action?: ReactNode }) => (
-  <div className="p-6 text-center sm:p-8">
-    <p className="text-[13px] font-medium text-zinc-500">{title}</p>
+export const EmptyState = ({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) => (
+  <div className="px-6 py-10 text-center sm:py-12">
+    <EmptyArt />
+    <p className="mt-4 text-[13px] font-medium text-zinc-700">{title}</p>
+    {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>
 );
