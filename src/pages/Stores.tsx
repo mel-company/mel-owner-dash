@@ -9,6 +9,7 @@ import {
   Search,
   Store as StoreIcon,
   Trash2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   AlertMessage,
@@ -462,13 +463,14 @@ const Stores = () => {
             type="button"
             onClick={() => setShowFilters(true)}
             className={cn(
-              'view-button relative justify-center',
+              'view-button h-9 relative justify-center',
               filterCount > 0 && 'view-button-active'
             )}
           >
             الفلاتر
+            <SlidersHorizontal className="size-4" strokeWidth={1.75} />
             {filterCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
+              <span className="rounded-full bg-zinc-700 px-1.5 text-[10px] leading-4 text-white">
                 +{filterCount}
               </span>
             )}

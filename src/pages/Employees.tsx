@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Pencil, Plus, Trash2, Users, SlidersHorizontal } from 'lucide-react';
 import {
   AlertMessage,
   DrawerFooter,
@@ -318,13 +318,14 @@ const Employees = () => {
               setShowFilters(true);
             }}
             className={cn(
-              'view-button relative inline-flex items-center justify-center gap-2',
+              'view-button h-9 relative inline-flex items-center justify-center gap-2',
               filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-ink'
             )}
           >
             الفلاتر
+            <SlidersHorizontal className="size-4" strokeWidth={1.75} />
             {filterCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
+              <span className="rounded-full bg-zinc-700 px-1.5 text-[10px] leading-4 text-white">
                 +{filterCount}
               </span>
             )}

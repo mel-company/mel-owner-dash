@@ -187,7 +187,7 @@ const DeliveryZonesPage = () => {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="ابحث عن محافظة أو مدينة"
-            className="w-full rounded-xl border border-zinc-200 py-2 pr-9 pl-3 text-sm outline-none"
+            className="h-9 w-full rounded-xl border border-zinc-200 pr-9 pl-3 text-[13px] outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
           />
         </div>
 

@@ -506,13 +506,13 @@ const Support = () => {
               setShowFilters(true);
             }}
             className={cn(
-              'view-button relative inline-flex items-center gap-2',
+              'view-button h-9 relative inline-flex items-center gap-2',
               activeFilterCount > 0 && 'border-zinc-300 bg-zinc-100 text-ink'
             )}
           >
             الفلاتر
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] text-white">+{activeFilterCount}</span>
+              <span className="rounded-full bg-zinc-700 px-1.5 text-[10px] leading-4 text-white">+{activeFilterCount}</span>
             )}
             <SlidersHorizontal className="h-4 w-4" />
           </button>
@@ -528,7 +528,7 @@ const Support = () => {
                 setFilters((current) => ({ ...current, search: event.target.value }));
               }}
               placeholder="ابحث عن التذاكر"
-              className="h-8 w-full rounded-xl border border-zinc-200 bg-white pr-9 pl-3 text-[13px] outline-none transition focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
+              className="h-9 w-full rounded-xl border border-zinc-200 bg-white pr-9 pl-3 text-[13px] outline-none transition focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
             />
           </div>
         </div>

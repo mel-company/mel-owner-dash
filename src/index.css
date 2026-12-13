@@ -562,3 +562,13 @@
     border-bottom: 1px solid #f4f4f5 !important;
   }
 }
+
+/*
+ * Toolbar balance: the search box and the الفلاتر button beside it share one
+ * height (36px). Unlayered so it beats the h-9/sm:h-10 utilities pages put on
+ * their own search inputs; the chip's 1px border makes up the last 2px.
+ */
+.search-chip input {
+  height: 2.125rem !important;
+  font-size: 13px !important;
+}

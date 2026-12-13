@@ -409,7 +409,7 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-8 gap-1.5 rounded-md border-zinc-200 px-2.5 text-[12.5px] font-medium shadow-none transition-all active:scale-95',
+          'h-9 gap-1.5 rounded-xl border-zinc-200 px-3 text-xs font-medium shadow-none transition-all active:scale-95',
           filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-zinc-900 hover:bg-zinc-100',
         )}
       >
@@ -449,7 +449,7 @@ export const SearchFiltersBar = ({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="h-8 rounded-md border-zinc-200 bg-white pr-8 pl-3 text-[12.5px] shadow-none"
+          className="h-9 rounded-xl border-zinc-200 bg-white pr-8 pl-3 text-[13px] shadow-none"
         />
       </div>
     </div>
