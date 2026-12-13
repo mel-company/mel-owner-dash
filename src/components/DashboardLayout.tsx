@@ -13,7 +13,7 @@ const DashboardLayout = () => {
       <div className="flex min-h-svh w-full overflow-x-hidden bg-[#f8fafc]">
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-100 bg-[#f8fafc]/95 px-3 py-2.5 backdrop-blur md:hidden">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:hidden">
             <BurgerButton
               open={openMobile}
               onClick={() => setOpenMobile(!openMobile)}
@@ -24,15 +24,15 @@ const DashboardLayout = () => {
               className="flex items-center gap-2"
               aria-label="mel.iq"
             >
-              <span className="text-sm font-bold text-[#04111c]" dir="ltr">mel.iq</span>
-              <span className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_16px_rgba(125,38,247,0.25)] ring-1 ring-[#ebf6ff]">
+              <span className="text-sm font-bold text-slate-950" dir="ltr">mel.iq</span>
+              <span className="flex size-8 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
                 <BrandLogo variant="mark" imageClassName="h-5 w-5" />
               </span>
             </button>
           </header>
 
           {/* Desktop sidebar toggle stays inside Sidebar header */}
-          <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col p-3 text-right sm:p-4 lg:p-6" dir="rtl">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col p-3 text-right sm:p-4 lg:px-6 lg:py-5" dir="rtl">
             <Outlet />
           </div>
         </main>
@@ -48,8 +48,8 @@ const BurgerButton = ({ open, onClick }: { open: boolean; onClick: () => void })
     aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
     aria-expanded={open}
     className={cn(
-      'relative grid h-11 w-11 place-items-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition',
-      open && 'bg-violet-600 ring-violet-500'
+      'relative grid size-9 place-items-center rounded-lg bg-white ring-1 ring-slate-200 transition',
+      open && 'bg-slate-900 ring-slate-900'
     )}
   >
     <span className="relative block h-3.5 w-5">

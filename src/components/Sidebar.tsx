@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ImageUp, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ImageUp, LogOut } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
 import { AvatarPickerDialog } from '@/components/AvatarPickerDialog';
 import { useAuth } from '../contexts/AuthContext';
@@ -117,27 +117,21 @@ const AppSidebar = () => {
           onClick={onNav}
           title={item.label}
           className={cn(
-            'relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[18px] transition',
-            active && 'bg-[#7d26f7]'
+            'relative flex size-9 shrink-0 items-center justify-center rounded-lg transition',
+            active ? 'bg-slate-100' : 'hover:bg-slate-50'
           )}
         >
-          {active && (
-            <>
-              <img src="/sidebar/glow-a.svg" alt="" className="pointer-events-none absolute -bottom-4 right-[-20px] size-[120px] max-w-none" />
-              <img src="/sidebar/glow-b.svg" alt="" className="pointer-events-none absolute -right-6 -top-2 size-[120px] max-w-none" />
-            </>
-          )}
-          <span className="relative size-6">
+          <span className="relative size-[18px]">
             <img
               src={item.icon}
               alt=""
-              width={24}
-              height={24}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active && 'brightness-0 invert')}
+              width={18}
+              height={18}
+              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active ? 'brightness-0' : 'opacity-70')}
             />
           </span>
           {badge && (
-            <span className="absolute left-1/2 top-[38px] z-10 flex h-4 min-w-[26px] -translate-x-1/2 items-center justify-center rounded-full bg-[#ff0808] px-1.5 text-[12px] font-bold leading-none text-white shadow-[0_0_12.5px_rgba(255,8,8,0.25)]">
+            <span className="absolute -left-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
               {badge}
             </span>
           )}
@@ -152,31 +146,24 @@ const AppSidebar = () => {
         to={item.path}
         onClick={onNav}
         className={cn(
-          'relative flex h-12 w-full shrink-0 items-center justify-between overflow-hidden rounded-[14px] px-3.5 py-3 transition',
-          active ? 'bg-[#7d26f7]' : 'hover:bg-slate-50'
+          'relative flex h-9 w-full shrink-0 items-center justify-between rounded-lg px-2.5 transition',
+          active ? 'bg-slate-100' : 'hover:bg-slate-50'
         )}
       >
-        {active && (
-          <>
-            <img src="/sidebar/glow-a.svg" alt="" className="pointer-events-none absolute -bottom-[17px] right-[141px] size-[245px] max-w-none" />
-            <img src="/sidebar/glow-b.svg" alt="" className="pointer-events-none absolute -right-10 -top-1.5 size-[245px] max-w-none" />
-          </>
-        )}
-
-        <span className="relative z-10 flex items-center gap-2.5">
-          <span className="relative size-6 shrink-0">
+        <span className="relative flex items-center gap-2.5">
+          <span className="relative size-[18px] shrink-0">
             <img
               src={item.icon}
               alt=""
-              width={24}
-              height={24}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active && 'brightness-0 invert')}
+              width={18}
+              height={18}
+              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active ? 'brightness-0' : 'opacity-70')}
             />
           </span>
           <span
             className={cn(
-              'whitespace-nowrap text-right text-[16px] leading-[18px]',
-              active ? 'font-bold text-white' : 'font-normal text-[#3b4656]'
+              'whitespace-nowrap text-right text-[13px] leading-4',
+              active ? 'font-bold text-slate-950' : 'font-medium text-slate-600'
             )}
           >
             {item.label}
@@ -184,7 +171,7 @@ const AppSidebar = () => {
         </span>
 
         {badge ? (
-          <span className="relative z-10 flex h-4 items-center justify-center rounded-full bg-[#ff0808] px-1.5 text-[12px] font-bold leading-none text-white shadow-[0_0_12.5px_rgba(255,8,8,0.25)]">
+          <span className="relative flex h-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white">
             {badge}
           </span>
         ) : (
@@ -197,27 +184,27 @@ const AppSidebar = () => {
   const panel = (
     <aside
       className={cn(
-        'flex h-full flex-col items-center overflow-hidden bg-white p-4',
-        collapsed ? 'w-[92px]' : 'w-[min(100vw,277px)] sm:w-[277px]'
+        'flex h-full flex-col items-center overflow-hidden border-l border-slate-200 bg-white px-3 py-3',
+        collapsed ? 'w-16' : 'w-[min(100vw,232px)] sm:w-[232px]'
       )}
     >
-      <div className={cn('flex min-h-0 w-full flex-1 flex-col gap-[18px]', !collapsed && 'w-[239px]')}>
-        <div className="flex min-h-0 flex-1 flex-col gap-9">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
           {/* RTL: الشعار يمين، زر الطي يسار */}
           <div
             className={cn(
-              'flex shrink-0 overflow-hidden rounded-[20px] bg-linear-to-r from-[#f4f9fd] to-[#ebf6ff]',
-              collapsed ? 'flex-col items-center gap-6 px-3 py-2' : 'items-center justify-between px-3 py-2'
+              'flex shrink-0 border-b border-slate-100 pb-3',
+              collapsed ? 'flex-col items-center gap-3' : 'items-center justify-between px-1'
             )}
           >
-            <Link to="/dashboard" onClick={onNav} className="flex items-center gap-2.5" aria-label="mel.iq">
-              <span className="flex size-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_25px_rgba(125,38,247,0.25)] ring-1 ring-[#ebf6ff]">
-                <BrandLogo variant="mark" imageClassName="h-7 w-7" />
+            <Link to="/dashboard" onClick={onNav} className="flex items-center gap-2" aria-label="mel.iq">
+              <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
+                <BrandLogo variant="mark" imageClassName="h-5 w-5" />
               </span>
               {!collapsed && (
                 <div className="flex flex-col items-end gap-0.5 text-right">
-                  <p className="text-sm font-bold leading-none text-[#04111c]" dir="ltr">mel.iq</p>
-                  <p className="text-xs font-light text-[#6c809d]">نظام إدارة المتاجر</p>
+                  <p className="text-[13px] font-bold leading-none text-slate-950" dir="ltr">mel.iq</p>
+                  <p className="text-[11px] text-slate-500">لوحة الإدارة</p>
                 </div>
               )}
             </Link>
@@ -225,12 +212,12 @@ const AppSidebar = () => {
             <button
               type="button"
               onClick={() => (isMobile ? setOpenMobile(false) : toggleSidebar())}
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#6c809d] transition-colors hover:bg-white/70"
+              className="flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
               aria-label={collapsed ? 'فتح القائمة' : 'إغلاق القائمة'}
             >
               <ChevronLeft
                 className={cn(
-                  'size-5 transition-transform duration-200',
+                  'size-4 transition-transform duration-200',
                   // Sidebar is on the right: expanded → point right to collapse; collapsed → point left to open
                   !collapsed && 'rotate-180',
                 )}
@@ -240,27 +227,24 @@ const AppSidebar = () => {
           </div>
 
           {/* Nav sections */}
-          <div className="flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {systemItems.length > 0 && (
-              <div className={cn('flex flex-col gap-2', collapsed ? 'items-center px-1.5' : 'items-end px-1.5')}>
+              <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <p className="w-full px-1 text-right text-sm font-normal leading-[18px] text-[#6c809d]">ادارة النظام</p>
+                  <p className="w-full px-2.5 pb-1 text-right text-[11px] font-bold text-slate-400">إدارة النظام</p>
                 )}
-                <nav className={cn('flex w-full flex-col gap-3', collapsed && 'items-center')}>
+                <nav className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
                   {systemItems.map(renderNavItem)}
                 </nav>
               </div>
             )}
 
             {userItems.length > 0 && (
-              <div className={cn('flex flex-col gap-2', collapsed ? 'items-center px-1.5' : 'items-end px-1.5')}>
+              <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <div className="flex w-full items-center gap-4 px-1">
-                    <p className="shrink-0 text-right text-sm font-normal leading-[18px] text-[#6c809d]">ادوات المستخدم</p>
-                    <img src="/sidebar/divider.svg" alt="" className="h-px min-w-0 flex-1" />
-                  </div>
+                  <p className="w-full px-2.5 pb-1 text-right text-[11px] font-bold text-slate-400">المتاجر والاشتراكات</p>
                 )}
-                <nav className={cn('flex flex-col gap-3', collapsed ? 'w-12 items-center' : 'w-full')}>
+                <nav className={cn('flex flex-col gap-0.5', collapsed ? 'items-center' : 'w-full')}>
                   {userItems.map(renderNavItem)}
                 </nav>
               </div>
@@ -273,7 +257,7 @@ const AppSidebar = () => {
           {menuOpen && (
             <div
               className={cn(
-                'absolute bottom-[calc(100%+10px)] z-20 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-100',
+                'absolute bottom-[calc(100%+6px)] z-20 overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-slate-200',
                 collapsed ? 'left-1/2 w-44 -translate-x-1/2' : 'inset-x-0'
               )}
             >
@@ -283,7 +267,7 @@ const AppSidebar = () => {
                   setMenuOpen(false);
                   setAvatarOpen(true);
                 }}
-                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 text-[13px] font-bold text-slate-700 transition hover:bg-slate-50"
               >
                 <span>تغيير الصورة</span>
                 <ImageUp className="h-4 w-4" />
@@ -292,7 +276,7 @@ const AppSidebar = () => {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-60"
+                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-[13px] font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-60"
               >
                 <span>{loggingOut ? 'جاري الخروج...' : 'تسجيل الخروج'}</span>
                 <LogOut className="h-4 w-4" />
@@ -306,11 +290,10 @@ const AppSidebar = () => {
             aria-expanded={menuOpen}
             aria-label="قائمة الحساب"
             className={cn(
-              'flex items-center justify-center px-3 py-2 transition',
-              collapsed ? 'w-[60px] rounded-[22px]' : 'w-full rounded-[22px]',
-              menuOpen && 'ring-2 ring-white/40'
+              'flex items-center justify-center rounded-lg border-t border-slate-100 p-1.5 pt-3 transition hover:bg-slate-50',
+              collapsed ? 'w-10' : 'w-full',
+              menuOpen && 'bg-slate-50'
             )}
-            style={{ backgroundImage: 'linear-gradient(199deg, rgb(182, 87, 255) 24%, rgb(0, 191, 255) 76%)' }}
           >
             {collapsed ? (
               <UserThumb seed={user?.id} src={user?.avatar} />
@@ -318,17 +301,11 @@ const AppSidebar = () => {
               <div className="flex w-full flex-1 items-center justify-between gap-[7px]">
                 <UserThumb seed={user?.id} src={user?.avatar} />
                 <div className="flex min-w-0 flex-1 items-center justify-between">
-                  <div className="flex flex-col items-end gap-0.5 text-right text-xs text-white">
-                    <p className="font-bold">{user?.name || 'مستخدم'}</p>
-                    <p className="font-normal">{roleLabel}</p>
+                  <div className="flex min-w-0 flex-col items-start gap-0.5 text-right">
+                    <p className="truncate text-[13px] font-bold text-slate-900">{user?.name || 'مستخدم'}</p>
+                    <p className="text-[11px] text-slate-500">{roleLabel}</p>
                   </div>
-                  <img
-                    src="/sidebar/chevron.svg"
-                    alt=""
-                    width={19}
-                    height={19}
-                    className={cn('transition', menuOpen ? 'scale-y-100' : '-scale-y-100')}
-                  />
+                  <ChevronDown className={cn('size-4 text-slate-400 transition', menuOpen && 'rotate-180')} />
                 </div>
               </div>
             )}
@@ -342,7 +319,7 @@ const AppSidebar = () => {
     <>
       {avatarOpen && <AvatarPickerDialog onClose={() => setAvatarOpen(false)} />}
       <div
-        className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-[92px]' : 'w-[277px]')}
+        className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-16' : 'w-[232px]')}
         aria-hidden
       />
 
@@ -366,7 +343,7 @@ const AppSidebar = () => {
 };
 
 const UserThumb = ({ seed, src }: { seed?: string; src?: string | null }) => (
-  <UserAvatar team seed={seed} src={src} className="size-11 ring-2 ring-white/60" />
+  <UserAvatar team seed={seed} src={src} className="size-8" />
 );
 
 export default AppSidebar;

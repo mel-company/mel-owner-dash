@@ -96,7 +96,6 @@ type StoreRow = {
   statusKey: StoreStatusKey;
   endDate: string;
   logo: string | null;
-  accent: string;
 };
 
 const subscriptionOptions = [
@@ -124,14 +123,6 @@ const defaultFormData: StoreFormState = {
 const defaultFilters: FiltersState = {
   status: 'all',
   subscriptionType: 'all',
-};
-
-const accentClasses: Record<string, string> = {
-  blue: 'bg-sky-50 text-sky-600',
-  green: 'bg-emerald-50 text-emerald-500',
-  orange: 'bg-orange-50 text-orange-500',
-  pink: 'bg-pink-50 text-pink-500',
-  gray: 'bg-slate-50 text-slate-800',
 };
 
 const publicAssetBaseUrl = import.meta.env.VITE_PUBLIC_URL || 'https://pub-fe6c304a027a4a3b9e3efb4fd3520dcf.r2.dev/';
@@ -173,7 +164,7 @@ const getStoreTypeText = (storeType: string | null | undefined) => {
   return storeType === 'ECOMMERCE' ? 'متجر منتجات الكترونية' : storeType;
 };
 
-const getStoreDisplay = (store: Store, index: number): StoreRow => {
+const getStoreDisplay = (store: Store): StoreRow => {
   const statusKey = getStoreStatusKey(store);
   // Show the real plan name from the API (e.g. أساسي). The old basic/premium
   // remap hid every Arabic catalogue name behind «الاشتراك العادي».
@@ -195,7 +186,6 @@ const getStoreDisplay = (store: Store, index: number): StoreRow => {
       ? new Date(store.subscription.end_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
       : store.subscription ? '—' : 'بدون اشتراك',
     logo: store.logo,
-    accent: ['pink', 'gray', 'green', 'orange', 'blue'][index % 5],
   };
 };
 
@@ -389,8 +379,8 @@ const Stores = () => {
     }
   };
 
-  const visibleStores = useMemo(() => stores.filter((store, index) => {
-    const row = getStoreDisplay(store, index);
+  const visibleStores = useMemo(() => stores.filter((store) => {
+    const row = getStoreDisplay(store);
     const matchesSearch = [row.name, row.owner, row.planText]
       .join(' ')
       .toLowerCase()
@@ -434,28 +424,26 @@ const Stores = () => {
     <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
       <PageHeader
         title="إدارة المتاجر"
-        description={<>هناك <span className="font-black text-violet-600">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
+        description={<>هناك <span className="font-bold text-slate-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
         icon={<StoreIcon className="h-5 w-5 sm:h-6 sm:w-6" />}
         action={(
           <PrimaryActionButton onClick={openCreateModal}>
-            اضافة متجر جديد
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-white/20">
-              <Plus className="h-4 w-4" />
-            </span>
+            <Plus className="h-4 w-4" />
+            اضافة متجر
           </PrimaryActionButton>
         )}
       />
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((stat) => (
           <StatCard key={stat.title} title={stat.title} value={stat.value} icon={stat.icon} tone={stat.tone} />
         ))}
       </div>
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-black text-slate-900 sm:text-xl">{listTitle}</h2>
+        <h2 className="text-sm font-bold text-slate-900">{listTitle}</h2>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -463,7 +451,7 @@ const Stores = () => {
             onClick={() => setShowFilters(true)}
             className={cn(
               'view-button relative justify-center',
-              filterCount > 0 && 'border-violet-300 bg-violet-600 text-white'
+              filterCount > 0 && 'view-button-active'
             )}
           >
             الفلاتر
@@ -475,16 +463,13 @@ const Stores = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-bold text-cyan-500 sm:h-10 sm:px-5">
-              البحث
-            </button>
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
               <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="ابحث عن المتاجر"
-                className="h-9 w-full rounded-xl border-0 bg-transparent pr-9 pl-3 text-right text-sm font-semibold outline-none placeholder:text-slate-400 sm:h-10"
+                className="h-8 w-full rounded-md border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-slate-400"
                 dir="rtl"
               />
             </div>
@@ -514,55 +499,51 @@ const Stores = () => {
         ) : (
           <table className="w-full min-w-[960px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
-                <th className="px-5 py-5 text-right">الصورة</th>
-                <th className="px-5 py-5 text-right">اسم المتجر</th>
-                <th className="px-5 py-5 text-right">المالك</th>
-                <th className="px-5 py-5 text-right">الحالة</th>
-                <th className="px-5 py-5 text-right">نوع الاشتراك</th>
-                <th className="px-5 py-5 text-right">تاريخ انتهاء الاشتراك</th>
-                <th className="px-5 py-5 text-right">العمليات</th>
+              <tr>
+                <th className="w-px text-right">#</th>
+                <th className="text-right">اسم المتجر</th>
+                <th className="text-right">المالك</th>
+                <th className="text-right">الحالة</th>
+                <th className="text-right">نوع الاشتراك</th>
+                <th className="text-right">تاريخ انتهاء الاشتراك</th>
+                <th className="text-right">العمليات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {visibleStores.map((store, index) => {
-                const row = getStoreDisplay(store, index);
+                const row = getStoreDisplay(store);
                 // Continues across pages: page 2 starts at pageSize + 1.
                 const rowNumber = (page - 1) * pageSize + index + 1;
                 return (
-                  <tr key={store.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-                    <td className="px-5 py-4" data-card="media">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-semibold text-slate-500">{String(rowNumber).padStart(2, '0')}</span>
-                        <BrandMark logo={row.logo} accent={row.accent} />
-                      </div>
-                    </td>
-                    <td className="px-5 py-4" data-card="title">
+                  <tr key={store.id} className="text-slate-700 transition hover:bg-slate-50/70">
+                    <td data-card="hide" className="text-xs tabular-nums text-slate-400">{rowNumber}</td>
+                    <td data-card="title">
                       <button
                         type="button"
                         onClick={() => navigate(`/dashboard/stores/${store.id}`)}
-                        className="font-black text-slate-950"
+                        className="flex items-center gap-2.5 font-bold text-slate-950 hover:underline"
                       >
+                        <BrandMark logo={row.logo} name={row.name} />
                         {row.name}
                       </button>
                     </td>
-                    <td className="px-5 py-4 font-semibold text-slate-600">{row.owner}</td>
-                    <td className="px-5 py-4">
+                    <td className="text-slate-600">{row.owner}</td>
+                    <td>
                       <StatusPill tone={statusTones[row.statusKey]}>
                         {statusLabels[row.statusKey]}
                       </StatusPill>
                     </td>
-                    <td className="px-5 py-4">
+                    <td>
                       <StatusPill tone={row.planKey === 'premium' ? 'blue' : 'violet'}>{row.planText}</StatusPill>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{row.endDate}</td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <button type="button" onClick={() => setStoreToDelete(store)} className="text-red-400 transition hover:text-red-600" aria-label="حذف">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                        <button type="button" onClick={() => openEditModal(store)} className="text-slate-400 transition hover:text-blue-500" aria-label="تعديل">
+                    <td className="tabular-nums text-slate-600">{row.endDate}</td>
+                    <td>
+                      <div className="flex items-center gap-1">
+                        <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="تعديل">
                           <Pencil className="h-4 w-4" />
+                        </button>
+                        <button type="button" onClick={() => setStoreToDelete(store)} className="grid size-7 place-items-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600" aria-label="حذف">
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </td>
@@ -606,18 +587,18 @@ const Stores = () => {
           maxWidth="max-w-3xl"
           onClose={() => setShowFilters(false)}
           footer={(
-            <div className="grid grid-cols-2 gap-4">
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setFilters(defaultFilters)}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600"
+                className="h-9 rounded-lg bg-slate-100 px-4 text-[13px] font-bold text-slate-600"
               >
                 إلغاء
               </button>
               <button
                 type="button"
                 onClick={() => setShowFilters(false)}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-black text-white shadow-lg shadow-violet-200"
+                className="h-9 rounded-lg bg-blue-600 px-4 text-[13px] font-bold text-white hover:bg-blue-700"
               >
                 تطبيق الفلاتر
               </button>
@@ -662,15 +643,17 @@ const Stores = () => {
   );
 };
 
-const BrandMark = ({ logo, accent = 'blue' }: { logo?: string | null; accent?: string }) => {
+/** The store's logo, or its first letter on grey when it has none. */
+const BrandMark = ({ logo, name, size = 'sm' }: { logo?: string | null; name?: string; size?: 'sm' | 'md' }) => {
+  const box = size === 'md' ? 'size-12 rounded-lg' : 'size-7 rounded-md';
   if (logo) {
-    return <img src={getPublicAssetUrl(logo)} alt="" className="h-12 w-12 rounded-2xl object-cover" />;
+    return <img src={getPublicAssetUrl(logo)} alt="" className={cn(box, 'shrink-0 object-cover ring-1 ring-slate-200')} />;
   }
 
   return (
-    <div className={cn('grid h-12 w-12 place-items-center rounded-2xl text-lg font-black', accentClasses[accent] || accentClasses.blue)}>
-      <span className="leading-none">✣</span>
-    </div>
+    <span className={cn(box, 'grid shrink-0 place-items-center bg-slate-100 text-xs font-bold text-slate-500')}>
+      {name?.trim().charAt(0) || '؟'}
+    </span>
   );
 };
 
@@ -688,7 +671,7 @@ const StoreCard = ({
   <div className="group relative flex flex-col gap-3.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-lg">
     <div className="flex items-start gap-3">
       <div className="grid h-14 w-[68px] shrink-0 place-items-center rounded-xl bg-sky-50">
-        <BrandMark logo={row.logo} accent={row.accent} />
+        <BrandMark logo={row.logo} name={row.name} size="md" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
@@ -928,7 +911,7 @@ const DeleteStoreModal = ({
 }) => {
   const [busy, run] = usePending();
   const canDelete = value === store.name;
-  const row = getStoreDisplay(store, 0);
+  const row = getStoreDisplay(store);
 
   return (
     <ModalOverlay onClose={onClose} locked={busy} className="grid place-items-center bg-black/70 p-6">

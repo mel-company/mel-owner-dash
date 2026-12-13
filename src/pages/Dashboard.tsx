@@ -8,15 +8,12 @@ import {
   Alert02Icon,
   AnalyticsUpIcon,
   ArrowReloadHorizontalIcon,
-  ChartHistogramIcon,
-  ChartLineData01Icon,
   CheckmarkCircle02Icon,
   CustomerSupportIcon,
   DashboardSquare03Icon,
   Globe02Icon,
   Invoice03Icon,
   Package01Icon,
-  PieChartIcon,
   StoreManagement01Icon,
   UserGroupIcon,
   Wallet02Icon,
@@ -32,12 +29,11 @@ import {
   type StoreMetrics,
 } from '../services/ownerStatsService';
 import { useAuth } from '../contexts/AuthContext';
-import { PageHeader, PrimaryActionButton, StatusPill, TableShell } from '@/components/dashboard';
+import { PageHeader, SecondaryActionButton, StatusPill, TableShell } from '@/components/dashboard';
 import type { StatusTone } from '@/components/dashboard';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -124,24 +120,24 @@ const OwnerDashboard = () => {
       textStyle: { fontFamily: 'Setar XS, sans-serif' },
       valueFormatter: (value) => formatMoney(Number(value)),
     },
-    grid: { left: 16, right: 16, top: 24, bottom: 32, containLabel: true },
+    grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
     xAxis: {
       type: 'category',
       data: revenueDaily.map((day) => day.date.slice(5).replace('-', '/')),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: '#e2e8f0' } },
-      axisLabel: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+      axisLabel: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
     },
     yAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: 'rgba(148,163,184,0.2)' } },
-      axisLabel: { color: '#64748b', fontWeight: 600, fontFamily: 'Setar XS, sans-serif' },
+      axisLabel: { color: '#94a3b8', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
     },
     series: [{
       name: 'إيرادات المنصة',
       type: 'bar',
-      barMaxWidth: 18,
-      itemStyle: { color: '#7c3aed', borderRadius: [6, 6, 0, 0] },
+      barMaxWidth: 14,
+      itemStyle: { color: '#334155', borderRadius: [3, 3, 0, 0] },
       data: revenueDaily.map((day) => day.amount),
     }],
   }), [kpis.revenue_daily]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,9 +145,9 @@ const OwnerDashboard = () => {
   const byStatus = ordersData.ordersByStatus;
   const ordersOption = useMemo<EChartsOption>(() => {
     const rows = [
-      { name: 'قيد الانتظار', value: byStatus?.pending ?? 0, color: '#94a3b8' },
-      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0, color: '#38bdf8' },
-      { name: 'تم الشحن', value: byStatus?.shipped ?? 0, color: '#7c3aed' },
+      { name: 'قيد الانتظار', value: byStatus?.pending ?? 0, color: '#cbd5e1' },
+      { name: 'قيد التجهيز', value: byStatus?.processing ?? 0, color: '#94a3b8' },
+      { name: 'تم الشحن', value: byStatus?.shipped ?? 0, color: '#475569' },
       { name: 'تم التوصيل', value: byStatus?.delivered ?? 0, color: '#10b981' },
       { name: 'ملغاة', value: byStatus?.cancelled ?? 0, color: '#ef4444' },
     ];
@@ -161,27 +157,27 @@ const OwnerDashboard = () => {
         axisPointer: { type: 'shadow' },
         textStyle: { fontFamily: 'Setar XS, sans-serif' },
       },
-      grid: { left: 16, right: 16, top: 24, bottom: 32, containLabel: true },
+      grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: rows.map((row) => row.name),
         axisTick: { show: false },
         axisLine: { lineStyle: { color: '#e2e8f0' } },
-        axisLabel: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+        axisLabel: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
       },
       yAxis: {
         type: 'value',
         minInterval: 1,
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.2)' } },
-        axisLabel: { color: '#64748b', fontWeight: 600, fontFamily: 'Setar XS, sans-serif' },
+        axisLabel: { color: '#94a3b8', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
       },
       series: [{
         name: 'الطلبات',
         type: 'bar',
-        barMaxWidth: 40,
+        barMaxWidth: 32,
         data: rows.map((row) => ({
           value: row.value,
-          itemStyle: { color: row.color, borderRadius: [12, 12, 0, 0] },
+          itemStyle: { color: row.color, borderRadius: [3, 3, 0, 0] },
         })),
       }],
     };
@@ -224,15 +220,18 @@ const OwnerDashboard = () => {
     legend: {
       bottom: 0,
       icon: 'circle',
-      textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+      itemWidth: 8,
+      itemHeight: 8,
+      itemGap: 12,
+      textStyle: { color: '#64748b', fontSize: 11, fontFamily: 'Setar XS, sans-serif' },
     },
     series: [{
       name: 'حالة المتاجر',
       type: 'pie',
-      radius: ['58%', '78%'],
-      center: ['50%', '46%'],
+      radius: ['55%', '72%'],
+      center: ['50%', '42%'],
       avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+      itemStyle: { borderRadius: 3, borderColor: '#fff', borderWidth: 2 },
       label: { show: false },
       data: storeGroups.map((row) => ({ name: row.name, value: row.value, itemStyle: { color: row.color } })),
     }],
@@ -348,31 +347,31 @@ const OwnerDashboard = () => {
   if (loading) return <DashboardSkeleton />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="لوحة التحكم"
-        description={<>أهلاً <span className="font-black text-violet-600">{user?.name || 'بك'}</span>، هذه نظرة شاملة على أداء المنصة</>}
-        icon={<HugeiconsIcon icon={DashboardSquare03Icon} size={24} strokeWidth={2.2} />}
+        description={<>أهلاً {user?.name || 'بك'}، هذه نظرة شاملة على أداء المنصة</>}
+        icon={<HugeiconsIcon icon={DashboardSquare03Icon} size={18} strokeWidth={2} />}
         action={(
-          <PrimaryActionButton onClick={() => fetchDashboardData(true)}>
+          <SecondaryActionButton onClick={() => fetchDashboardData(true)}>
             تحديث البيانات
             <HugeiconsIcon
               icon={ArrowReloadHorizontalIcon}
-              size={18}
-              strokeWidth={2.2}
+              size={16}
+              strokeWidth={2}
               className={cn(refreshing && 'animate-spin')}
             />
-          </PrimaryActionButton>
+          </SecondaryActionButton>
         )}
       />
 
       {failed.length > 0 && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-bold text-red-600">
           تعذّر تحميل بعض الأرقام ({failed.join('، ')}). الأرقام الظاهرة كـ «—» غير متوفرة وليست صفراً.
         </div>
       )}
 
-      <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard
           title="إجمالي المتاجر"
           description={`جديدة اليوم ${formatCount(storeMetrics.newStoresToday)} · هذا الشهر ${formatCount(storeMetrics.newStoresThisMonth)}`}
@@ -402,85 +401,69 @@ const OwnerDashboard = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <ChartPanel
-          title="إيرادات المنصة"
-          description="ما دفعه التجار لمِل يومياً خلال آخر 30 يوماً (اشتراكات، رصيد، نطاقات) بعد الاسترجاع"
-          icon={ChartHistogramIcon}
-          empty={revenueEmpty}
-          emptyText={kpis.revenue_daily ? 'لا توجد مدفوعات خلال آخر 30 يوماً' : 'الرسم اليومي يحتاج تحديث الخادم'}
-          option={revenueOption}
+      <AttentionStrip
+        items={[
+          { title: 'تذاكر مفتوحة الآن', value: formatCount(openTickets), icon: CustomerSupportIcon, tone: openTickets ? 'amber' : undefined },
+          { title: 'تذاكر محلولة', value: formatCount(adminData.ticketsResolved), icon: CheckmarkCircle02Icon },
+          { title: 'متاجر بهبوط طلبات', value: formatCount(riskData.storesWithDropInOrders?.length), icon: Package01Icon, tone: riskData.storesWithDropInOrders?.length ? 'amber' : undefined },
+          { title: 'مخاطر تحتاج متابعة', value: riskData.storesWithExpiredSubscriptions ? riskCount.toLocaleString('en-US') : '—', icon: Alert02Icon, tone: riskCount ? 'red' : undefined },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.6fr_1fr]">
+        <TabbedChartPanel
+          tabs={[
+            {
+              key: 'revenue',
+              label: 'إيرادات المنصة',
+              description: 'ما دفعه التجار لمِل يومياً خلال آخر 30 يوماً (اشتراكات، رصيد، نطاقات) بعد الاسترجاع',
+              empty: revenueEmpty,
+              emptyText: kpis.revenue_daily ? 'لا توجد مدفوعات خلال آخر 30 يوماً' : 'الرسم اليومي يحتاج تحديث الخادم',
+              option: revenueOption,
+            },
+            {
+              key: 'orders',
+              label: 'الطلبات حسب الحالة',
+              description: 'كل طلبات المتاجر القائمة',
+              empty: ordersEmpty,
+              emptyText: byStatus ? 'لا توجد طلبات للعرض' : 'الرسم يحتاج تحديث الخادم',
+              option: ordersOption,
+            },
+          ]}
         />
         <ChartPanel
           title="حالة المتاجر"
           description={`${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`}
-          icon={PieChartIcon}
           empty={storesEmpty}
           emptyText="لا توجد بيانات متاجر للعرض"
           option={storeOption}
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <ChartPanel
-          title="الطلبات حسب الحالة"
-          description="كل طلبات المتاجر القائمة"
-          icon={ChartLineData01Icon}
-          empty={ordersEmpty}
-          emptyText={byStatus ? 'لا توجد طلبات للعرض' : 'الرسم يحتاج تحديث الخادم'}
-          option={ordersOption}
-        />
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <AttentionCard
-            title="تذاكر مفتوحة الآن"
-            value={formatCount(openTickets)}
-            icon={CustomerSupportIcon}
-          />
-          <AttentionCard
-            title="تذاكر محلولة"
-            value={formatCount(adminData.ticketsResolved)}
-            icon={CheckmarkCircle02Icon}
-          />
-          <AttentionCard
-            title="متاجر بهبوط طلبات"
-            value={formatCount(riskData.storesWithDropInOrders?.length)}
-            icon={Package01Icon}
-          />
-          <AttentionCard
-            title="مخاطر تحتاج متابعة"
-            value={riskData.storesWithExpiredSubscriptions ? riskCount.toLocaleString('en-US') : '—'}
-            icon={Alert02Icon}
-          />
-        </div>
-      </div>
-
       <TableShell>
         <table className="w-full min-w-225">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
-              <th className="px-5 py-5 text-right">المؤشر</th>
-              <th className="px-5 py-5 text-right">القيمة</th>
-              <th className="px-5 py-5 text-right">الحالة</th>
-              <th className="px-5 py-5 text-right">ملاحظة</th>
+            <tr className="text-right">
+              <th className="text-right">المؤشر</th>
+              <th className="text-right">القيمة</th>
+              <th className="text-right">الحالة</th>
+              <th className="text-right">ملاحظة</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {indicatorRows.map((row) => (
-              <tr key={row.label} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-                <td className="px-5 py-4">
-                  <div className="flex items-center justify-end gap-3">
-                    <span className="font-black text-slate-950">{row.label}</span>
-                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-50 text-violet-600">
-                      <HugeiconsIcon icon={row.icon} size={18} strokeWidth={2.2} />
-                    </span>
+              <tr key={row.label} className="text-slate-700 transition hover:bg-slate-50/70">
+                <td>
+                  <div className="flex items-center gap-2">
+                    <HugeiconsIcon icon={row.icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
+                    <span className="font-bold text-slate-900">{row.label}</span>
                   </div>
                 </td>
-                <td className="px-5 py-4 font-semibold text-slate-600">{row.value}</td>
-                <td className="px-5 py-4">
+                <td className="font-bold tabular-nums text-slate-900">{row.value}</td>
+                <td>
                   <StatusPill tone={row.tone}>{row.status}</StatusPill>
                 </td>
-                <td className="px-5 py-4 text-slate-500">{row.note}</td>
+                <td className="text-slate-500">{row.note}</td>
               </tr>
             ))}
           </tbody>
@@ -491,96 +474,40 @@ const OwnerDashboard = () => {
 };
 
 const DashboardSkeleton = () => (
-  <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-12 rounded-2xl" />
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-4 w-64 max-w-full" />
+  <div className="page-shell text-right" dir="rtl">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="size-9 rounded-lg" />
+        <div className="space-y-1.5">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-3.5 w-56 max-w-full" />
         </div>
       </div>
-      <Skeleton className="h-11 w-full rounded-2xl sm:w-40" />
+      <Skeleton className="h-9 w-full rounded-lg sm:w-32" />
     </div>
-
-    <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {Array.from({ length: 4 }).map((_, index) => (
-        <Card key={index} className="gap-4 py-5">
-          <CardHeader className="gap-3 px-5">
-            <CardAction>
-              <Skeleton className="size-10 rounded-xl" />
-            </CardAction>
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-3 w-40" />
-          </CardHeader>
-          <CardContent className="px-5 pt-0">
-            <Skeleton className="h-8 w-24" />
-          </CardContent>
-        </Card>
+        <div key={index} className="space-y-2 rounded-xl border bg-card px-4 py-3">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-6 w-20" />
+          <Skeleton className="h-3 w-32" />
+        </div>
       ))}
     </div>
-
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr_1fr]">
-      <Card className="gap-4 py-5">
-        <CardHeader className="gap-2 px-5">
-          <CardAction>
-            <Skeleton className="size-10 rounded-xl" />
-          </CardAction>
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-48" />
-        </CardHeader>
-        <CardContent className="px-5 pt-0">
-          <Skeleton className="h-80 w-full rounded-xl" />
-        </CardContent>
-      </Card>
-      <Card className="gap-4 py-5">
-        <CardHeader className="gap-2 px-5">
-          <CardAction>
-            <Skeleton className="size-10 rounded-xl" />
-          </CardAction>
-          <Skeleton className="h-5 w-28" />
-          <Skeleton className="h-4 w-40" />
-        </CardHeader>
-        <CardContent className="px-5 pt-0">
-          <Skeleton className="h-80 w-full rounded-xl" />
-        </CardContent>
-      </Card>
+    <Skeleton className="h-11 w-full rounded-xl" />
+    <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.6fr_1fr]">
+      {Array.from({ length: 2 }).map((_, index) => (
+        <div key={index} className="space-y-3 rounded-xl border bg-card px-4 py-3">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-64 w-full rounded-lg" />
+        </div>
+      ))}
     </div>
-
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-      <Card className="gap-4 py-5">
-        <CardHeader className="gap-2 px-5">
-          <Skeleton className="h-5 w-36" />
-          <Skeleton className="h-4 w-44" />
-        </CardHeader>
-        <CardContent className="px-5 pt-0">
-          <Skeleton className="h-80 w-full rounded-xl" />
-        </CardContent>
-      </Card>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Card key={index} className="gap-3 py-4">
-            <CardHeader className="gap-2 px-4">
-              <CardAction>
-                <Skeleton className="size-9 rounded-lg" />
-              </CardAction>
-              <Skeleton className="h-3 w-24" />
-            </CardHeader>
-            <CardContent className="px-4 pt-0">
-              <Skeleton className="h-7 w-16" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+    <div className="space-y-2 rounded-xl border bg-card p-4">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <Skeleton key={index} className="h-8 w-full rounded-md" />
+      ))}
     </div>
-
-    <Card className="gap-0 overflow-hidden py-0">
-      <CardContent className="space-y-3 p-5">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-12 w-full rounded-xl" />
-        ))}
-      </CardContent>
-    </Card>
   </div>
 );
 
@@ -590,7 +517,6 @@ const KpiCard = ({
   value,
   icon,
   badge,
-  badgeVariant = 'secondary',
   accent = false,
 }: {
   title: string;
@@ -599,105 +525,138 @@ const KpiCard = ({
   icon: IconSvgElement;
   badge?: string;
   badgeVariant?: 'secondary' | 'outline' | 'default';
+  /** Money coming in: the figure is green. */
   accent?: boolean;
 }) => (
-  <Card
-    className={cn(
-      'gap-4 py-5',
-      accent && 'border-violet-200 bg-gradient-to-br from-violet-50/80 to-card shadow-[0_12px_32px_rgba(125,38,247,0.12)]',
-    )}
-  >
-    <CardHeader className="gap-3 px-5 [.border-b]:pb-0">
-      <CardAction>
-        <span
-          className={cn(
-            'grid size-10 place-items-center rounded-xl',
-            accent ? 'bg-violet-600 text-white' : 'bg-muted text-muted-foreground',
-          )}
-        >
-          <HugeiconsIcon icon={icon} size={20} strokeWidth={2.2} />
-        </span>
-      </CardAction>
-      <CardTitle className="text-sm font-bold text-muted-foreground">{title}</CardTitle>
-      <CardDescription className="text-xs">{description}</CardDescription>
-    </CardHeader>
-    <CardContent className="flex items-end justify-between gap-2 px-5 pt-0">
-      <p className={cn('text-2xl font-black tracking-tight text-foreground sm:text-3xl', accent && 'text-violet-700')}>
-        {value}
-      </p>
-      {badge && <Badge variant={badgeVariant}>{badge}</Badge>}
+  <Card className="gap-0 rounded-xl py-3 shadow-none">
+    <CardContent className="px-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-xs font-bold text-slate-500">{title}</p>
+        <HugeiconsIcon icon={icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
+      </div>
+      <div className="mt-1 flex items-baseline gap-2">
+        <p dir="ltr" className={cn('text-xl font-bold leading-7 tabular-nums text-slate-950', accent && 'text-emerald-700')}>
+          {value}
+        </p>
+        {badge && <Badge variant="secondary" className="rounded-md bg-slate-100 px-1.5 text-[11px] font-bold text-slate-600">{badge}</Badge>}
+      </div>
+      <p className="mt-0.5 truncate text-[11px] text-slate-400">{description}</p>
     </CardContent>
   </Card>
+);
+
+type ChartTab = {
+  key: string;
+  label: string;
+  description: string;
+  option: EChartsOption;
+  empty?: boolean;
+  emptyText?: string;
+};
+
+const ChartBody = ({ option, empty, emptyText = 'لا توجد بيانات' }: { option: EChartsOption; empty?: boolean; emptyText?: string }) => (
+  <div className="relative h-64 w-full">
+    {empty ? (
+      <div className="flex h-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 text-center">
+        <p className="text-[13px] font-bold text-slate-500">{emptyText}</p>
+        <p className="text-[11px] text-slate-400">ستظهر الرسوم هنا عند توفر البيانات</p>
+      </div>
+    ) : (
+      <ReactECharts option={option} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'canvas' }} notMerge lazyUpdate />
+    )}
+  </div>
 );
 
 const ChartPanel = ({
   title,
   description,
-  icon,
   option,
   empty = false,
-  emptyText = 'لا توجد بيانات',
+  emptyText,
 }: {
   title: string;
   description: string;
-  icon: IconSvgElement;
   option: EChartsOption;
   empty?: boolean;
   emptyText?: string;
 }) => (
-  <Card className="gap-4 overflow-hidden py-5">
-    <CardHeader className="gap-1 px-5">
-      <CardAction>
-        <span className="grid size-10 place-items-center rounded-xl bg-violet-50 text-violet-600">
-          <HugeiconsIcon icon={icon} size={20} strokeWidth={2.2} />
-        </span>
-      </CardAction>
-      <CardTitle className="text-lg font-black text-foreground">{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
+  <Card className="gap-3 overflow-hidden rounded-xl py-3 shadow-none">
+    <CardHeader className="gap-0.5 px-4">
+      <CardTitle className="text-sm font-bold text-slate-900">{title}</CardTitle>
+      <CardDescription className="text-xs">{description}</CardDescription>
     </CardHeader>
-    <CardContent className="px-5 pt-0">
-      <div className="relative h-80 w-full">
-        {empty ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/80 text-center">
-            <p className="text-sm font-bold text-slate-500">{emptyText}</p>
-            <p className="text-xs text-slate-400">ستظهر الرسوم هنا عند توفر البيانات</p>
-          </div>
-        ) : (
-          <ReactECharts
-            option={option}
-            style={{ height: '100%', width: '100%' }}
-            opts={{ renderer: 'canvas' }}
-            notMerge
-            lazyUpdate
-          />
-        )}
-      </div>
+    <CardContent className="px-3 pt-0">
+      <ChartBody option={option} empty={empty} emptyText={emptyText} />
     </CardContent>
   </Card>
 );
 
-const AttentionCard = ({
-  title,
-  value,
-  icon,
+/** Two breakdowns that share a card, switched by tabs in its header. */
+const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
+  const [active, setActive] = useState(tabs[0]?.key);
+  const tab = tabs.find((t) => t.key === active) ?? tabs[0];
+  return (
+    <Card className="gap-3 overflow-hidden rounded-xl py-3 shadow-none">
+      <CardHeader className="gap-0.5 px-4">
+        <div className="flex flex-wrap items-center gap-1" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={t.key === tab.key}
+              onClick={() => setActive(t.key)}
+              className={cn(
+                'h-7 rounded-md px-2.5 text-[13px] font-bold transition',
+                t.key === tab.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <CardDescription className="mt-1 text-xs">{tab.description}</CardDescription>
+      </CardHeader>
+      <CardContent className="px-3 pt-0">
+        <ChartBody option={tab.option} empty={tab.empty} emptyText={tab.emptyText} />
+      </CardContent>
+    </Card>
+  );
+};
+
+/** Small follow-up counts in one bordered strip, like the partners summary. */
+const AttentionStrip = ({
+  items,
 }: {
-  title: string;
-  value: string;
-  icon: IconSvgElement;
+  items: Array<{ title: string; value: string; icon: IconSvgElement; tone?: 'amber' | 'red' }>;
 }) => (
-  <Card className="gap-3 py-4">
-    <CardHeader className="gap-1 px-4">
-      <CardAction>
-        <span className="grid size-9 place-items-center rounded-lg bg-muted text-muted-foreground">
-          <HugeiconsIcon icon={icon} size={18} strokeWidth={2.2} />
+  <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-slate-200 bg-white xl:grid-cols-4">
+    {items.map((item, index) => (
+      <div
+        key={item.title}
+        className={cn(
+          'flex items-center justify-between gap-3 border-slate-100 px-4 py-2.5',
+          index % 2 === 0 && 'border-l',
+          index < 2 && 'max-xl:border-b',
+          index === 1 && 'xl:border-l',
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <HugeiconsIcon icon={item.icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
+          <span className="truncate text-xs font-bold text-slate-500">{item.title}</span>
+        </div>
+        <span
+          className={cn(
+            'text-base font-bold tabular-nums text-slate-900',
+            item.tone === 'amber' && 'text-amber-600',
+            item.tone === 'red' && 'text-red-600',
+          )}
+        >
+          {item.value}
         </span>
-      </CardAction>
-      <CardTitle className="text-xs font-bold text-muted-foreground">{title}</CardTitle>
-    </CardHeader>
-    <CardContent className="px-4 pt-0">
-      <p className="text-2xl font-black text-foreground">{value}</p>
-    </CardContent>
-  </Card>
+      </div>
+    ))}
+  </div>
 );
 
 /** «—» when the server didn't send the number, so a missing figure never reads as 0. */

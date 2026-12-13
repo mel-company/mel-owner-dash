@@ -20,23 +20,26 @@ import { FormPendingContext, ModalCloseContext, useModalClose, useModalExit, use
 
 export type StatTone = 'blue' | 'cyan' | 'teal' | 'amber' | 'rose' | 'violet' | 'emerald' | 'slate';
 
+/**
+ * Icon chips stay grey: a row of four differently coloured chips is what made
+ * the old cards loud. Only the tones that carry a meaning keep a colour —
+ * green for good/money in, amber for needs a look, red for a problem.
+ */
+const neutralTone = { wrap: 'bg-slate-100', icon: 'text-slate-500' };
 const statTones: Record<StatTone, { wrap: string; icon: string }> = {
-  blue: { wrap: 'bg-blue-50 shadow-blue-100', icon: 'text-blue-500' },
-  cyan: { wrap: 'bg-cyan-50 shadow-cyan-100', icon: 'text-cyan-500' },
-  teal: { wrap: 'bg-teal-50 shadow-teal-100', icon: 'text-teal-500' },
-  amber: { wrap: 'bg-orange-50 shadow-orange-100', icon: 'text-orange-500' },
-  rose: { wrap: 'bg-red-50 shadow-red-100', icon: 'text-red-500' },
-  violet: { wrap: 'bg-violet-50 shadow-violet-100', icon: 'text-violet-500' },
-  emerald: { wrap: 'bg-emerald-50 shadow-emerald-100', icon: 'text-emerald-500' },
-  // For a count of things that are switched *off* — the one state that should
-  // not draw the eye with colour.
-  slate: { wrap: 'bg-slate-100 shadow-slate-200', icon: 'text-slate-500' },
+  blue: neutralTone,
+  cyan: neutralTone,
+  teal: neutralTone,
+  violet: neutralTone,
+  slate: neutralTone,
+  amber: { wrap: 'bg-amber-50', icon: 'text-amber-600' },
+  rose: { wrap: 'bg-red-50', icon: 'text-red-500' },
+  emerald: { wrap: 'bg-emerald-50', icon: 'text-emerald-600' },
 };
 
 export const PageIcon = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600 sm:h-12 sm:w-12', className)}>
+  <div className={cn('grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 [&_svg]:size-[18px]', className)}>
     {children}
-    <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-violet-200 sm:h-3 sm:w-3" />
   </div>
 );
 
@@ -51,16 +54,36 @@ export const PageHeader = ({
   icon: ReactNode;
   action?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between" dir="rtl">
-    <div className="flex min-w-0 items-center gap-3">
+  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between" dir="rtl">
+    <div className="flex min-w-0 items-center gap-2.5">
       <PageIcon>{icon}</PageIcon>
       <div className="min-w-0 text-right">
-        <h1 className="truncate text-xl font-black text-slate-950 sm:text-2xl">{title}</h1>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">{description}</p>
+        <h1 className="truncate text-lg font-bold leading-6 text-slate-950">{title}</h1>
+        <p className="text-xs text-slate-500">{description}</p>
       </div>
     </div>
     {action && <div className="flex w-full shrink-0 sm:w-auto sm:justify-start [&_button]:w-full sm:[&_button]:w-auto">{action}</div>}
   </div>
+);
+
+/** A page's secondary action (refresh, export): white, so blue stays on the one main button. */
+export const SecondaryActionButton = ({
+  children,
+  onClick,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) => (
+  <Button
+    type="button"
+    variant="outline"
+    onClick={onClick}
+    className={cn('h-9 gap-1.5 rounded-lg border-slate-200 bg-white px-3.5 text-[13px] font-bold text-slate-700 shadow-none [&_svg]:size-4', className)}
+  >
+    {children}
+  </Button>
 );
 
 export const PrimaryActionButton = ({
@@ -77,9 +100,8 @@ export const PrimaryActionButton = ({
   <Button
     type={type}
     onClick={onClick}
-    size="lg"
     className={cn(
-      'h-11 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 px-4 text-sm font-bold text-white shadow-lg shadow-violet-200 hover:bg-linear-to-l hover:from-violet-700 hover:to-fuchsia-500 hover:opacity-95 sm:h-12 sm:px-5',
+      'h-9 gap-1.5 rounded-lg bg-blue-600 px-3.5 text-[13px] font-bold text-white shadow-none hover:bg-blue-700 [&_svg]:size-4',
       className,
     )}
   >
@@ -110,42 +132,42 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
   const numericValue = !isWordValue(value);
 
   return (
-    <Card className="flex min-h-[72px] flex-row items-center justify-between gap-3 rounded-[1.25rem] py-3 shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:min-h-[78px] sm:gap-4 sm:rounded-[1.45rem] sm:py-4">
+    <Card className="flex flex-row items-center justify-between gap-3 rounded-xl py-3 shadow-none">
       {/*
         DOM order under dir=rtl: text first → sits on the right (start),
         icon second → sits on the left (end). The old icon-first order put
         Arabic titles on the left under an LTR value row.
       */}
-      <CardContent className="flex w-full items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5">
+      <CardContent className="flex w-full items-start justify-between gap-3 px-4">
         <div className="min-w-0 flex-1 text-right">
-          <CardTitle className="line-clamp-2 text-xs leading-snug font-black text-slate-700 sm:truncate sm:text-sm">{title}</CardTitle>
-          <div className="mt-1.5 flex min-w-0 items-center justify-start gap-2">
+          <CardTitle className="line-clamp-2 text-xs leading-snug font-bold text-slate-500 sm:truncate">{title}</CardTitle>
+          <div className="mt-1 flex min-w-0 items-center justify-start gap-2">
             {/* A worded value (a domain, an owner's name) is set smaller and
                 may wrap: two to a row on a phone, at figure size it ran over
                 the icon beside it. Figures keep the large size. */}
             <span
               dir={numericValue ? 'ltr' : 'auto'}
               className={cn(
-                'min-w-0 font-black text-slate-950',
+                'min-w-0 text-slate-950',
                 isWordValue(value)
-                  ? 'text-sm leading-snug wrap-anywhere sm:text-lg'
-                  : 'text-xl leading-none sm:text-2xl',
+                  ? 'text-sm leading-snug font-bold wrap-anywhere sm:text-base'
+                  : 'text-xl leading-7 font-bold',
               )}
             >
               {value}
             </span>
             {hint != null && hint !== false && (
-              <Badge variant="secondary" className="bg-emerald-50 text-[10px] font-bold text-emerald-600 sm:text-xs">
+              <Badge variant="secondary" className="bg-emerald-50 text-[11px] font-bold text-emerald-700">
                 {hint}
               </Badge>
             )}
           </div>
           {sub != null && sub !== false && (
-            <div className="mt-1 truncate text-[11px] font-semibold text-slate-400 sm:text-xs">{sub}</div>
+            <div className="mt-0.5 truncate text-[11px] text-slate-400">{sub}</div>
           )}
         </div>
-        <div className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-2xl shadow-lg sm:h-12 sm:w-12', color.wrap)}>
-          <div className={cn('[&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-[2.4] sm:[&_svg]:h-6 sm:[&_svg]:w-6', color.icon)}>{icon}</div>
+        <div className={cn('grid size-7 shrink-0 place-items-center rounded-md', color.wrap)}>
+          <div className={cn('[&_svg]:size-4 [&_svg]:stroke-2', color.icon)}>{icon}</div>
         </div>
       </CardContent>
     </Card>
@@ -191,7 +213,7 @@ export const StatTile = ({
   layout?: 'row' | 'stack';
 }) => {
   const chip = (
-    <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', tone)}>
+    <span className={cn('grid size-7 shrink-0 place-items-center rounded-md [&_svg]:size-4', tone)}>
       {icon}
     </span>
   );
@@ -202,7 +224,7 @@ export const StatTile = ({
       // tiles whether or not each one carries a hint line.
       <div className="flex h-full flex-col px-3 py-3 text-right">
         <p className="text-[11px] font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 text-lg font-black leading-tight text-slate-950">
+        <p className="mt-0.5 text-base font-bold leading-tight text-slate-950">
           {value}
         </p>
         {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
@@ -216,7 +238,7 @@ export const StatTile = ({
       {chip}
       <div className="min-w-0 text-right">
         <p className="text-xs font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 truncate text-xl font-black text-slate-950">{value}</p>
+        <p className="mt-0.5 truncate text-lg font-bold text-slate-950">{value}</p>
         {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
       </div>
     </div>
@@ -224,7 +246,7 @@ export const StatTile = ({
 };
 
 export const AlertMessage = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{children}</div>
+  <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-600">{children}</div>
 );
 
 export const SearchFiltersBar = ({
@@ -307,7 +329,7 @@ export const SearchFiltersBar = ({
   }, [filtersOpen]);
 
   return (
-  <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+  <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
     <div className="flex flex-wrap items-center gap-2">
       {children}
       <Button
@@ -322,13 +344,13 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-11 rounded-2xl px-4 text-sm font-bold transition-all active:scale-95 sm:h-12 sm:px-5',
-          filterCount > 0 && 'border-violet-300 bg-violet-600 text-white hover:bg-violet-600',
+          'h-9 gap-1.5 rounded-lg border-slate-200 px-3 text-[13px] font-bold shadow-none transition-all active:scale-95',
+          filterCount > 0 && 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800',
         )}
       >
         الفلاتر
         {filterCount > 0 && (
-          <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-[10px]">
+          <Badge className="rounded-full bg-white px-1.5 py-0 text-[10px] text-slate-900">
             +{filterCount}
           </Badge>
         )}
@@ -343,7 +365,7 @@ export const SearchFiltersBar = ({
           <div
             ref={placePanel}
             dir="rtl"
-            className="fixed z-[9998] w-64 rounded-2xl bg-white p-4 shadow-lg ring-1 ring-slate-100 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed z-[9998] w-64 rounded-lg bg-white p-3 shadow-lg ring-1 ring-slate-200 animate-in fade-in zoom-in-95 duration-150"
             style={{
               top: anchor.bottom + 8,
               // Hung from the trigger's right edge in RTL, clamped to the window.
@@ -355,17 +377,14 @@ export const SearchFiltersBar = ({
           document.body,
         )}
     </div>
-    <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[260px] sm:max-w-md sm:justify-end">
-      <Button type="button" variant="secondary" className="h-11 shrink-0 rounded-2xl bg-cyan-50 px-5 text-sm font-bold text-cyan-600 hover:bg-cyan-50 sm:h-12 sm:px-6">
-        البحث
-      </Button>
+    <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[240px] sm:max-w-xs sm:justify-end">
       <div className="relative min-w-0 flex-1">
-        <Search className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <Input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="h-11 rounded-2xl border-slate-100 bg-white pr-11 pl-4 text-sm font-semibold sm:h-12"
+          className="h-9 rounded-lg border-slate-200 bg-white pr-9 pl-3 text-[13px] shadow-none"
         />
       </div>
     </div>
@@ -441,7 +460,7 @@ export const CardTable = ({ children, className }: { children: ReactNode; classN
  * boxed inside another card.
  */
 export const TableShell = ({ children, footer }: { children: ReactNode; footer?: ReactNode }) => (
-  <Card className="gap-0 overflow-hidden rounded-[1.5rem] py-0 shadow-sm max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none sm:rounded-[2rem]">
+  <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
     <CardContent className="overflow-x-auto overscroll-x-contain p-0 [-webkit-overflow-scrolling:touch]">
       <CardTable>{children}</CardTable>
     </CardContent>
@@ -469,18 +488,18 @@ export const Pagination = ({
     : [1, 2, 3, '...', totalPages].filter((item, index, arr) => arr.indexOf(item) === index);
 
   return (
-    <div className="flex flex-col-reverse gap-4 border-t border-slate-100 px-3 py-4 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-5">
+    <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-3 py-2.5 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-4">
       <label className="flex items-center justify-center gap-2 font-bold text-slate-600 sm:justify-start">
         <span className="whitespace-nowrap">العناصر لكل صفحة</span>
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="h-8 rounded-xl border border-violet-200 bg-white px-3 font-bold text-violet-600 outline-none"
+          className="h-7 rounded-md border border-slate-200 bg-white px-2 font-bold text-slate-700 outline-none"
         >
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       </label>
-      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:flex-row-reverse sm:gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:flex-row-reverse">
         {totalPages > 1 && (
           <Button
             type="button"
@@ -488,7 +507,7 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="rounded-xl"
+            className="size-7 rounded-md"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -501,7 +520,7 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('rounded-xl font-bold', item === page && 'bg-violet-600 hover:bg-violet-600')}
+              className={cn('size-7 rounded-md text-xs font-bold', item === page && 'bg-slate-900 hover:bg-slate-900')}
             >
               {item}
             </Button>
@@ -516,7 +535,7 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="rounded-xl"
+            className="size-7 rounded-md"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -655,15 +674,15 @@ export const SideDrawer = ({
           aria-label={title}
           onMouseDown={(event) => event.stopPropagation()}
           className={cn(
-            'drawer-panel fixed inset-x-0 bottom-0 z-10000 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white px-4 py-5 shadow-2xl sm:inset-y-0 sm:left-0 sm:right-auto sm:max-h-none sm:rounded-none sm:px-6 sm:py-8 md:px-8',
+            'drawer-panel fixed inset-x-0 bottom-0 z-10000 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl bg-white px-4 py-4 shadow-2xl sm:inset-y-0 sm:left-0 sm:right-auto sm:max-h-none sm:rounded-none sm:px-5 sm:py-4',
             maxWidth
           )}
         >
-          <div className="mb-5 flex shrink-0 items-start justify-between gap-3 sm:mb-8">
+          <div className="mb-4 flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <div className="min-w-0 text-right">
-                <h2 className="text-xl font-black text-violet-700 sm:text-3xl">{title}</h2>
-                {subtitle && <p className="mt-1 text-sm font-bold text-violet-500">{subtitle}</p>}
+                <h2 className="text-lg font-bold text-slate-950">{title}</h2>
+                {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
               </div>
               <PageIcon>{icon}</PageIcon>
             </div>
@@ -674,13 +693,13 @@ export const SideDrawer = ({
               onClick={() => requestClose()}
               disabled={saving}
               aria-label="إغلاق"
-              className="size-10 shrink-0 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100"
+              className="size-8 shrink-0 rounded-md text-slate-400 hover:bg-slate-100"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </Button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
-          {footer && <div className="shrink-0 pt-5 sm:pt-7">{footer}</div>}
+          {footer && <div className="shrink-0 border-t border-slate-100 pt-3">{footer}</div>}
         </div>
       </div>
     </ModalCloseContext.Provider>
@@ -703,13 +722,13 @@ export const DrawerFooter = ({
   const busy = loading || formPending;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+    <div className="flex justify-end gap-2">
       <Button
         type="button"
         variant="secondary"
         disabled={busy}
         onClick={() => (requestClose ? requestClose(onCancel) : onCancel())}
-        className="h-12 rounded-2xl text-sm font-black sm:h-14 sm:text-base"
+        className="h-9 rounded-lg px-4 text-[13px] font-bold"
       >
         {cancelLabel}
       </Button>
@@ -717,7 +736,7 @@ export const DrawerFooter = ({
         type="submit"
         disabled={busy}
         aria-busy={busy || undefined}
-        className="h-12 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 text-sm font-black text-white shadow-lg shadow-violet-200 hover:opacity-95 disabled:opacity-80 sm:h-14 sm:text-base"
+        className="h-9 min-w-24 rounded-lg bg-blue-600 px-4 text-[13px] font-bold text-white hover:bg-blue-700 disabled:opacity-80"
       >
         {busy && <Spinner />}
         {submitLabel}
@@ -758,16 +777,16 @@ export const ConfirmDeleteModal = ({
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="modal-panel max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-[1.5rem] bg-white p-5 text-center shadow-2xl sm:rounded-[2rem] sm:p-8"
+        className="modal-panel max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 text-right shadow-xl"
       >
-        {preview && <div className="mx-auto mb-6 flex min-h-40 max-w-sm items-center justify-center rounded-[1.5rem] bg-red-50 p-4 sm:mb-8 sm:min-h-56 sm:rounded-[2rem] sm:p-6">{preview}</div>}
-        <h2 className="text-xl font-black text-red-600 sm:text-3xl">{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-12 rounded-2xl text-base font-black sm:h-14 sm:text-lg">
+        {preview && <div className="mb-4 flex min-h-24 items-center justify-center rounded-lg bg-red-50 p-3">{preview}</div>}
+        <h2 className="text-base font-bold text-slate-950">{title}</h2>
+        <p className="mt-1.5 text-[13px] leading-6 text-slate-600">{description}</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-9 rounded-lg px-4 text-[13px] font-bold">
             إلغاء
           </Button>
-          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-12 rounded-2xl text-base font-black disabled:opacity-80 sm:h-14 sm:text-lg">
+          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-9 rounded-lg px-4 text-[13px] font-bold disabled:opacity-80">
             {busy && <Spinner />}
             {confirmLabel}
           </Button>
@@ -779,44 +798,44 @@ export const ConfirmDeleteModal = ({
 
 export const FormField = ({ label, value, onChange, type = 'text', placeholder, required }: { label: string; value: string | number | undefined; onChange: (value: string) => void; type?: string; placeholder?: string; required?: boolean }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
     <Input
       type={type}
       value={value ?? ''}
       placeholder={placeholder}
       required={required}
       onChange={(event) => onChange(event.target.value)}
-      className="h-12 rounded-2xl border-slate-200 px-4 text-sm font-semibold"
+      className="h-9 rounded-lg border-slate-200 px-3 text-[13px] shadow-none"
     />
   </div>
 );
 
 export const TextAreaField = ({ label, value, onChange, placeholder, rows = 5 }: { label: string; value: string | undefined; onChange: (value: string) => void; placeholder?: string; rows?: number }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
     <textarea
       value={value ?? ''}
       placeholder={placeholder}
       rows={rows}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full resize-none rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+      className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
     />
   </div>
 );
 
 export const SelectField = ({ label, value, options, onChange, required }: { label: string; value: string | number | undefined; options: Array<{ value: string | number; label: string }>; onChange: (value: string) => void; required?: boolean }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
     <div className="relative">
       <select
         value={value ?? ''}
         required={required}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 outline-none focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+        className="h-9 w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
     </div>
   </div>
 );
@@ -859,10 +878,10 @@ export const CheckboxListField = ({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label className="block text-sm font-bold text-slate-700">{label}</label>
+        <label className="block text-xs font-bold text-slate-600">{label}</label>
         {hint ? <span className="text-xs text-slate-400">{hint}</span> : null}
       </div>
-      <div className="max-h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2">
+      <div className="max-h-56 space-y-0.5 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2">
         {options.length === 0 ? (
           <p className="px-2 py-3 text-sm text-slate-400">{empty}</p>
         ) : (
@@ -875,7 +894,7 @@ export const CheckboxListField = ({
                 type="checkbox"
                 checked={selected.includes(option.id)}
                 onChange={() => toggle(option.id)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-violet-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
               />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-slate-700">
@@ -919,7 +938,7 @@ export const StatusPill = ({
     green: 'border-transparent bg-emerald-50 text-emerald-600',
     red: 'border-transparent bg-red-50 text-red-500',
     blue: 'border-transparent bg-blue-50 text-blue-600',
-    violet: 'border-transparent bg-violet-50 text-violet-600',
+    violet: 'border-transparent bg-slate-100 text-slate-700',
     amber: 'border-transparent bg-orange-50 text-orange-500',
   };
   const dots: Record<StatusTone, string> = {
@@ -927,12 +946,12 @@ export const StatusPill = ({
     green: 'bg-emerald-500',
     red: 'bg-red-500',
     blue: 'bg-blue-500',
-    violet: 'bg-violet-500',
+    violet: 'bg-slate-500',
     amber: 'bg-orange-500',
   };
 
   return (
-    <Badge variant="outline" className={cn('rounded-full px-3 py-1 text-xs font-black', tones[tone])}>
+    <Badge variant="outline" className={cn('rounded-md px-2 py-0.5 text-[11px] font-bold', tones[tone])}>
       {dot && <span className={cn('me-1.5 h-1.5 w-1.5 rounded-full', dots[tone])} />}
       {children}
     </Badge>
@@ -979,13 +998,13 @@ export const StatusToggle = ({
     onClick={onClick}
     title={title}
     className={cn(
-      'inline-flex h-9 min-w-[92px] items-center rounded-full px-1 text-xs font-black transition',
+      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-bold transition',
       active
         ? 'justify-start bg-emerald-100 text-emerald-600'
         : 'justify-end bg-orange-100 text-orange-500',
     )}
   >
-    <span className="grid h-7 place-items-center rounded-full bg-white px-3 shadow">
+    <span className="grid h-6 place-items-center rounded-full bg-white px-2.5 shadow-sm">
       {active ? 'مفعل' : 'معطل'}
     </span>
   </button>
@@ -1011,16 +1030,16 @@ export const StatusSwitch = ({
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition',
+      'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition',
       active ? 'bg-emerald-500' : 'bg-slate-200',
       disabled && 'cursor-not-allowed opacity-60',
     )}
   >
     <span
       className={cn(
-        'absolute h-5 w-5 rounded-full bg-white shadow transition-all',
+        'absolute h-4 w-4 rounded-full bg-white shadow transition-all',
         // RTL: "on" sits at the leading (right) edge.
-        active ? 'right-1' : 'right-6',
+        active ? 'right-0.5' : 'right-[18px]',
       )}
     />
   </button>
@@ -1036,8 +1055,8 @@ export const SwitchField = ({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) => (
-  <div className="flex h-12 items-center justify-between gap-3 self-end rounded-2xl border border-slate-200 bg-white px-4">
-    <span className="text-sm font-bold text-slate-700">{label}</span>
+  <div className="flex h-9 items-center justify-between gap-3 self-end rounded-lg border border-slate-200 bg-white px-3">
+    <span className="text-[13px] font-bold text-slate-700">{label}</span>
     <StatusSwitch active={checked} label={label} onClick={() => onChange(!checked)} />
   </div>
 );
@@ -1189,7 +1208,7 @@ export const RowMenu = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label ?? 'إجراءات'}
-        className="grid size-9 place-items-center rounded-xl border border-slate-100 text-slate-400 transition-all duration-150 hover:bg-slate-50 hover:text-slate-600 active:scale-90"
+        className="grid size-7 place-items-center rounded-md text-slate-400 transition-all duration-150 hover:bg-slate-50 hover:text-slate-600 active:scale-90"
       >
         <MoreVertical className="h-4 w-4" />
       </button>
@@ -1201,7 +1220,7 @@ export const RowMenu = ({
             ref={placeMenu}
             dir="rtl"
             role="menu"
-            className="fixed z-[9998] w-48 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-100 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed z-[9998] w-44 overflow-hidden rounded-lg bg-white py-1 shadow-lg ring-1 ring-slate-200 animate-in fade-in zoom-in-95 duration-150"
             style={{
               // Below the trigger to begin with; `placeMenu` moves it above
               // when there is no room, before this is ever painted.
@@ -1241,7 +1260,7 @@ export const MenuItem = ({
     onClick={onClick}
     disabled={disabled}
     className={cn(
-      'flex w-full items-center gap-2.5 px-4 py-2.5 text-right text-sm font-bold transition-colors duration-150 hover:bg-slate-50',
+      'flex w-full items-center gap-2 px-3 py-2 text-right text-[13px] font-bold transition-colors duration-150 hover:bg-slate-50',
       tone === 'danger' ? 'text-red-600' : 'text-slate-600',
       disabled && 'cursor-not-allowed opacity-40 hover:bg-transparent',
     )}
@@ -1255,13 +1274,13 @@ export const LoadingState = () => (
   <div className="page-shell space-y-4 bg-[#f8fafc] text-right" dir="rtl">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <Skeleton className="size-12 rounded-2xl" />
+        <Skeleton className="size-9 rounded-lg" />
         <div className="space-y-2">
           <Skeleton className="h-7 w-40" />
           <Skeleton className="h-4 w-56 max-w-full" />
         </div>
       </div>
-      <Skeleton className="h-11 w-full rounded-2xl sm:w-36" />
+      <Skeleton className="h-9 w-full rounded-lg sm:w-32" />
     </div>
     <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }).map((_, index) => (
@@ -1288,8 +1307,8 @@ export const LoadingState = () => (
 );
 
 export const EmptyState = ({ title, action }: { title: string; action?: ReactNode }) => (
-  <div className="p-6 text-center sm:p-10">
-    <p className="text-base font-black text-slate-500 sm:text-lg">{title}</p>
+  <div className="p-6 text-center sm:p-8">
+    <p className="text-[13px] font-bold text-slate-500">{title}</p>
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>
 );

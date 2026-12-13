@@ -15,31 +15,31 @@ const TONES: Record<Tone, string> = {
 };
 
 export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
-  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold', TONES[tone])}>{children}</span>
+  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold', TONES[tone])}>{children}</span>
 );
 
-export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-4 py-3 text-right">{children}</th>;
+export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-3.5 py-2 text-right">{children}</th>;
 export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => (
-  <td className={cn('whitespace-nowrap px-4 py-2.5', className)}>{children}</td>
+  <td className={cn('whitespace-nowrap px-3.5 py-2', className)}>{children}</td>
 );
 export const HeadRow = ({ children }: { children: ReactNode }) => (
   <thead>
-    <tr className="border-b border-slate-100 bg-slate-50/60 text-xs text-slate-600">{children}</tr>
+    <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">{children}</tr>
   </thead>
 );
 
 export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: string) => void }) => (
-  <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1">
-    <button type="button" aria-label="الشهر السابق" onClick={() => onChange(shiftMonth(month, -1))} className="rounded-xl p-2 text-slate-500 hover:bg-slate-50">
+  <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5">
+    <button type="button" aria-label="الشهر السابق" onClick={() => onChange(shiftMonth(month, -1))} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100">
       <ChevronRight className="h-4 w-4" />
     </button>
-    <span className="min-w-[130px] text-center text-sm font-black text-slate-800">{monthLabel(month)}</span>
+    <span className="min-w-[120px] text-center text-[13px] font-bold text-slate-800">{monthLabel(month)}</span>
     <button
       type="button"
       aria-label="الشهر التالي"
       disabled={month >= thisMonth()}
       onClick={() => onChange(shiftMonth(month, 1))}
-      className="rounded-xl p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-30"
+      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
     >
       <ChevronLeft className="h-4 w-4" />
     </button>
@@ -47,7 +47,7 @@ export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: 
 );
 
 export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readonly { key: K; label: string; badge?: number }[]; value: K; onChange: (k: K) => void }) => (
-  <div className="flex w-full gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 sm:w-fit" role="tablist">
+  <div className="flex w-full gap-0.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-0.5 sm:w-fit" role="tablist">
     {tabs.map((t) => (
       <button
         key={t.key}
@@ -56,12 +56,12 @@ export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readon
         aria-selected={value === t.key}
         onClick={() => onChange(t.key)}
         className={cn(
-          'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-black transition',
-          value === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px] font-bold transition',
+          value === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
         )}
       >
         {t.label}
-        {!!t.badge && <span className="rounded-full bg-rose-500 px-1.5 text-[11px] leading-5 text-white">{t.badge}</span>}
+        {!!t.badge && <span className="rounded-full bg-red-500 px-1.5 text-[10px] leading-4 text-white">{t.badge}</span>}
       </button>
     ))}
   </div>
@@ -107,7 +107,7 @@ export const ReasonForm = ({
         onClose={onClose}
         footer={<DrawerFooter onCancel={onClose} submitLabel={submitLabel} />}
       >
-        <div className="grid grid-cols-1 gap-5">
+        <div className="grid grid-cols-1 gap-3">
           {children}
           <FormField label={reasonLabel} value={reason} required onChange={setReason} />
           {error && <AlertMessage>{error}</AlertMessage>}
@@ -118,14 +118,16 @@ export const ReasonForm = ({
 };
 
 export const SummaryStrip = ({ items }: { items: { label: string; value: string; tone?: 'green' | 'amber' | 'red' }[] }) => (
-  <div className="flex flex-wrap divide-x divide-x-reverse divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+  // Five fixed columns on a desktop, so strips stacked on one page line up
+  // cell for cell whatever their item count.
+  <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-5">
     {items.map((item) => (
-      <div key={item.label} className="min-w-[120px] flex-1 px-5 py-3">
+      <div key={item.label} className="border-slate-100 px-4 py-2.5 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
         <p className="text-xs font-bold text-slate-500">{item.label}</p>
         <p
           className={cn(
-            'mt-0.5 text-lg font-black tabular-nums',
-            item.tone === 'green' ? 'text-emerald-600' : item.tone === 'amber' ? 'text-amber-600' : item.tone === 'red' ? 'text-rose-600' : 'text-slate-900',
+            'mt-0.5 text-base font-bold tabular-nums',
+            item.tone === 'green' ? 'text-emerald-600' : item.tone === 'amber' ? 'text-amber-600' : item.tone === 'red' ? 'text-red-600' : 'text-slate-900',
           )}
         >
           {item.value}
