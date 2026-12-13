@@ -40,6 +40,7 @@ import {
   StatStrip,
   Spinner,
   TableShell,
+  EmptyState,
 } from '@/components/dashboard';
 import { useModalClose, usePending } from '@/components/dashboard/modal-state';
 import { cn } from '@/lib/utils';
@@ -852,7 +853,7 @@ const TicketTable = ({
             )})}
             {tickets.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-5 py-12 text-center text-sm font-medium text-zinc-400">لا توجد تذاكر</td>
+                <td colSpan={8} className="p-0"><EmptyState title="لا توجد تذاكر" /></td>
               </tr>
             )}
           </tbody>

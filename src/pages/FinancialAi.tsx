@@ -631,22 +631,25 @@ const FinancialAi = () => {
         }}
         placeholder="ابحث عن متجر أو مالك"
         filterCount={sort === 'cost' ? 0 : 1}
-        onFilterClick={() => setSort('cost')}
-      >
-        <select
-          value={sort}
-          onChange={(event) => {
-            setSort(event.target.value as typeof sort);
-            setPage(1);
-          }}
-          className="h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
-        >
-          <option value="cost">الأعلى كلفة</option>
-          <option value="revenue">الأعلى إيراداً</option>
-          <option value="margin">الأسوأ ربحاً</option>
-          <option value="generations">الأكثر إنشاءً</option>
-        </select>
-      </SearchFiltersBar>
+        filterPanel={
+          <label className="block space-y-1">
+            <span className="block text-xs text-zinc-500">الترتيب</span>
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as typeof sort);
+                setPage(1);
+              }}
+              className="h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
+            >
+              <option value="cost">الأعلى كلفة</option>
+              <option value="revenue">الأعلى إيراداً</option>
+              <option value="margin">الأسوأ ربحاً</option>
+              <option value="generations">الأكثر إنشاءً</option>
+            </select>
+          </label>
+        }
+      />
 
       <TableShell
         footer={

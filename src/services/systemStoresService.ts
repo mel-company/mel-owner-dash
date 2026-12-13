@@ -101,6 +101,10 @@ export interface StoresListResponse {
 export interface StoresListParams {
   page?: number;
   limit?: number;
+  /** Store name, subdomain, domain, owner name or phone (server-side). */
+  search?: string;
+  status?: 'active' | 'expired' | 'inactive';
+  planId?: string;
 }
 
 /**

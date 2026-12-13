@@ -17,6 +17,7 @@ import {
   SearchFiltersBar,
   StatCard,
   StatusPill,
+  SwitchField,
   TableShell,
 } from '@/components/dashboard';
 import {
@@ -306,14 +307,8 @@ const DomainHealth = () => {
         onSearchChange={setSearch}
         placeholder="ابحث باسم المتجر أو النطاق"
         filterCount={onlyBroken ? 1 : 0}
-        onFilterClick={toggleOnlyBroken}
-      >
-        {onlyBroken && (
-          <span className="inline-flex h-11 items-center rounded-xl bg-red-50 px-4 text-sm font-medium text-red-500 sm:h-10">
-            المعطلة فقط
-          </span>
-        )}
-      </SearchFiltersBar>
+        filterPanel={<SwitchField label="المعطلة فقط" checked={onlyBroken} onChange={toggleOnlyBroken} />}
+      />
 
       {/* The sweep is cached for a minute, so say when it was taken rather
           than letting a stale table look live. */}

@@ -34,6 +34,7 @@ import {
   SideDrawer,
   StatusPill,
   TableShell,
+  EmptyState,
 } from '@/components/dashboard';
 import { CourierDetailDrawer } from '@/components/dashboard/CourierDetailDrawer';
 import { CourierLogo } from '@/components/dashboard/CourierLogo';
@@ -454,7 +455,7 @@ const DeliveryCompanies = () => {
       />
 
       <TableShell
-        footer={
+        footer={totalPages > 1 && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <span className="text-sm font-medium text-zinc-400">
               عرض {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} -{' '}
@@ -486,7 +487,7 @@ const DeliveryCompanies = () => {
               </button>
             </div>
           </div>
-        }
+        )}
       >
         <div className="px-5 pt-5">
           <SearchFiltersBar
@@ -553,10 +554,8 @@ const DeliveryCompanies = () => {
           <tbody key={`${tab}-${statusFilter}-${page}`} className="divide-y divide-zinc-100">
             {pageRows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-5 py-12 text-center">
-                  <p className="text-sm font-medium text-zinc-400">
-                    لا توجد شركات شحن مطابقة.
-                  </p>
+                <td colSpan={7} className="p-0">
+                  <EmptyState title="لا توجد شركات شحن مطابقة" />
                 </td>
               </tr>
             )}
