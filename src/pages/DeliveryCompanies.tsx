@@ -13,7 +13,6 @@ import {
   ChevronRight,
   MapPinned,
   Pencil,
-  Plus,
   Trash2,
   Truck,
 } from 'lucide-react';
@@ -26,7 +25,6 @@ import {
   LoadingState,
   MenuItem,
   PageHeader,
-  PrimaryActionButton,
   RowMenu,
   SearchFiltersBar,
   Segmented,
@@ -348,12 +346,6 @@ const DeliveryCompanies = () => {
     return options;
   }, [health, unknownCode, formData.code]);
 
-  const openCreateDrawer = () => {
-    setEditingCompany(null);
-    setFormData(defaultForm);
-    setShowDrawer(true);
-  };
-
   const openEditDrawer = (company: DeliveryCompany) => {
     setEditingCompany(company);
     setFormData({
@@ -393,10 +385,9 @@ const DeliveryCompanies = () => {
     event.preventDefault();
     try {
       setError('');
+      // Couriers are fixed integrations: this page edits them, never adds one.
       if (editingCompany) {
         await deliveryCompanyService.updateDeliveryCompany(editingCompany.id, formData);
-      } else {
-        await deliveryCompanyService.createDeliveryCompany(formData);
       }
       closeDrawer();
       void fetchAll();
@@ -431,12 +422,6 @@ const DeliveryCompanies = () => {
         title="شركات الشحن"
         description="إدارة تكامل شركات الشحن ومتابعة الحالة والمفاتيح وطرق الشحن."
         icon={<Truck className="h-6 w-6" />}
-        action={
-          <PrimaryActionButton onClick={openCreateDrawer}>
-            إضافة شركة شحن
-            <Plus className="h-4 w-4" />
-          </PrimaryActionButton>
-        }
       />
 
       {error && <AlertMessage>{error}</AlertMessage>}
@@ -723,7 +708,7 @@ const DeliveryCompanies = () => {
       {showDrawer && (
         <DrawerForm onSubmit={handleSubmit}>
           <SideDrawer
-            title={editingCompany ? 'تعديل شركة الشحن' : 'إضافة شركة شحن'}
+            title="تعديل شركة الشحن"
             icon={<Truck className="h-6 w-6" />}
             onClose={closeDrawer}
             footer={
