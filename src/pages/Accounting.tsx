@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, FileSearch, Store, Wallet, X } from 'lucide-react';
+import { CreditCard, Download, FileSearch, Landmark, Search, Store, Wallet, X } from 'lucide-react';
 import {
   AlertMessage,
   EmptyState,
@@ -329,10 +329,10 @@ const Accounting = () => {
               className={exporting ? 'pointer-events-none opacity-70' : undefined}
             >
               {exporting ? 'جاري التصدير...' : 'تصدير القائمة'}
-              <img src="/accounting/export.svg" alt="" className="h-5 w-5 brightness-0 invert" />
+              <Download className="size-4" strokeWidth={1.75} />
             </PrimaryActionButton>
             {showExportMenu && !exporting && (
-              <div className="absolute left-0 top-full z-20 mt-2 min-w-44 overflow-hidden rounded-2xl border border-zinc-100 bg-white py-1 shadow-xl shadow-zinc-200/80">
+              <div className="absolute left-0 top-full z-20 mt-2 min-w-44 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg shadow-zinc-200/60">
                 <button
                   type="button"
                   onClick={() => handleExport('xlsx')}
@@ -420,7 +420,7 @@ const Accounting = () => {
                 className="h-9 w-full rounded-xl border-0 bg-transparent text-right text-sm outline-none placeholder:text-zinc-400 sm:h-10"
                 dir="rtl"
               />
-              <img src="/accounting/search.svg" alt="" className="h-[18px] w-[18px] shrink-0 opacity-50" />
+              <Search className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
             </div>
           </div>
         </div>
@@ -815,7 +815,7 @@ const PaymentMethodIcon = ({ art }: { art: PaymentMethodArt }) => {
   if (art === 'bank') {
     return (
       <span className="grid h-6 w-10 place-items-center">
-        <img src="/accounting/bank.svg" alt="" className="h-5 w-5" />
+        <Landmark className="size-4 text-zinc-500" strokeWidth={1.75} />
       </span>
     );
   }

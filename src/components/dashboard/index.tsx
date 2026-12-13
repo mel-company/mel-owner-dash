@@ -108,9 +108,28 @@ export const PrimaryActionButton = ({
  * must not borrow that styling, or the next reader cannot tell a measured
  * figure from a described one.
  */
+/** `2,480,000 د.ع`: an amount with the Iraqi dinar after it. */
+const MONEY_RE = /^\s*([-+]?[\d.,]+)\s*(د\.ع|دينار)\s*$/;
+
+/**
+ * A big figure. Money is drawn right to left so the currency sits at the end
+ * of the amount (on its left), small and grey, as an Arabic reader expects;
+ * a plain `dir=ltr` box put it before the number.
+ */
+export const Figure = ({ value }: { value: ReactNode }) => {
+  const m = typeof value === 'string' ? MONEY_RE.exec(value) : null;
+  if (!m) return <>{value}</>;
+  return (
+    <span dir="rtl" className="inline-flex items-baseline gap-1">
+      <span dir="ltr" className="tabular-nums">{m[1]}</span>
+      <span className="text-sm font-normal text-zinc-400">{m[2]}</span>
+    </span>
+  );
+};
+
 /** Text that is not a figure: has a letter in it (Latin or Arabic), or is a link/node. */
 const isWordValue = (value: ReactNode) => {
-  if (typeof value === 'string') return /[A-Za-z\u0600-\u06FF]/.test(value);
+  if (typeof value === 'string') return !MONEY_RE.test(value) && /[A-Za-z\u0600-\u06FF]/.test(value);
   if (typeof value === 'number' || typeof value === 'bigint') return false;
   return value != null && typeof value !== 'boolean';
 };
@@ -131,7 +150,7 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
             numericValue ? 'text-2xl tabular-nums' : 'text-base leading-6 wrap-anywhere',
           )}
         >
-          {value}
+          <Figure value={value} />
         </span>
         {hint != null && hint !== false && (
           <span dir="ltr" className="text-[11px] font-medium tabular-nums text-emerald-600">{hint}</span>
@@ -160,7 +179,7 @@ export const StatStrip = ({
         <div key={item.label} className="-mb-px -me-px min-w-0 border-e border-b border-zinc-100 px-5 py-4 text-start">
           <p className="truncate text-xs text-zinc-500">{item.label}</p>
           <p dir="ltr" className="mt-1.5 truncate text-end text-2xl font-semibold tracking-tight text-ink tabular-nums rtl:text-right">
-            {item.value}
+            <Figure value={item.value} />
           </p>
           {item.sub != null && <p className="mt-1 truncate text-xs text-zinc-400">{item.sub}</p>}
         </div>

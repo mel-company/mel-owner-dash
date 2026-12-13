@@ -19,6 +19,7 @@ import {
   StatusPill,
   TableShell,
   Spinner,
+  Figure,
 } from '@/components/dashboard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -1065,7 +1066,7 @@ const KpiCard = ({
 }) => (
   <div className="rounded-2xl border border-zinc-200/80 bg-white px-5 py-4">
     <p className="text-xs text-zinc-500">{title}</p>
-    <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums" dir="ltr">{value}</p>
+    <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums text-right" dir="ltr"><Figure value={value} /></p>
     {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
   </div>
 );
