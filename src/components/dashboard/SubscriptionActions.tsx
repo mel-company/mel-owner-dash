@@ -310,7 +310,7 @@ export const SubscriptionActions = ({
     <div className="space-y-3">
       {error && <AlertMessage>{error}</AlertMessage>}
       {notice && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
           {notice}
         </div>
       )}
@@ -481,19 +481,19 @@ export const SubscriptionActions = ({
               )}
 
               <div>
-                <span className="mb-2 block text-sm font-bold text-slate-700">
+                <span className="mb-2 block text-sm font-medium text-zinc-700">
                   الفاتورة (اختياري)
                 </span>
                 {invoice ? (
-                  <div className="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 px-4">
-                    <FileText className="h-4 w-4 shrink-0 text-slate-400" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700" dir="ltr">
+                  <div className="flex h-12 items-center gap-2 rounded-2xl border border-zinc-200 px-4">
+                    <FileText className="h-4 w-4 shrink-0 text-zinc-400" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-700" dir="ltr">
                       {invoice.name}
                     </span>
                     <button
                       type="button"
                       onClick={() => setInvoice(null)}
-                      className="text-xs font-bold text-red-600 hover:underline"
+                      className="text-xs font-medium text-red-600 hover:underline"
                     >
                       إزالة
                     </button>
@@ -502,7 +502,7 @@ export const SubscriptionActions = ({
                   <button
                     type="button"
                     onClick={() => invoiceInput.current?.click()}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
                   >
                     <Paperclip className="h-4 w-4" />
                     رفع صورة أو PDF
@@ -517,7 +517,7 @@ export const SubscriptionActions = ({
                 />
               </div>
             </div>
-            <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
               {renewPaid
                 ? 'يُضاف المبلغ إلى صفحة الحسابات كدفعة يدوية.'
                 : 'تجديد بدون دفع: لا يُضاف شيء إلى الحسابات.'}
@@ -590,7 +590,7 @@ const TONES: Record<string, string> = {
   green: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100',
   violet: 'bg-violet-50 text-violet-600 hover:bg-violet-100',
   red: 'bg-red-50 text-red-600 hover:bg-red-100',
-  slate: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+  slate: 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
 };
 
 const ActionButton = ({
@@ -610,7 +610,7 @@ const ActionButton = ({
     type="button"
     onClick={onClick}
     disabled={busy}
-    className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-black transition disabled:opacity-60 ${
+    className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${
       TONES[tone] ?? TONES.slate
     }`}
   >
@@ -758,7 +758,7 @@ export const CreateSubscriptionPanel = ({
       <button
         type="button"
         onClick={() => void openDrawer()}
-        className="inline-flex items-center gap-2 rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-violet-700"
+        className="inline-flex items-center gap-2 rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
       >
         <CalendarClock className="h-4 w-4" />
         إنشاء اشتراك
@@ -817,7 +817,7 @@ export const CreateSubscriptionPanel = ({
                 }
               />
             </div>
-            <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+            <p className="mt-4 rounded-2xl bg-zinc-50 p-4 text-sm font-semibold text-zinc-500">
               هذا الاشتراك يُمنح بدون دفع، ولا يستهلك التجربة المجانية
               للتاجر.
             </p>
@@ -870,31 +870,31 @@ export const ManualRenewalHistory = ({
 
   return (
     <div className="pt-2">
-      <p className="mb-2 text-sm font-bold text-slate-400">سجل التجديد اليدوي</p>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+      <p className="mb-2 text-sm font-medium text-zinc-400">سجل التجديد اليدوي</p>
+      <div className="overflow-x-auto rounded-2xl border border-zinc-200">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th className="px-3 py-2 text-right font-bold">التاريخ</th>
-              <th className="px-3 py-2 text-right font-bold">السبب</th>
-              <th className="px-3 py-2 text-right font-bold">المدة</th>
-              <th className="px-3 py-2 text-left font-bold">المبلغ</th>
-              <th className="px-3 py-2 text-right font-bold">الفاتورة</th>
+            <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
+              <th className="px-3 py-2 text-right font-medium">التاريخ</th>
+              <th className="px-3 py-2 text-right font-medium">السبب</th>
+              <th className="px-3 py-2 text-right font-medium">المدة</th>
+              <th className="px-3 py-2 text-left font-medium">المبلغ</th>
+              <th className="px-3 py-2 text-right font-medium">الفاتورة</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {rows.map((row) => (
-              <tr key={row.id} className="text-slate-700">
+              <tr key={row.id} className="text-zinc-700">
                 <td className="whitespace-nowrap px-3 py-2">
                   {new Date(row.createdAt).toLocaleDateString('en-GB')}
                   {row.byName && (
-                    <div className="text-[11px] text-slate-400">{row.byName}</div>
+                    <div className="text-[11px] text-zinc-400">{row.byName}</div>
                   )}
                 </td>
                 <td className="px-3 py-2">
                   <div className="font-semibold">{manualRenewalReasonLabel(row.reason)}</div>
                   {row.note && (
-                    <div className="max-w-[180px] truncate text-[11px] text-slate-400" title={row.note}>
+                    <div className="max-w-[180px] truncate text-[11px] text-zinc-400" title={row.note}>
                       {row.note}
                     </div>
                   )}
@@ -902,11 +902,11 @@ export const ManualRenewalHistory = ({
                 <td className="whitespace-nowrap px-3 py-2">{row.durationMonths} شهر</td>
                 <td className="whitespace-nowrap px-3 py-2 text-left tabular-nums">
                   {row.paid ? (
-                    <span className="font-bold text-emerald-700">
+                    <span className="font-medium text-emerald-700">
                       {row.amount.toLocaleString()} د.ع
                     </span>
                   ) : (
-                    <span className="text-slate-400">بدون دفع</span>
+                    <span className="text-zinc-400">بدون دفع</span>
                   )}
                 </td>
                 <td className="px-3 py-2">
@@ -915,12 +915,12 @@ export const ManualRenewalHistory = ({
                       href={row.invoice.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-bold text-slate-700 underline"
+                      className="font-medium text-zinc-700 underline"
                     >
                       عرض
                     </a>
                   ) : (
-                    <span className="text-slate-300">—</span>
+                    <span className="text-zinc-300">—</span>
                   )}
                 </td>
               </tr>

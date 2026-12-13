@@ -254,7 +254,7 @@ export default function MapboxMap({
             closeOnClick={false}
           >
             <div className="p-2 text-right" style={{ direction: 'rtl' }}>
-              <h3 className="font-bold text-gray-900 mb-2">
+              <h3 className="font-medium text-gray-900 mb-2">
                 {getItemName(popupInfo.item)}
               </h3>
               <div className="space-y-1 text-sm">

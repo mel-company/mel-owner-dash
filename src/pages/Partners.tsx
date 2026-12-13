@@ -49,10 +49,10 @@ const Partners = () => {
     : ([{ key: 'statements', label: 'الكشوف' }] as const);
 
   return (
-    <div className="page-shell space-y-6 bg-[#f8fafc] text-right" dir="rtl">
-      <PageHeader title="شركاء ميل" description="عمولات المندوبين، كشوف الشهر والدفع." icon={<Handshake className="h-5 w-5" />} />
+    <div className="page-shell text-right" dir="rtl">
+      <PageHeader title="شركاء ميل" description="عمولات المندوبين، كشوف الشهر والدفع." icon={<Handshake />} />
       <Tabs tabs={tabs} value={tab} onChange={(k) => setTab(k as TabKey)} />
-      {tab === 'overview' && <OverviewTab />}
+      {tab === 'overview' && <OverviewTab partners={partners} onOpen={(k) => setTab(k)} />}
       {tab === 'partners' && <PartnersTab />}
       {tab === 'merchants' && <MerchantsTab partners={partners} />}
       {tab === 'entries' && <EntriesTab />}

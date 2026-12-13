@@ -154,8 +154,8 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
 
   if (loading) {
     return (
-      <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-100">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-400">
+      <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-zinc-100">
+        <div className="flex items-center gap-2 text-sm font-medium text-zinc-400">
           <Loader2 className="h-4 w-4 animate-spin" />
           جارٍ قراءة فروع الشحن…
         </div>
@@ -164,14 +164,14 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
   }
 
   return (
-    <div className="rounded-[2rem] bg-white p-6 text-right shadow-sm ring-1 ring-slate-100" dir="rtl">
+    <div className="rounded-[2rem] bg-white p-6 text-right shadow-sm ring-1 ring-zinc-100" dir="rtl">
       <div className="mb-2 flex items-center gap-2">
-        <Truck className="h-5 w-5 text-slate-400" />
-        <h2 className="text-xl font-black text-slate-950">
+        <Truck className="h-5 w-5 text-zinc-400" />
+        <h2 className="text-xl font-semibold text-zinc-950">
           فروع المتجر لدى شركات الشحن
         </h2>
       </div>
-      <p className="mb-5 text-sm font-semibold leading-relaxed text-slate-400">
+      <p className="mb-5 text-sm font-semibold leading-relaxed text-zinc-400">
         تحتفظ المنصة بحساب واحد لدى كل شركة، وهذا المتجر فرع ضمنه. بعض الشركات
         ترفض الشحن حتى يُسجَّل الفرع — ويظهر الرفض عند أول طلب حقيقي.
       </p>
@@ -193,14 +193,14 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
           return (
             <div
               key={entry.courierCode}
-              className="rounded-3xl bg-slate-50/70 p-5 ring-1 ring-slate-100"
+              className="rounded-3xl bg-zinc-50/70 p-5 ring-1 ring-zinc-100"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-black text-slate-950">
+                  <p className="font-semibold text-zinc-950">
                     {entry.displayName}
                   </p>
-                  <p className="text-xs font-semibold text-slate-400" dir="ltr">
+                  <p className="text-xs font-semibold text-zinc-400" dir="ltr">
                     {entry.courierCode}
                   </p>
                 </div>
@@ -217,7 +217,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
               </div>
 
               {!entry.accountReady && entry.accountMissing.length > 0 && (
-                <p className="mt-3 flex items-center gap-2 text-xs font-black text-orange-600">
+                <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-orange-600">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   ترفض هذه الشركة الشحن حتى يُسجَّل:{' '}
                   <span dir="ltr">{entry.accountMissing.join('، ')}</span>
@@ -228,7 +228,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                 /* Modon and Al-Waseet: nothing for an operator to provision.
                    The only identity they take is the merchant's own login,
                    and that is the merchant's to supply. */
-                <div className="mt-4 space-y-2 text-xs font-semibold text-slate-500">
+                <div className="mt-4 space-y-2 text-xs font-semibold text-zinc-500">
                   {/* The vendor's own reason, from the catalogue — so the
                       server and this screen cannot disagree about why there
                       is no form here. */}
@@ -241,7 +241,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                       the form at all, and these two couriers have no other
                       way to file parcels under the merchant's own name. */}
                   {entry.acceptsMerchantCredentials && !entry.canStoreCredentials && (
-                    <p className="flex items-center gap-2 font-black text-orange-600">
+                    <p className="flex items-center gap-2 font-semibold text-orange-600">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       ربط حساب التاجر معطّل — CREDENTIALS_ENCRYPTION_KEY غير
                       مضبوط في بيئة الخادم.
@@ -260,7 +260,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                           )}
                         </>
                       ) : (
-                        <span className="text-slate-400">
+                        <span className="text-zinc-400">
                           لم يسجّل التاجر حسابه الخاص — تُستخدم بيانات المنصة.
                         </span>
                       )}
@@ -270,7 +270,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
               ) : (
                 <>
                   {entry.branchNoteAr && (
-                    <p className="mt-3 text-xs font-semibold leading-relaxed text-slate-500">
+                    <p className="mt-3 text-xs font-semibold leading-relaxed text-zinc-500">
                       {entry.branchNoteAr}
                     </p>
                   )}
@@ -281,7 +281,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
 
                       return (
                         <div key={field}>
-                          <label className="mb-1.5 block text-xs font-black text-slate-600">
+                          <label className="mb-1.5 block text-xs font-semibold text-zinc-600">
                             {copy?.label ?? field}
                             {required && (
                               <span className="text-red-500"> *</span>
@@ -297,10 +297,10 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                               )
                             }
                             dir="ltr"
-                            className="h-12 w-full rounded-2xl border border-slate-100 bg-white px-4 text-sm font-semibold text-slate-700 outline-none focus:border-violet-300"
+                            className="h-12 w-full rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-semibold text-zinc-700 outline-none focus:border-violet-300"
                           />
                           {copy?.hint && (
-                            <p className="mt-1.5 text-xs font-semibold text-slate-400">
+                            <p className="mt-1.5 text-xs font-semibold text-zinc-400">
                               {copy.hint}
                             </p>
                           )}
@@ -310,7 +310,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-4">
-                    <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <label className="flex items-center gap-2 text-xs font-medium text-zinc-600">
                       <input
                         type="checkbox"
                         checked={draft?.active ?? true}
@@ -321,7 +321,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                             event.target.checked,
                           )
                         }
-                        className="h-4 w-4 rounded border-slate-300"
+                        className="h-4 w-4 rounded border-zinc-300"
                       />
                       {/* Off keeps the ids but stops using them, which for
                           Prime and Boxy means the store cannot ship. */}
@@ -330,7 +330,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
 
                     <div className="flex items-center gap-3">
                       {saved === entry.courierCode && saving === null && (
-                        <span className="flex items-center gap-1 text-xs font-bold text-emerald-600">
+                        <span className="flex items-center gap-1 text-xs font-medium text-emerald-600">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           تم الحفظ
                         </span>
@@ -339,7 +339,7 @@ export const StoreCourierAccounts = ({ storeId }: { storeId: string }) => {
                         type="button"
                         onClick={() => save(entry)}
                         disabled={saving !== null}
-                        className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 text-xs font-black text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                        className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
                       >
                         {saving === entry.courierCode && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

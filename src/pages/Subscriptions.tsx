@@ -147,13 +147,13 @@ const Subscriptions = () => {
   if (loading && rows.length === 0) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="الاشتراكات"
         description={
           <>
             هناك{' '}
-            <span className="font-black text-violet-600">{stats.all} اشتراك</span>{' '}
+            <span className="font-semibold text-violet-600">{stats.all} اشتراك</span>{' '}
             على المنصة
           </>
         }
@@ -239,7 +239,7 @@ const Subscriptions = () => {
       >
         <table className="w-full min-w-[900px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+            <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">المتجر</th>
               <th className="px-5 py-5 text-right">الخطة</th>
               <th className="px-5 py-5 text-right">الحالة</th>
@@ -247,18 +247,18 @@ const Subscriptions = () => {
               <th className="px-5 py-5 text-right">إجراء</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {visibleRows.map((row) => {
               const termIsPast = new Date(row.end_at).getTime() <= Date.now();
               return (
                 <tr
                   key={row.id}
-                  className="align-top text-sm text-slate-700 transition hover:bg-slate-50/70"
+                  className="align-top text-sm text-zinc-700 transition hover:bg-zinc-50/70"
                 >
-                  <td className="px-5 py-4 font-black text-slate-950">
+                  <td className="px-5 py-4 font-semibold text-zinc-950">
                     {row.store?.name || '—'}
                   </td>
-                  <td className="px-5 py-4 font-semibold text-slate-600">
+                  <td className="px-5 py-4 font-semibold text-zinc-600">
                     {row.plan?.name || '—'}
                   </td>
                   <td className="px-5 py-4">
@@ -266,13 +266,13 @@ const Subscriptions = () => {
                       {subscriptionStatusLabel(row.status)}
                     </StatusPill>
                   </td>
-                  <td className="px-5 py-4 font-semibold text-slate-600">
+                  <td className="px-5 py-4 font-semibold text-zinc-600">
                     <div className="flex flex-col gap-1">
                       <span>{formatDate(row.end_at)}</span>
                       {/* The state the risk panel could not see: the term has
                           passed and nothing has retired the row. */}
                       {termIsPast && row.status === 'ACTIVE' && (
-                        <span className="text-xs font-black text-orange-500">
+                        <span className="text-xs font-semibold text-orange-500">
                           انتهت المدة ولم تُرحّل بعد
                         </span>
                       )}

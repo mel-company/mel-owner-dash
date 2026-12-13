@@ -88,10 +88,10 @@ const CopyLink = ({ code }: { code: string }) => {
         window.setTimeout(() => setCopied(false), 1500);
       }}
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-bold transition',
+        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition',
         copied
           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white',
+          : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:bg-white',
       )}
       aria-label="نسخ الرابط"
     >
@@ -106,10 +106,10 @@ const Conversion = ({ stats }: { stats: SalesStats }) => {
   const pct = stats.accounts ? Math.round((stats.paid / stats.accounts) * 100) : 0;
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
+      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-100">
         <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs font-bold tabular-nums text-slate-500">{pct}%</span>
+      <span className="text-xs font-medium tabular-nums text-zinc-500">{pct}%</span>
     </div>
   );
 };
@@ -124,11 +124,11 @@ const Summary = ({ members }: { members: SalesMember[] }) => {
     { label: 'المبلغ', value: money(sum('revenue')), green: true },
   ];
   return (
-    <div className="flex flex-wrap divide-x divide-x-reverse divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+    <div className="flex flex-wrap divide-x divide-x-reverse divide-zinc-100 rounded-2xl border border-zinc-200 bg-white">
       {items.map((item) => (
         <div key={item.label} className="min-w-[110px] flex-1 px-5 py-3">
-          <p className="text-xs font-bold text-slate-500">{item.label}</p>
-          <p className={cn('mt-0.5 text-lg font-black tabular-nums', item.green ? 'text-emerald-600' : 'text-slate-900')}>{item.value}</p>
+          <p className="text-xs font-medium text-zinc-500">{item.label}</p>
+          <p className={cn('mt-0.5 text-lg font-semibold tabular-nums', item.green ? 'text-emerald-600' : 'text-zinc-900')}>{item.value}</p>
         </div>
       ))}
     </div>
@@ -276,7 +276,7 @@ const SalesTeam = () => {
   if (loading) return <LoadingState />;
 
   return (
-    <div className="page-shell space-y-6 bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell space-y-6 text-right" dir="rtl">
       <PageHeader
         title="فريق المبيعات"
         description="رابط دعوة لكل عضو، وكل حساب يسجّل منه يُحسب له."
@@ -286,7 +286,7 @@ const SalesTeam = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="flex w-full gap-1 rounded-2xl border border-slate-200 bg-white p-1 sm:w-fit" role="tablist">
+      <div className="flex w-full gap-1 rounded-2xl border border-zinc-200 bg-white p-1 sm:w-fit" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -295,8 +295,8 @@ const SalesTeam = () => {
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cn(
-              'h-9 flex-1 rounded-xl px-5 text-sm font-black transition sm:flex-none',
-              tab === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+              'h-9 flex-1 rounded-xl px-5 text-sm font-semibold transition sm:flex-none',
+              tab === t.key ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800',
             )}
           >
             {t.label}
@@ -319,7 +319,7 @@ const SalesTeam = () => {
         ) : (
           <table className="w-full min-w-[900px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-xs text-slate-600">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-xs text-zinc-600">
                 <th className="px-5 py-4 text-right">العضو</th>
                 <th className="px-5 py-4 text-right">الرابط</th>
                 <th className="px-5 py-4 text-right">حسابات</th>
@@ -331,26 +331,26 @@ const SalesTeam = () => {
                 <th className="px-5 py-4 text-right">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {members.map((member) => (
-                <tr key={member.id} className={cn('text-sm text-slate-700 hover:bg-slate-50/70', !member.active && 'text-slate-400')}>
+                <tr key={member.id} className={cn('text-sm text-zinc-700 hover:bg-zinc-50/70', !member.active && 'text-zinc-400')}>
                   <td className="px-5 py-3" data-card="title">
                     <button type="button" onClick={() => void openAccounts(member)} className={cn('flex items-center gap-3 text-right', !member.active && 'opacity-50')}>
                       <UserAvatar team seed={member.id} className="size-9" />
                       <span>
-                        <span className="block font-black text-slate-950 hover:underline">{member.name}</span>
-                        {member.phone && <span className="block text-xs text-slate-500" dir="ltr">{formatPhone(member.phone)}</span>}
+                        <span className="block font-semibold text-zinc-950 hover:underline">{member.name}</span>
+                        {member.phone && <span className="block text-xs text-zinc-500" dir="ltr">{formatPhone(member.phone)}</span>}
                       </span>
                     </button>
                   </td>
                   <td className="px-5 py-3">
                     <CopyLink code={member.code} />
                   </td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.accounts)}</td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.withStore)}</td>
-                  <td className="px-5 py-3 font-bold tabular-nums">{fmt(member.stats.paid)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.accounts)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.withStore)}</td>
+                  <td className="px-5 py-3 font-medium tabular-nums">{fmt(member.stats.paid)}</td>
                   <td className="px-5 py-3"><Conversion stats={member.stats} /></td>
-                  <td className={cn('px-5 py-3 font-bold tabular-nums', member.stats.revenue > 0 ? 'text-emerald-600' : 'text-slate-400')}>
+                  <td className={cn('px-5 py-3 font-medium tabular-nums', member.stats.revenue > 0 ? 'text-emerald-600' : 'text-zinc-400')}>
                     {member.stats.revenue > 0 ? money(member.stats.revenue) : '—'}
                   </td>
                   <td className="px-5 py-3">
@@ -388,27 +388,27 @@ const SalesTeam = () => {
             <CopyLink code={viewing.code} />
           </div>
           {accounts === null ? (
-            <p className="py-8 text-center text-sm text-slate-400">جاري التحميل…</p>
+            <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
           ) : accounts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">لم يسجّل أحد من هذا الرابط بعد</p>
+            <p className="py-8 text-center text-sm text-zinc-400">لم يسجّل أحد من هذا الرابط بعد</p>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-100">
+            <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-100">
               {accounts.map((account) => {
                 const store = account.stores[0];
                 return (
                   <li key={account.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                     <UserAvatar seed={account.id} className="size-9" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-black text-slate-900">{account.name || formatPhone(account.phone)}</p>
+                      <p className="truncate font-semibold text-zinc-900">{account.name || formatPhone(account.phone)}</p>
                       {store ? (
-                        <Link to={`/dashboard/stores/${store.id}`} className="block truncate text-xs text-slate-500 hover:underline">
+                        <Link to={`/dashboard/stores/${store.id}`} className="block truncate text-xs text-zinc-500 hover:underline">
                           {store.name || store.subdomain}
                         </Link>
                       ) : (
-                        <p className="text-xs text-slate-400">بدون متجر</p>
+                        <p className="text-xs text-zinc-400">بدون متجر</p>
                       )}
                     </div>
-                    <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', account.paid > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}>
+                    <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', account.paid > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500')}>
                       {account.paid > 0 ? money(account.paid) : 'لم يدفع'}
                     </span>
                   </li>
@@ -438,7 +438,7 @@ const SalesTeam = () => {
                   placeholder={editing ? undefined : 'تلقائي'}
                   onChange={(value) => setForm((f) => ({ ...f, code: value }))}
                 />
-                <p className="mt-2 text-xs text-slate-500" dir="ltr">{salesLink(form.code.trim().toLowerCase() || '…')}</p>
+                <p className="mt-2 text-xs text-zinc-500" dir="ltr">{salesLink(form.code.trim().toLowerCase() || '…')}</p>
               </div>
               <FormField
                 label="الراتب الشهري (د.ع)"
@@ -464,7 +464,7 @@ const SalesTeam = () => {
                     onChange={(value) => setForm((f) => ({ ...f, renewalPercent: value }))}
                   />
                 </div>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-zinc-500">
                   من سعر الباقة: عند إنشاء المتجر (حتى مع الفترة المجانية)، ثم عند أول تجديد مدفوع فقط.
                 </p>
               </div>

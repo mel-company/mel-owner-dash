@@ -11,7 +11,7 @@ const OPEN: CommissionStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED'];
 /** Ledger lines, with the owner's approve / reject on open ones. */
 export const EntriesTable = ({ entries, showPartner, canDecide, onChanged }: { entries: Entry[]; showPartner?: boolean; canDecide: boolean; onChanged: () => void }) => {
   const [deciding, setDeciding] = useState<{ entry: Entry; decision: 'APPROVED' | 'REJECTED' } | null>(null);
-  if (!entries.length) return <p className="py-8 text-center text-sm text-slate-400">لا توجد حركات</p>;
+  if (!entries.length) return <p className="py-8 text-center text-sm text-zinc-400">لا توجد حركات</p>;
   return (
     <>
       <table className="w-full min-w-[720px] text-sm">
@@ -24,15 +24,15 @@ export const EntriesTable = ({ entries, showPartner, canDecide, onChanged }: { e
           <Th>ملاحظة</Th>
           {canDecide && <Th />}
         </HeadRow>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-zinc-100">
           {entries.map((e) => (
-            <tr key={e.id} className="text-slate-700">
-              <Td className="tabular-nums text-slate-500">{day(e.effectiveAt)}</Td>
+            <tr key={e.id} className="text-zinc-700">
+              <Td className="tabular-nums text-zinc-500">{day(e.effectiveAt)}</Td>
               {showPartner && <Td>{e.partner?.name}</Td>}
               <Td>{KIND_LABEL[e.kind]}</Td>
-              <Td className={e.amount < 0 ? 'font-bold tabular-nums text-rose-600' : 'font-bold tabular-nums'}>{money(e.amount)}</Td>
+              <Td className={e.amount < 0 ? 'font-medium tabular-nums text-rose-600' : 'font-medium tabular-nums'}>{money(e.amount)}</Td>
               <Td><Pill tone={statusTone(e.status)}>{STATUS_LABEL[e.status]}</Pill></Td>
-              <Td className="max-w-[240px] truncate text-xs text-slate-500">{e.note ?? (e.snapshot?.reason as string) ?? (e.snapshot?.planName as string) ?? ''}</Td>
+              <Td className="max-w-[240px] truncate text-xs text-zinc-500">{e.note ?? (e.snapshot?.reason as string) ?? (e.snapshot?.planName as string) ?? ''}</Td>
               {canDecide && (
                 <Td>
                   {OPEN.includes(e.status) && !e.statementId && (
@@ -63,7 +63,7 @@ export const EntriesTable = ({ entries, showPartner, canDecide, onChanged }: { e
             onChanged();
           }}
         >
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-zinc-600">
             {KIND_LABEL[deciding.entry.kind]} · {money(deciding.entry.amount)}. قرارك يتقدّم على القواعد التلقائية.
           </p>
         </ReasonForm>

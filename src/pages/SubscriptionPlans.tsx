@@ -310,10 +310,10 @@ const SubscriptionPlans = () => {
   if (loading) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="باقات الاشتراك"
-        description={<>هناك <span className="font-black text-violet-600">{plans.length} باقة</span> و <span className="font-black text-violet-600">{subscriptionTotal} اشتراك</span></>}
+        description={<>هناك <span className="font-semibold text-violet-600">{plans.length} باقة</span> و <span className="font-semibold text-violet-600">{subscriptionTotal} اشتراك</span></>}
         icon={<Crown className="h-6 w-6" />}
         action={<PrimaryActionButton onClick={openCreateDrawer}>إضافة باقة<Plus className="h-4 w-4" /></PrimaryActionButton>}
       />
@@ -341,11 +341,11 @@ const SubscriptionPlans = () => {
           grid. It shows the latest page only; the full list lives on its own
           screen. */}
       <div className="flex items-center justify-between gap-3 pt-2">
-        <h2 className="text-lg font-black text-slate-950">أحدث الاشتراكات</h2>
+        <h2 className="text-lg font-semibold text-zinc-950">أحدث الاشتراكات</h2>
         <button
           type="button"
           onClick={() => navigate('/dashboard/subscriptions')}
-          className="rounded-xl bg-violet-50 px-4 py-2 text-sm font-black text-violet-600"
+          className="rounded-xl bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-600"
         >
           عرض الكل
         </button>
@@ -354,20 +354,20 @@ const SubscriptionPlans = () => {
       <TableShell>
         <table className="w-full min-w-[640px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+            <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">المتجر</th>
               <th className="px-5 py-5 text-right">الخطة</th>
               <th className="px-5 py-5 text-right">الحالة</th>
               <th className="px-5 py-5 text-right">إجراء</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {subscriptions.map((sub) => (
-              <tr key={sub.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
+              <tr key={sub.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                 {/* `.name`, not `renderText(sub.store)` — that only printed the
                     right thing by accident, via renderText's object fallback. */}
-                <td className="px-5 py-4 font-black text-slate-950">{sub.store?.name || '—'}</td>
-                <td className="px-5 py-4 font-semibold text-slate-600">{sub.plan?.name || '—'}</td>
+                <td className="px-5 py-4 font-semibold text-zinc-950">{sub.store?.name || '—'}</td>
+                <td className="px-5 py-4 font-semibold text-zinc-600">{sub.plan?.name || '—'}</td>
                 <td className="px-5 py-4">
                   <StatusPill tone={subscriptionStatusTone(sub.status)}>
                     {subscriptionStatusLabel(sub.status)}
@@ -378,7 +378,7 @@ const SubscriptionPlans = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/dashboard/stores/${sub.storeId}`)}
-                    className="rounded-xl bg-violet-50 px-4 py-2 text-sm font-black text-violet-600"
+                    className="rounded-xl bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-600"
                   >
                     عرض
                   </button>
@@ -387,7 +387,7 @@ const SubscriptionPlans = () => {
             ))}
             {subscriptions.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-10 text-center font-bold text-slate-400">لا توجد اشتراكات</td>
+                <td colSpan={4} className="px-5 py-10 text-center font-medium text-zinc-400">لا توجد اشتراكات</td>
               </tr>
             )}
           </tbody>
@@ -407,7 +407,7 @@ const SubscriptionPlans = () => {
                 sit on the first tab, so a hidden tab never blocks saving.
                 Sticky, on a white band, so the tabs stay in reach on a long tab. */}
             <div className="sticky top-0 z-10 bg-white pb-5">
-              <div role="tablist" className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1">
+              <div role="tablist" className="flex gap-1 overflow-x-auto rounded-2xl bg-zinc-100 p-1">
                 {PLAN_FORM_TABS.map((tab) => (
                   <button
                     key={tab.key}
@@ -415,8 +415,8 @@ const SubscriptionPlans = () => {
                     role="tab"
                     aria-selected={formTab === tab.key}
                     onClick={() => setFormTab(tab.key)}
-                    className={`shrink-0 rounded-xl px-4 py-2 text-sm font-black transition ${
-                      formTab === tab.key ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                    className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                      formTab === tab.key ? 'bg-white text-blue-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-800'
                     }`}
                   >
                     {tab.label}
@@ -505,7 +505,7 @@ const SubscriptionPlans = () => {
                   value={formData.yearly_discount_percent}
                   onChange={(value) => setFormData((current) => ({ ...current, yearly_discount_percent: Number(value) }))}
                 />
-                <p className="md:col-span-2 text-xs font-semibold text-slate-500">
+                <p className="md:col-span-2 text-xs font-semibold text-zinc-500">
                   {`3 أشهر: ${periodPrice(formData.monthly_price, 3, formData.quarterly_discount_percent).toLocaleString('en-US')} د.ع · سنة: ${periodPrice(formData.monthly_price, 12, formData.yearly_discount_percent).toLocaleString('en-US')} د.ع`}
                 </p>
               </div>
@@ -513,7 +513,7 @@ const SubscriptionPlans = () => {
 
             {formTab === 'limits' && (
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <p className="md:col-span-2 text-xs font-semibold text-slate-500">اترك الحقل فارغاً ليكون بلا حدود.</p>
+                <p className="md:col-span-2 text-xs font-semibold text-zinc-500">اترك الحقل فارغاً ليكون بلا حدود.</p>
                 {LIMIT_FIELDS.map((field) => (
                   <FormField
                     key={field.key}
@@ -622,7 +622,7 @@ const SubscriptionPlans = () => {
           confirmLabel="حذف الباقة"
           onClose={() => setPlanToDelete(null)}
           onConfirm={handleDeletePlan}
-          preview={<div className="rounded-3xl bg-white p-6 shadow-sm"><Crown className="mx-auto mb-4 h-12 w-12 text-red-500" /><p className="text-xl font-black text-slate-950">{renderText(planToDelete.name)}</p></div>}
+          preview={<div className="rounded-3xl bg-white p-6 shadow-sm"><Crown className="mx-auto mb-4 h-12 w-12 text-red-500" /><p className="text-xl font-semibold text-zinc-950">{renderText(planToDelete.name)}</p></div>}
         />
       )}
     </div>
@@ -703,7 +703,7 @@ const CardLinesEditor = ({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold text-slate-400">
+      <p className="text-xs font-semibold text-zinc-400">
         السطور الأساسية مأخوذة من حدود ومزايا الباقة. اكتب {'{n}'} مكان الرقم ليبقى مطابقاً للباقة.
       </p>
       <ul className="space-y-2">
@@ -724,21 +724,21 @@ const CardLinesEditor = ({
         type="button"
         onClick={addCustom}
         disabled={custom.length >= MAX_CUSTOM_LINES}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 text-sm font-black text-blue-600 transition hover:bg-blue-50 disabled:opacity-40"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:opacity-40"
       >
         <Plus className="h-4 w-4" />
         إضافة سطر
       </button>
       {removed.length > 0 && (
-        <div className="rounded-xl bg-slate-50 p-3">
-          <p className="mb-2 text-xs font-black text-slate-500">سطور محذوفة</p>
+        <div className="rounded-xl bg-zinc-50 p-3">
+          <p className="mb-2 text-xs font-semibold text-zinc-500">سطور محذوفة</p>
           <div className="flex flex-wrap gap-2">
             {removed.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => setLine(item.key, { hidden: false })}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-600 ring-1 ring-slate-200 transition hover:text-blue-600 hover:ring-blue-300"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 transition hover:text-blue-600 hover:ring-blue-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {item.text}
@@ -769,14 +769,14 @@ const CardLineRow = ({
   onHidden: (hidden: boolean) => void;
 }) => {
   const missing = missingPlaceholders(item);
-  const iconButton = 'grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30';
+  const iconButton = 'grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-30';
   return (
-    <li className={`rounded-xl border p-3 ${item.hidden ? 'border-dashed border-slate-200 bg-slate-50 opacity-60' : 'border-slate-200 bg-white'}`}>
+    <li className={`rounded-xl border p-3 ${item.hidden ? 'border-dashed border-zinc-200 bg-zinc-50 opacity-60' : 'border-zinc-200 bg-white'}`}>
       <div className="mb-2 flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-xs font-black text-slate-500">
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-500">
           {item.title}
-          {item.hidden && <span className="ms-2 rounded-md bg-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">مخفي</span>}
-          {item.custom && <span className="ms-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-600">نص فقط</span>}
+          {item.hidden && <span className="ms-2 rounded-md bg-zinc-200 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500">مخفي</span>}
+          {item.custom && <span className="ms-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-600">نص فقط</span>}
         </span>
         <button type="button" className={iconButton} disabled={first} onClick={() => onMove(-1)} aria-label="للأعلى"><ArrowUp className="h-4 w-4" /></button>
         <button type="button" className={iconButton} disabled={last} onClick={() => onMove(1)} aria-label="للأسفل"><ArrowDown className="h-4 w-4" /></button>
@@ -802,13 +802,13 @@ const CardLineRow = ({
         maxLength={120}
         placeholder={item.custom ? 'مثال: دعم فني عبر واتساب' : undefined}
         autoFocus={item.custom && !item.template}
-        className={`h-10 w-full rounded-lg border bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-blue-400 ${missing.length ? 'border-red-300' : 'border-slate-200'}`}
+        className={`h-10 w-full rounded-lg border bg-white px-3 text-sm font-semibold text-zinc-700 outline-none focus:border-blue-400 ${missing.length ? 'border-red-300' : 'border-zinc-200'}`}
       />
       {missing.length ? (
-        <p className="mt-1.5 text-xs font-bold text-red-500">أضف {missing.join(' و')} ليظهر رقم الباقة</p>
+        <p className="mt-1.5 text-xs font-medium text-red-500">أضف {missing.join(' و')} ليظهر رقم الباقة</p>
       ) : (
         item.text !== item.template && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
             <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
             {item.text}
           </p>
@@ -826,20 +826,20 @@ const CardLineRow = ({
  * right-aligned — most visible on a plan with a short name.
  */
 const PlanCard = ({ plan, onEdit, onDelete }: { plan: Plan; onEdit: (plan: Plan) => void; onDelete: (plan: Plan) => void }) => (
-  <div className="flex h-full flex-col rounded-[1.7rem] bg-white p-6 text-right shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
+  <div className="flex h-full flex-col rounded-[1.7rem] bg-white p-6 text-right shadow-sm ring-1 ring-zinc-100 transition hover:-translate-y-1 hover:shadow-lg">
     <div className="mb-5 flex items-start gap-3">
       <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600">
         <Crown className="h-6 w-6" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="min-w-0 truncate text-xl font-black text-slate-950">{renderText(plan.name)}</h2>
+          <h2 className="min-w-0 truncate text-xl font-semibold text-zinc-950">{renderText(plan.name)}</h2>
           {plan.most_popular && (
-            <span className="shrink-0 rounded-full bg-violet-600 px-3 py-1 text-xs font-black text-white">الأكثر شيوعاً</span>
+            <span className="shrink-0 rounded-full bg-violet-600 px-3 py-1 text-xs font-semibold text-white">الأكثر شيوعاً</span>
           )}
         </div>
         {renderText(plan.description) ? (
-          <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-400">{renderText(plan.description)}</p>
+          <p className="mt-1 line-clamp-2 text-sm font-semibold text-zinc-400">{renderText(plan.description)}</p>
         ) : null}
         {/* The list now includes disabled and free plans, because the one screen
             that can re-enable a plan was reading a feed that hid it. That makes
@@ -854,38 +854,38 @@ const PlanCard = ({ plan, onEdit, onDelete }: { plan: Plan; onEdit: (plan: Plan)
         </div>
       </div>
     </div>
-    <div className="mb-5 rounded-3xl bg-slate-50 p-4">
-      <p className="text-sm font-bold text-slate-400">السعر الشهري</p>
-      <p className="mt-1 text-3xl font-black text-slate-950">{plan.monthly_price?.toLocaleString('en-US') || 0} <span className="text-sm text-slate-500">د.ع</span></p>
-      <p className="mt-3 text-sm font-bold text-slate-400">
-        السنوي: <span className="text-slate-700">{plan.yearly_price?.toLocaleString('en-US') || 0} د.ع</span>
+    <div className="mb-5 rounded-3xl bg-zinc-50 p-4">
+      <p className="text-sm font-medium text-zinc-400">السعر الشهري</p>
+      <p className="mt-1 text-3xl font-semibold text-zinc-950">{plan.monthly_price?.toLocaleString('en-US') || 0} <span className="text-sm text-zinc-500">د.ع</span></p>
+      <p className="mt-3 text-sm font-medium text-zinc-400">
+        السنوي: <span className="text-zinc-700">{plan.yearly_price?.toLocaleString('en-US') || 0} د.ع</span>
         {plan.yearly_discount_percent ? ` (خصم ${plan.yearly_discount_percent}%)` : ''}
         {plan.quarterly_discount_percent ? ` · 3 أشهر: خصم ${plan.quarterly_discount_percent}%` : ''}
       </p>
       {(plan.promo_enabled ?? true) && promoText(plan) ? (
-        <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-xs font-black text-amber-700">
+        <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
           {`عرض المشتركين الجدد: ${promoText(plan)}`}
         </p>
       ) : null}
     </div>
     <div className="mb-5 flex flex-wrap gap-2">
       {LIMIT_FIELDS.map((field) => (
-        <span key={field.key} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+        <span key={field.key} className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
           {limitText(plan[field.key as LimitKey], field.short)}
         </span>
       ))}
       {plan.ai_store_trial ? (
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">{`تجربة ${plan.ai_store_trial} توليد متجر`}</span>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{`تجربة ${plan.ai_store_trial} توليد متجر`}</span>
       ) : null}
       {plan.ai_editor_trial ? (
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">{`تجربة ${plan.ai_editor_trial} رسائل للمساعد`}</span>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{`تجربة ${plan.ai_editor_trial} رسائل للمساعد`}</span>
       ) : null}
-      {plan.has_social_pixels ? <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">بكسلات الإعلانات</span> : null}
-      {plan.has_custom_domain ? <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">نطاق خاص</span> : null}
+      {plan.has_social_pixels ? <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">بكسلات الإعلانات</span> : null}
+      {plan.has_custom_domain ? <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">نطاق خاص</span> : null}
     </div>
     <ul className="space-y-3">
       {(plan.card_lines ?? cardLines(plan, undefined)).slice(0, 6).map((line, index) => (
-        <li key={index} className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+        <li key={index} className="flex items-center gap-2 text-sm font-semibold text-zinc-600">
           <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" />
           <span className="min-w-0">{line}</span>
         </li>
@@ -894,7 +894,7 @@ const PlanCard = ({ plan, onEdit, onDelete }: { plan: Plan; onEdit: (plan: Plan)
     {/* `mt-auto`: cards in a row stretch to the tallest, so the buttons line up
         along the bottom instead of floating under a short feature list. */}
     <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 pt-6">
-      <button type="button" onClick={() => onEdit(plan)} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-black text-white">
+      <button type="button" onClick={() => onEdit(plan)} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white">
         <Pencil className="h-4 w-4" />
         إدارة الباقة
       </button>
@@ -952,15 +952,15 @@ const EditorCreditValue = () => {
   };
 
   return (
-    <div className="rounded-[1.7rem] bg-white p-6 text-right shadow-sm ring-1 ring-slate-100">
+    <div className="rounded-[1.7rem] bg-white p-6 text-right shadow-sm ring-1 ring-zinc-100">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-black text-slate-950">قيمة رصيد مساعد المحرر</h2>
-          <p className="mt-1 text-sm font-semibold text-slate-500">
+          <h2 className="text-lg font-semibold text-zinc-950">قيمة رصيد مساعد المحرر</h2>
+          <p className="mt-1 text-sm font-semibold text-zinc-500">
             كل رسالة للمساعد تُخصم حسب تكلفتها الفعلية. الرصيد الواحد يساوي هذا المبلغ من تكلفة النموذج بالدولار.
           </p>
         </div>
-        <label className="flex flex-col gap-1 text-sm font-bold text-slate-600">
+        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-600">
           دولار لكل رصيد
           <input
             type="number"
@@ -968,7 +968,7 @@ const EditorCreditValue = () => {
             min="0.001"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            className="h-12 w-36 rounded-2xl border border-slate-200 px-4 text-left font-black text-slate-950"
+            className="h-12 w-36 rounded-2xl border border-zinc-200 px-4 text-left font-semibold text-zinc-950"
             dir="ltr"
           />
         </label>
@@ -976,32 +976,32 @@ const EditorCreditValue = () => {
           type="button"
           onClick={save}
           disabled={!valid || saving || parsed === pricing.usdPerCredit}
-          className="h-12 rounded-2xl bg-blue-600 px-6 font-black text-white disabled:opacity-40"
+          className="h-12 rounded-2xl bg-blue-600 px-6 font-semibold text-white disabled:opacity-40"
         >
           {saving ? 'جارٍ الحفظ…' : 'حفظ'}
         </button>
       </div>
       <table className="mt-5 w-full text-sm">
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-zinc-100">
           <tr>
-            <td className="py-2 font-semibold text-slate-500">رسائل آخر 30 يوماً</td>
-            <td className="py-2 font-black text-slate-950">{pricing.last30Days.turns.toLocaleString('en-US')}</td>
+            <td className="py-2 font-semibold text-zinc-500">رسائل آخر 30 يوماً</td>
+            <td className="py-2 font-semibold text-zinc-950">{pricing.last30Days.turns.toLocaleString('en-US')}</td>
           </tr>
           <tr>
-            <td className="py-2 font-semibold text-slate-500">متوسط تكلفة الرسالة</td>
-            <td className="py-2 font-black text-slate-950" dir="ltr">${pricing.last30Days.avgCostUsd.toFixed(4)}</td>
+            <td className="py-2 font-semibold text-zinc-500">متوسط تكلفة الرسالة</td>
+            <td className="py-2 font-semibold text-zinc-950" dir="ltr">${pricing.last30Days.avgCostUsd.toFixed(4)}</td>
           </tr>
           <tr>
-            <td className="py-2 font-semibold text-slate-500">متوسط الخصم لكل رسالة بهذه القيمة</td>
-            <td className="py-2 font-black text-slate-950">{avgAtValue ? `${avgAtValue} رصيد` : '—'}</td>
+            <td className="py-2 font-semibold text-zinc-500">متوسط الخصم لكل رسالة بهذه القيمة</td>
+            <td className="py-2 font-semibold text-zinc-950">{avgAtValue ? `${avgAtValue} رصيد` : '—'}</td>
           </tr>
           <tr>
-            <td className="py-2 font-semibold text-slate-500">القيمة الافتراضية</td>
-            <td className="py-2 font-black text-slate-950" dir="ltr">${pricing.defaultUsdPerCredit}</td>
+            <td className="py-2 font-semibold text-zinc-500">القيمة الافتراضية</td>
+            <td className="py-2 font-semibold text-zinc-950" dir="ltr">${pricing.defaultUsdPerCredit}</td>
           </tr>
         </tbody>
       </table>
-      {message && <p className="mt-3 text-sm font-bold text-slate-500">{message}</p>}
+      {message && <p className="mt-3 text-sm font-medium text-zinc-500">{message}</p>}
     </div>
   );
 };

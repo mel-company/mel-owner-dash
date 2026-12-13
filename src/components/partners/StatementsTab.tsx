@@ -112,7 +112,7 @@ export const StatementsTab = () => {
           <PrimaryActionButton onClick={() => void run(() => partnersService.closeMonth(month))}>إغلاق {monthLabel(month)}</PrimaryActionButton>
         )}
       </div>
-      <p className="text-xs text-slate-500">يُغلق الشهر تلقائياً الساعة 12:30 فجر يوم 1. الإغلاق اليدوي لا يكرر كشفاً موجوداً.</p>
+      <p className="text-xs text-zinc-500">يُغلق الشهر تلقائياً الساعة 12:30 فجر يوم 1. الإغلاق اليدوي لا يكرر كشفاً موجوداً.</p>
       {error && <AlertMessage>{error}</AlertMessage>}
       {rows && rows.length > 0 && (
         <SummaryStrip
@@ -126,7 +126,7 @@ export const StatementsTab = () => {
       )}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>
+          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
           <EmptyState title="لا توجد كشوف لهذا الشهر" />
         ) : (
@@ -142,28 +142,28 @@ export const StatementsTab = () => {
               <Th>الدفع</Th>
               <Th />
             </HeadRow>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((s) => {
                 const earned = s.signup + s.subscription + s.adjustmentsUp + s.bonuses + Math.max(0, s.adminAdjustments);
                 const minus = s.adjustmentsDown + s.refunds + Math.min(0, s.adminAdjustments);
                 return (
-                  <tr key={s.id} className="text-slate-700 hover:bg-slate-50/70">
+                  <tr key={s.id} className="text-zinc-700 hover:bg-zinc-50/70">
                     <Td>
                       <button type="button" onClick={() => setDetail(s)} className="text-right">
-                        <span className="block font-black text-slate-950 hover:underline">{s.partner.name}</span>
-                        <span className="block text-xs text-slate-500" dir="ltr">{s.partner.publicId}</span>
+                        <span className="block font-semibold text-zinc-950 hover:underline">{s.partner.name}</span>
+                        <span className="block text-xs text-zinc-500" dir="ltr">{s.partner.publicId}</span>
                       </button>
                     </Td>
                     <Td className="tabular-nums">{s.salary ? money(s.salary) : '—'}</Td>
                     <Td className="tabular-nums">{earned ? money(earned) : '—'}</Td>
                     <Td className="tabular-nums text-rose-600">{minus ? money(minus) : '—'}</Td>
-                    <Td className="tabular-nums text-slate-500">{s.carriedIn ? money(s.carriedIn) : '—'}</Td>
-                    <Td className="font-black tabular-nums">{money(s.total)}</Td>
+                    <Td className="tabular-nums text-zinc-500">{s.carriedIn ? money(s.carriedIn) : '—'}</Td>
+                    <Td className="font-semibold tabular-nums">{money(s.total)}</Td>
                     <Td>
                       <Pill tone={tone(s.status)}>{STATEMENT_LABEL[s.status]}</Pill>
                       {s.final && <span className="mr-1"><Pill tone="grey">نهائي</Pill></span>}
                     </Td>
-                    <Td className="text-xs text-slate-500">
+                    <Td className="text-xs text-zinc-500">
                       {s.status === 'PAID' ? (s.reference ?? '') : !s.partner.identityVerifiedAt && s.status !== 'CARRIED_OVER' ? <span className="text-rose-600">الهوية غير متحقق منها</span> : (s.partner.payoutAccount ?? '')}
                     </Td>
                     <Td>
@@ -206,20 +206,20 @@ export const StatementsTab = () => {
 
       {detail && (
         <SideDrawer title={detail.partner.name} subtitle={`${monthLabel(detail.month)} · ${STATEMENT_LABEL[detail.status]}`} icon={<FileText className="h-6 w-6" />} maxWidth="max-w-md" onClose={() => setDetail(null)}>
-          <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-100 text-sm">
+          <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-100 text-sm">
             {LINES.filter((l) => detail[l.key]).map((l) => (
               <li key={l.key} className="flex justify-between px-4 py-2.5">
-                <span className="text-slate-600">{l.label}</span>
-                <span className="font-bold tabular-nums">{money(detail[l.key] as number)}</span>
+                <span className="text-zinc-600">{l.label}</span>
+                <span className="font-medium tabular-nums">{money(detail[l.key] as number)}</span>
               </li>
             ))}
-            <li className="flex justify-between bg-slate-50 px-4 py-3">
-              <span className="font-black">الصافي</span>
-              <span className="font-black tabular-nums">{money(detail.total)}</span>
+            <li className="flex justify-between bg-zinc-50 px-4 py-3">
+              <span className="font-semibold">الصافي</span>
+              <span className="font-semibold tabular-nums">{money(detail.total)}</span>
             </li>
           </ul>
-          {detail.lateCount > 0 && <p className="mt-3 text-xs text-slate-500">{detail.lateCount} حركة اعتُمدت بعد إغلاق شهرها وأضيفت هنا.</p>}
-          {detail.status === 'CARRIED_OVER' && <p className="mt-3 text-xs text-slate-500">أقل من الحد الأدنى، يُرحّل للشهر القادم.</p>}
+          {detail.lateCount > 0 && <p className="mt-3 text-xs text-zinc-500">{detail.lateCount} حركة اعتُمدت بعد إغلاق شهرها وأضيفت هنا.</p>}
+          {detail.status === 'CARRIED_OVER' && <p className="mt-3 text-xs text-zinc-500">أقل من الحد الأدنى، يُرحّل للشهر القادم.</p>}
           {detail.failureNote && <p className="mt-3 text-xs text-rose-600">{detail.failureNote}</p>}
         </SideDrawer>
       )}
@@ -235,14 +235,14 @@ export const StatementsTab = () => {
             footer={<DrawerFooter onCancel={() => setPaying(null)} submitLabel="تم الدفع" />}
           >
             <div className="grid grid-cols-1 gap-5">
-              <p className="text-sm text-slate-600">
-                الحساب: <span dir="ltr" className="font-bold">{paying.partner.payoutAccount ?? '—'}</span>
+              <p className="text-sm text-zinc-600">
+                الحساب: <span dir="ltr" className="font-medium">{paying.partner.payoutAccount ?? '—'}</span>
               </p>
               <SelectField label="طريقة الدفع" value={method} options={METHODS} onChange={setMethod} />
               <FormField label="رقم الحوالة" value={reference} required onChange={setReference} />
               <div>
                 <input ref={fileInput} type="file" accept={RECEIPT_ACCEPT} className="hidden" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} />
-                <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50">
+                <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-dashed border-zinc-300 px-4 text-sm font-medium text-zinc-600 hover:bg-zinc-50">
                   <Paperclip className="h-4 w-4" />
                   {receipt ? receipt.name : 'إرفاق الإيصال'}
                 </button>

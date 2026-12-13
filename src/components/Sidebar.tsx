@@ -1,6 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ImageUp, LogOut } from 'lucide-react';
+import {
+  ChevronDown,
+  Code,
+  Coins,
+  CreditCard,
+  Crown,
+  Globe,
+  Handshake,
+  Headset,
+  ImageUp,
+  Infinity as InfinityIcon,
+  LayoutGrid,
+  LogOut,
+  ReceiptText,
+  Repeat,
+  Route,
+  Sparkles,
+  Store,
+  Truck,
+  Users,
+  UsersRound,
+  type LucideProps,
+} from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
 import { AvatarPickerDialog } from '@/components/AvatarPickerDialog';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,55 +34,57 @@ import { cn } from '@/lib/utils';
 type AppMenuItem = {
   path: string;
   label: string;
-  icon: string;
+  icon: ComponentType<LucideProps>;
   roles: Array<'owner' | 'employee' | 'support' | 'developer' | 'accountant'>;
   section: 'system' | 'user';
   badge?: string;
   dynamicBadge?: 'support-unread';
-  flipIcon?: boolean;
 };
 
-/** Tabs: ادارة النظام + ادوات المستخدم (Figma) */
 const menuItems: AppMenuItem[] = [
-  { path: '/dashboard', label: 'لوحة التحكم', icon: '/sidebar/icon-dashboard.svg', roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
-  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: '/sidebar/icon-journey.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/partners', label: 'شركاء ميل', icon: '/sidebar/icon-employees.svg', roles: ['owner', 'accountant'], section: 'system' },
-  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: '/sidebar/icon-employees.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: '/sidebar/icon-accounting.svg', roles: ['owner', 'employee'], section: 'system', flipIcon: true },
-  { path: '/dashboard/financial-ai', label: 'مالية الذكاء الاصطناعي', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: '/sidebar/icon-financial-ai.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: '/sidebar/icon-payments.svg', roles: ['owner'], section: 'system' },
-  { path: '/dashboard/stores', label: 'أدارة المتجر', icon: '/sidebar/icon-stores.svg', roles: ['owner', 'employee'], section: 'user' },
-  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: '/sidebar/icon-delivery.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: '/sidebar/icon-plans.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: '/sidebar/icon-plans.svg', roles: ['owner'], section: 'user' },
-  { path: '/dashboard/support', label: 'الدعم الفني', icon: '/sidebar/icon-support.svg', roles: ['support', 'owner', 'developer'], section: 'user', dynamicBadge: 'support-unread' },
-  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: '/sidebar/icon-developer.svg', roles: ['owner', 'developer'], section: 'system' },
-  { path: '/dashboard/developer', label: 'مطور النظام', icon: '/sidebar/icon-developer.svg', roles: ['developer'], section: 'user' },
+  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutGrid, roles: ['owner', 'employee', 'support', 'developer'], section: 'system' },
+  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, roles: ['owner', 'accountant'], section: 'system' },
+  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/employees', label: 'ادارة الموظفين', icon: Users, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: ReceiptText, roles: ['owner', 'employee'], section: 'system' },
+  { path: '/dashboard/financial-ai', label: 'مالية الذكاء الاصطناعي', icon: Coins, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: Sparkles, roles: ['owner', 'developer'], section: 'system' },
+  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCard, roles: ['owner'], section: 'system' },
+  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, roles: ['owner', 'developer'], section: 'system' },
+  { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, roles: ['owner', 'employee'], section: 'user' },
+  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: Crown, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, roles: ['owner'], section: 'user' },
+  { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, roles: ['support', 'owner', 'developer'], section: 'user', dynamicBadge: 'support-unread' },
+  { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, roles: ['developer'], section: 'user' },
 ];
 
+/**
+ * Warid ops style: the rail is transparent on the zinc-50 ground, items are
+ * quiet zinc text, and the active one sits on a white pill that glides
+ * between items rather than jumping.
+ */
 const AppSidebar = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const { state, toggleSidebar, isMobile, setOpenMobile, openMobile } = useShadcnSidebar();
+  const { isMobile, setOpenMobile, openMobile } = useShadcnSidebar();
   const { unreadTotal } = useSupportUnread();
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
 
-  const collapsed = !isMobile && state === 'collapsed';
   const mobileOpen = isMobile && openMobile;
 
   useEffect(() => {
     if (!menuOpen) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     document.addEventListener('mousedown', onPointerDown);
     return () => document.removeEventListener('mousedown', onPointerDown);
@@ -78,28 +102,31 @@ const AppSidebar = () => {
     }
   };
 
-  const items = menuItems.filter((item) =>
-    item.roles.includes(user?.role as AppMenuItem['roles'][number])
-  );
+  const items = menuItems.filter((item) => item.roles.includes(user?.role as AppMenuItem['roles'][number]));
   const systemItems = items.filter((i) => i.section === 'system');
   const userItems = items.filter((i) => i.section === 'user');
 
   const getBadge = (item: AppMenuItem) => {
-    if (item.dynamicBadge === 'support-unread' && unreadTotal > 0) {
-      return unreadTotal > 99 ? '99+' : `+${unreadTotal}`;
-    }
+    if (item.dynamicBadge === 'support-unread' && unreadTotal > 0) return unreadTotal > 99 ? '99+' : String(unreadTotal);
     return item.badge;
   };
-  const roleLabel = ({
-    owner: 'مدير النظام',
-    employee: 'موظف',
-    support: 'دعم فني',
-    developer: 'مطور النظام',
-  } as Record<string, string>)[user?.role || 'owner'] || 'مدير النظام';
+  const roleLabel =
+    ({ owner: 'مدير النظام', employee: 'موظف', support: 'دعم فني', developer: 'مطور النظام', accountant: 'محاسب' } as Record<string, string>)[
+      user?.role || 'owner'
+    ] || 'مدير النظام';
 
+  const isActive = (path: string) => (path === '/dashboard' ? location.pathname === path : location.pathname.startsWith(path));
 
-  const isActive = (path: string) =>
-    path === '/dashboard' ? location.pathname === path : location.pathname.startsWith(path);
+  // Measure the active item so the white pill can glide to it.
+  useLayoutEffect(() => {
+    const root = navRef.current;
+    const active = root?.querySelector<HTMLElement>('[data-active="true"]');
+    if (!root || !active) {
+      setPill(null);
+      return;
+    }
+    setPill({ top: active.offsetTop, height: active.offsetHeight });
+  }, [location.pathname, mobileOpen, items.length]);
 
   const onNav = () => {
     if (isMobile) setOpenMobile(false);
@@ -108,232 +135,97 @@ const AppSidebar = () => {
   const renderNavItem = (item: AppMenuItem) => {
     const active = isActive(item.path);
     const badge = getBadge(item);
-
-    if (collapsed) {
-      return (
-        <Link
-          key={item.path}
-          to={item.path}
-          onClick={onNav}
-          title={item.label}
-          className={cn(
-            'relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[18px] transition',
-            active && 'bg-[#7d26f7]'
-          )}
-        >
-          {active && (
-            <>
-              <img src="/sidebar/glow-a.svg" alt="" className="pointer-events-none absolute -bottom-4 right-[-20px] size-[120px] max-w-none" />
-              <img src="/sidebar/glow-b.svg" alt="" className="pointer-events-none absolute -right-6 -top-2 size-[120px] max-w-none" />
-            </>
-          )}
-          <span className="relative size-6">
-            <img
-              src={item.icon}
-              alt=""
-              width={24}
-              height={24}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active && 'brightness-0 invert')}
-            />
-          </span>
-          {badge && (
-            <span className="absolute left-1/2 top-[38px] z-10 flex h-4 min-w-[26px] -translate-x-1/2 items-center justify-center rounded-full bg-[#ff0808] px-1.5 text-[12px] font-bold leading-none text-white shadow-[0_0_12.5px_rgba(255,8,8,0.25)]">
-              {badge}
-            </span>
-          )}
-        </Link>
-      );
-    }
-
-    // RTL: أيقونة + نص يمين، الشارة يسار
+    const Icon = item.icon;
     return (
       <Link
         key={item.path}
         to={item.path}
         onClick={onNav}
+        data-active={active}
         className={cn(
-          'relative flex h-12 w-full shrink-0 items-center justify-between overflow-hidden rounded-[14px] px-3.5 py-3 transition',
-          active ? 'bg-[#7d26f7]' : 'hover:bg-slate-50'
+          'relative z-10 flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors',
+          active ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-900',
         )}
       >
-        {active && (
-          <>
-            <img src="/sidebar/glow-a.svg" alt="" className="pointer-events-none absolute -bottom-[17px] right-[141px] size-[245px] max-w-none" />
-            <img src="/sidebar/glow-b.svg" alt="" className="pointer-events-none absolute -right-10 -top-1.5 size-[245px] max-w-none" />
-          </>
-        )}
-
-        <span className="relative z-10 flex items-center gap-2.5">
-          <span className="relative size-6 shrink-0">
-            <img
-              src={item.icon}
-              alt=""
-              width={24}
-              height={24}
-              className={cn('absolute inset-0 size-full', item.flipIcon && '-scale-x-100 rotate-180', active && 'brightness-0 invert')}
-            />
-          </span>
-          <span
-            className={cn(
-              'whitespace-nowrap text-right text-[16px] leading-[18px]',
-              active ? 'font-bold text-white' : 'font-normal text-[#3b4656]'
-            )}
-          >
-            {item.label}
-          </span>
-        </span>
-
-        {badge ? (
-          <span className="relative z-10 flex h-4 items-center justify-center rounded-full bg-[#ff0808] px-1.5 text-[12px] font-bold leading-none text-white shadow-[0_0_12.5px_rgba(255,8,8,0.25)]">
+        <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+        <span className="truncate">{item.label}</span>
+        {badge && (
+          <span className="ms-auto min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white tabular-nums">
             {badge}
           </span>
-        ) : (
-          <span className="w-0" aria-hidden />
         )}
       </Link>
     );
   };
 
   const panel = (
-    <aside
-      className={cn(
-        'flex h-full flex-col items-center overflow-hidden bg-white p-4',
-        collapsed ? 'w-[92px]' : 'w-[min(100vw,277px)] sm:w-[277px]'
-      )}
-    >
-      <div className={cn('flex min-h-0 w-full flex-1 flex-col gap-[18px]', !collapsed && 'w-[239px]')}>
-        <div className="flex min-h-0 flex-1 flex-col gap-9">
-          {/* RTL: الشعار يمين، زر الطي يسار */}
-          <div
-            className={cn(
-              'flex shrink-0 overflow-hidden rounded-[20px] bg-linear-to-r from-[#f4f9fd] to-[#ebf6ff]',
-              collapsed ? 'flex-col items-center gap-6 px-3 py-2' : 'items-center justify-between px-3 py-2'
-            )}
-          >
-            <Link to="/dashboard" onClick={onNav} className="flex items-center gap-2.5" aria-label="mel.iq">
-              <span className="flex size-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_0_25px_rgba(125,38,247,0.25)] ring-1 ring-[#ebf6ff]">
-                <BrandLogo variant="mark" imageClassName="h-7 w-7" />
-              </span>
-              {!collapsed && (
-                <div className="flex flex-col items-end gap-0.5 text-right">
-                  <p className="text-sm font-bold leading-none text-[#04111c]" dir="ltr">mel.iq</p>
-                  <p className="text-xs font-light text-[#6c809d]">نظام إدارة المتاجر</p>
-                </div>
-              )}
-            </Link>
+    <aside className="flex h-full w-[min(100vw,224px)] flex-col bg-zinc-50 px-3 py-4 md:w-56 md:bg-transparent md:px-2 md:py-2">
+      <Link to="/dashboard" onClick={onNav} className="mb-5 flex items-center gap-2 px-3" aria-label="mel.iq">
+        <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200/80">
+          <BrandLogo variant="mark" imageClassName="h-4.5 w-4.5" />
+        </span>
+        <span className="text-[15px] font-semibold text-ink" dir="ltr">mel.iq</span>
+        <span className="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white" dir="ltr">
+          Admin
+        </span>
+      </Link>
 
+      <div ref={navRef} className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {pill && (
+          <span
+            aria-hidden
+            className="absolute inset-x-0 rounded-xl bg-white shadow-sm ring-1 ring-zinc-200/70 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ top: pill.top, height: pill.height }}
+          />
+        )}
+        {systemItems.length > 0 && <nav className="flex flex-col gap-0.5">{systemItems.map(renderNavItem)}</nav>}
+        {userItems.length > 0 && (
+          <>
+            <p className="relative z-10 mt-5 mb-1 px-3 text-[11px] font-medium text-zinc-400">المتاجر والاشتراكات</p>
+            <nav className="flex flex-col gap-0.5">{userItems.map(renderNavItem)}</nav>
+          </>
+        )}
+      </div>
+
+      <div ref={menuRef} className="relative mt-3 border-t border-zinc-200/80 pt-3">
+        {menuOpen && (
+          <div className="absolute inset-x-0 bottom-[calc(100%+6px)] z-20 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg">
             <button
               type="button"
-              onClick={() => (isMobile ? setOpenMobile(false) : toggleSidebar())}
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#6c809d] transition-colors hover:bg-white/70"
-              aria-label={collapsed ? 'فتح القائمة' : 'إغلاق القائمة'}
+              onClick={() => {
+                setMenuOpen(false);
+                setAvatarOpen(true);
+              }}
+              className="flex w-full items-center gap-2 px-3 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50"
             >
-              <ChevronLeft
-                className={cn(
-                  'size-5 transition-transform duration-200',
-                  // Sidebar is on the right: expanded → point right to collapse; collapsed → point left to open
-                  !collapsed && 'rotate-180',
-                )}
-                strokeWidth={1.75}
-              />
+              <ImageUp className="size-4" strokeWidth={1.75} />
+              تغيير الصورة
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="flex w-full items-center gap-2 px-3 py-2 text-[13px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-40"
+            >
+              <LogOut className="size-4 rtl:-scale-x-100" strokeWidth={1.75} />
+              {loggingOut ? 'جاري الخروج...' : 'تسجيل الخروج'}
             </button>
           </div>
-
-          {/* Nav sections */}
-          <div className="flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {systemItems.length > 0 && (
-              <div className={cn('flex flex-col gap-2', collapsed ? 'items-center px-1.5' : 'items-end px-1.5')}>
-                {!collapsed && (
-                  <p className="w-full px-1 text-right text-sm font-normal leading-[18px] text-[#6c809d]">ادارة النظام</p>
-                )}
-                <nav className={cn('flex w-full flex-col gap-3', collapsed && 'items-center')}>
-                  {systemItems.map(renderNavItem)}
-                </nav>
-              </div>
-            )}
-
-            {userItems.length > 0 && (
-              <div className={cn('flex flex-col gap-2', collapsed ? 'items-center px-1.5' : 'items-end px-1.5')}>
-                {!collapsed && (
-                  <div className="flex w-full items-center gap-4 px-1">
-                    <p className="shrink-0 text-right text-sm font-normal leading-[18px] text-[#6c809d]">ادوات المستخدم</p>
-                    <img src="/sidebar/divider.svg" alt="" className="h-px min-w-0 flex-1" />
-                  </div>
-                )}
-                <nav className={cn('flex flex-col gap-3', collapsed ? 'w-12 items-center' : 'w-full')}>
-                  {userItems.map(renderNavItem)}
-                </nav>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* User card + logout */}
-        <div ref={menuRef} className="relative w-full shrink-0">
-          {menuOpen && (
-            <div
-              className={cn(
-                'absolute bottom-[calc(100%+10px)] z-20 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-100',
-                collapsed ? 'left-1/2 w-44 -translate-x-1/2' : 'inset-x-0'
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setAvatarOpen(true);
-                }}
-                className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-              >
-                <span>تغيير الصورة</span>
-                <ImageUp className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-60"
-              >
-                <span>{loggingOut ? 'جاري الخروج...' : 'تسجيل الخروج'}</span>
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label="قائمة الحساب"
-            className={cn(
-              'flex items-center justify-center px-3 py-2 transition',
-              collapsed ? 'w-[60px] rounded-[22px]' : 'w-full rounded-[22px]',
-              menuOpen && 'ring-2 ring-white/40'
-            )}
-            style={{ backgroundImage: 'linear-gradient(199deg, rgb(182, 87, 255) 24%, rgb(0, 191, 255) 76%)' }}
-          >
-            {collapsed ? (
-              <UserThumb seed={user?.id} src={user?.avatar} />
-            ) : (
-              <div className="flex w-full flex-1 items-center justify-between gap-[7px]">
-                <UserThumb seed={user?.id} src={user?.avatar} />
-                <div className="flex min-w-0 flex-1 items-center justify-between">
-                  <div className="flex flex-col items-end gap-0.5 text-right text-xs text-white">
-                    <p className="font-bold">{user?.name || 'مستخدم'}</p>
-                    <p className="font-normal">{roleLabel}</p>
-                  </div>
-                  <img
-                    src="/sidebar/chevron.svg"
-                    alt=""
-                    width={19}
-                    height={19}
-                    className={cn('transition', menuOpen ? 'scale-y-100' : '-scale-y-100')}
-                  />
-                </div>
-              </div>
-            )}
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-label="قائمة الحساب"
+          className={cn('flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-start transition hover:bg-zinc-100', menuOpen && 'bg-zinc-100')}
+        >
+          <UserAvatar team seed={user?.id} src={user?.avatar} className="size-8" />
+          <span className="min-w-0 flex-1">
+            <bdi className="block truncate text-[13px] font-medium text-ink">{user?.name || 'مستخدم'}</bdi>
+            <span className="block truncate text-xs text-zinc-500">{user?.email ? <span dir="ltr">{user.email}</span> : roleLabel}</span>
+          </span>
+          <ChevronDown className={cn('size-4 shrink-0 text-zinc-400 transition', menuOpen && 'rotate-180')} strokeWidth={1.75} />
+        </button>
       </div>
     </aside>
   );
@@ -341,33 +233,16 @@ const AppSidebar = () => {
   return (
     <>
       {avatarOpen && <AvatarPickerDialog onClose={() => setAvatarOpen(false)} />}
-      <div
-        className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-[92px]' : 'w-[277px]')}
-        aria-hidden
-      />
-
-      <div className="fixed inset-y-0 right-0 z-30 hidden h-svh md:block">{panel}</div>
-
+      <div className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] shrink-0 md:block">{panel}</div>
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/45 transition-opacity"
-            aria-label="إغلاق القائمة"
-            onClick={() => setOpenMobile(false)}
-          />
-          <div className="absolute inset-y-0 right-0 h-full animate-in slide-in-from-right duration-200 shadow-2xl">
-            {panel}
-          </div>
+          <button type="button" className="absolute inset-0 bg-zinc-900/30 backdrop-blur-[2px]" aria-label="إغلاق القائمة" onClick={() => setOpenMobile(false)} />
+          <div className="absolute inset-y-0 right-0 h-full shadow-2xl animate-in slide-in-from-right duration-200">{panel}</div>
         </div>
       )}
     </>
   );
 };
-
-const UserThumb = ({ seed, src }: { seed?: string; src?: string | null }) => (
-  <UserAvatar team seed={seed} src={src} className="size-11 ring-2 ring-white/60" />
-);
 
 export default AppSidebar;
 export { SidebarProvider };

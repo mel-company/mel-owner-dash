@@ -59,7 +59,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>
+          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
           <EmptyState title="لا يوجد تجار بعد" />
         ) : (
@@ -75,24 +75,24 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
               <Th>العمولة</Th>
               <Th />
             </HeadRow>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((m) => {
                 const st = stateOf(m);
                 return (
-                  <tr key={m.id} className="text-slate-700 hover:bg-slate-50/70">
+                  <tr key={m.id} className="text-zinc-700 hover:bg-zinc-50/70">
                     <Td>
                       <button type="button" onClick={() => void openEntries(m)} className="text-right">
-                        <span className="block font-black text-slate-950 hover:underline">{m.store?.name || m.user.name || m.user.phone}</span>
-                        <span className="block text-xs text-slate-500">{m.policy}{m.activationException ? ' · استثناء تفعيل' : ''}</span>
+                        <span className="block font-semibold text-zinc-950 hover:underline">{m.store?.name || m.user.name || m.user.phone}</span>
+                        <span className="block text-xs text-zinc-500">{m.policy}{m.activationException ? ' · استثناء تفعيل' : ''}</span>
                       </button>
                     </Td>
                     <Td>{m.owner.name}</Td>
-                    <Td className="tabular-nums text-slate-500">{day(m.registeredAt)}</Td>
+                    <Td className="tabular-nums text-zinc-500">{day(m.registeredAt)}</Td>
                     <Td><Pill tone={st.tone}>{st.label}</Pill></Td>
                     <Td>{m.store?.subscription?.plan?.name ?? '—'}</Td>
-                    <Td className="tabular-nums text-slate-500">{day(m.trialEndsAt)}</Td>
-                    <Td className="tabular-nums text-slate-500">{day(m.eligibilityEndsAt)}</Td>
-                    <Td className="font-bold tabular-nums">{sumOf(m) ? money(sumOf(m)) : '—'}</Td>
+                    <Td className="tabular-nums text-zinc-500">{day(m.trialEndsAt)}</Td>
+                    <Td className="tabular-nums text-zinc-500">{day(m.eligibilityEndsAt)}</Td>
+                    <Td className="font-medium tabular-nums">{sumOf(m) ? money(sumOf(m)) : '—'}</Td>
                     <Td>
                       <RowMenu label="خيارات">
                         {(close) => (
@@ -125,7 +125,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
       {viewing && (
         <SideDrawer title={viewing.store?.name || viewing.user.name || 'تاجر'} subtitle={`${viewing.owner.name} · ${viewing.policy}`} icon={<Store className="h-6 w-6" />} maxWidth="max-w-3xl" onClose={() => setViewing(null)}>
           {entries === null ? (
-            <p className="py-8 text-center text-sm text-slate-400">جاري التحميل…</p>
+            <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
           ) : (
             <EntriesTable entries={entries} canDecide onChanged={() => void openEntries(viewing)} />
           )}
@@ -143,7 +143,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
           }}
         >
           <SelectField label="إلى" value={moveTo} required options={[{ value: '', label: 'اختر' }, ...partners.filter((p) => p.id !== action.m.owner.id).map((p) => ({ value: p.id, label: p.name }))]} onChange={setMoveTo} />
-          <p className="text-xs text-slate-500">الحركات المكتوبة سابقاً تبقى للشريك الأول.</p>
+          <p className="text-xs text-zinc-500">الحركات المكتوبة سابقاً تبقى للشريك الأول.</p>
         </ReasonForm>
       )}
       {action?.kind === 'extend' && (
@@ -156,7 +156,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
             await load();
           }}
         >
-          <p className="text-sm text-slate-600">تنتهي حالياً في {day(action.m.eligibilityEndsAt)}.</p>
+          <p className="text-sm text-zinc-600">تنتهي حالياً في {day(action.m.eligibilityEndsAt)}.</p>
           <FormField label="آخر يوم جديد" type="date" value={until} required onChange={setUntil} />
         </ReasonForm>
       )}

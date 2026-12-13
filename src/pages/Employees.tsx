@@ -279,10 +279,10 @@ const Employees = () => {
   if (loading && employees.length === 0) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="ادارة الموظفين"
-        description={<>هناك <span className="font-black text-violet-600">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
+        description={<>هناك <span className="font-semibold text-violet-600">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
         icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" />}
         action={(
           <PrimaryActionButton onClick={openCreateDrawer}>
@@ -311,19 +311,19 @@ const Employees = () => {
           tone="amber"
           hint={null}
         />
-        <div className="flex min-h-[72px] items-center justify-between gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.04)] ring-1 ring-slate-100 sm:col-span-2 sm:min-h-[78px] sm:gap-4 sm:rounded-[1.45rem] sm:px-5 sm:py-4 xl:col-span-1">
+        <div className="flex min-h-[72px] items-center justify-between gap-3 rounded-[1.25rem] bg-white px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.04)] ring-1 ring-zinc-100 sm:col-span-2 sm:min-h-[78px] sm:gap-4 sm:rounded-[1.45rem] sm:px-5 sm:py-4 xl:col-span-1">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-500 shadow-lg shadow-emerald-100 sm:h-12 sm:w-12">
             <UserRound className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div className="min-w-0 flex-1 text-right">
-            <p className="text-xs font-black text-slate-700 sm:text-sm">أعداد الموظفين حسب دور</p>
+            <p className="text-xs font-semibold text-zinc-700 sm:text-sm">أعداد الموظفين حسب دور</p>
             <div className="mt-2 flex flex-wrap items-center justify-end gap-2 sm:gap-3" dir="ltr">
               <RoleCount label="دعم فني" value={roleCounts.support} className="text-pink-500" />
-              <span className="hidden h-2 w-px bg-slate-200 sm:block" />
+              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
               <RoleCount label="مطور" value={roleCounts.developer} className="text-emerald-500" />
-              <span className="hidden h-2 w-px bg-slate-200 sm:block" />
+              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
               <RoleCount label="المالك" value={roleCounts.owner} className="text-amber-500" />
-              <span className="hidden h-2 w-px bg-slate-200 sm:block" />
+              <span className="hidden h-2 w-px bg-zinc-200 sm:block" />
               <RoleCount label="موظف" value={roleCounts.employee} className="text-sky-500" />
             </div>
           </div>
@@ -331,7 +331,7 @@ const Employees = () => {
       </div>
 
       <div className="toolbar-row">
-        <h2 className="text-lg font-black text-slate-900 sm:text-xl">
+        <h2 className="text-lg font-semibold text-zinc-900 sm:text-xl">
           {search || filterCount > 0 ? 'نتائج البحث والفلاتر' : 'جميع الموظفين'}
         </h2>
 
@@ -356,7 +356,7 @@ const Employees = () => {
           </button>
 
           <div className="search-chip" dir="ltr">
-            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-bold text-cyan-500 sm:h-10 sm:px-5">
+            <button type="button" className="h-9 shrink-0 rounded-xl bg-cyan-50 px-4 text-sm font-medium text-cyan-500 sm:h-10 sm:px-5">
               البحث
             </button>
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
@@ -367,7 +367,7 @@ const Employees = () => {
                   setPage(1);
                 }}
                 placeholder="ابحث عن الموظفين"
-                className="h-9 w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm font-semibold outline-none placeholder:text-slate-400 sm:h-10"
+                className="h-9 w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm font-semibold outline-none placeholder:text-zinc-400 sm:h-10"
                 dir="rtl"
               />
             </div>
@@ -397,7 +397,7 @@ const Employees = () => {
         ) : (
           <table className="w-full min-w-[960px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                 <th className="px-5 py-5 text-right">اسم الموظف</th>
                 <th className="px-5 py-5 text-right">رقم الهاتف</th>
                 <th className="px-5 py-5 text-right">تاريخ الاضافة</th>
@@ -406,25 +406,25 @@ const Employees = () => {
                 <th className="px-5 py-5 text-right">العمليات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {visibleEmployees.map((employee, index) => {
                 const active = isActive(employee);
                 const roleMeta = getRoleMeta(employee.role);
                 return (
-                  <tr key={employee.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
+                  <tr key={employee.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-semibold text-slate-500">
+                        <span className="text-xs font-semibold text-zinc-500">
                           {String((currentPage - 1) * pageSize + index + 1).padStart(2, '0')}
                         </span>
                         <UserAvatar team seed={employee.id} src={employee.avatar} className="size-9" />
-                        <span className="font-black text-slate-950">{employee.name}</span>
+                        <span className="font-semibold text-zinc-950">{employee.name}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-4 font-semibold text-slate-600" dir="ltr">
+                    <td className="px-5 py-4 font-semibold text-zinc-600" dir="ltr">
                       {formatPhone(employee.phone)}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{formatDisplayDate(employee.createdAt)}</td>
+                    <td className="px-5 py-4 text-zinc-600">{formatDisplayDate(employee.createdAt)}</td>
                     <td className="px-5 py-4">
                       <StatusPill tone={roleMeta.tone}>{roleMeta.label}</StatusPill>
                     </td>
@@ -436,7 +436,7 @@ const Employees = () => {
                         <button
                           type="button"
                           onClick={() => openEditDrawer(employee)}
-                          className="text-slate-400 transition hover:text-blue-500"
+                          className="text-zinc-400 transition hover:text-blue-500"
                           aria-label="تعديل"
                         >
                           <Pencil className="h-4 w-4" />
@@ -492,28 +492,28 @@ const Employees = () => {
               />
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-bold text-slate-700">البريد الالكتروني</label>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-500">أختياري</span>
+                  <label className="text-sm font-medium text-zinc-700">البريد الالكتروني</label>
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-500">أختياري</span>
                 </div>
                 <input
                   type="email"
                   value={formData.email}
                   placeholder="Faisal@alphabet.com"
                   onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
-                  className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+                  className="h-12 w-full rounded-2xl border border-zinc-200 bg-white px-4 text-sm font-semibold outline-none placeholder:text-zinc-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">رقم الهاتف</label>
-                <div className="flex h-12 items-center rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
-                  <span className="ml-3 flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1 text-sm font-bold text-slate-500">
+                <label className="mb-2 block text-sm font-medium text-zinc-700">رقم الهاتف</label>
+                <div className="flex h-12 items-center rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+                  <span className="ml-3 flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
                     🇮🇶 +964
                   </span>
                   <input
                     value={formData.phone}
                     placeholder="771 345 1330"
                     onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-                    className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
+                    className="h-full flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-zinc-400"
                   />
                 </div>
               </div>
@@ -536,7 +536,7 @@ const Employees = () => {
                 </>
               )}
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">حالة الحساب</label>
+                <label className="mb-2 block text-sm font-medium text-zinc-700">حالة الحساب</label>
                 <button
                   type="button"
                   onClick={() => setFormData((current) => ({
@@ -544,8 +544,8 @@ const Employees = () => {
                     status: current.status === 'active' ? 'inactive' : 'active',
                   }))}
                   className={cn(
-                    'flex h-11 w-24 items-center rounded-full p-1 text-xs font-black transition',
-                    formData.status === 'active' ? 'justify-start bg-teal-100 text-teal-600' : 'justify-end bg-slate-100 text-slate-500'
+                    'flex h-11 w-24 items-center rounded-full p-1 text-xs font-semibold transition',
+                    formData.status === 'active' ? 'justify-start bg-teal-100 text-teal-600' : 'justify-end bg-zinc-100 text-zinc-500'
                   )}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow">
@@ -554,12 +554,12 @@ const Employees = () => {
                 </button>
               </div>
               {!editingEmployee && (
-                <label className="flex items-center gap-3 text-sm font-bold text-slate-700">
+                <label className="flex items-center gap-3 text-sm font-medium text-zinc-700">
                   <input
                     type="checkbox"
                     checked={formData.mustChangePassword}
                     onChange={(event) => setFormData((current) => ({ ...current, mustChangePassword: event.target.checked }))}
-                    className="h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-200"
+                    className="h-4 w-4 rounded border-zinc-300 text-violet-600 focus:ring-violet-200"
                   />
                   يجب تغيير كلمة المرور
                 </label>
@@ -585,7 +585,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600"
+                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600"
               >
                 الغاء
               </button>
@@ -596,7 +596,7 @@ const Employees = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-black text-white shadow-lg shadow-violet-200"
+                className="h-14 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 font-semibold text-white shadow-lg shadow-violet-200"
               >
                 تطبيق الفلاتر
               </button>
@@ -668,8 +668,8 @@ const Employees = () => {
 };
 
 const RoleCount = ({ label, value, className }: { label: string; value: number; className: string }) => (
-  <div className="flex items-center gap-1.5 text-sm font-black text-slate-950" dir="ltr">
-    <span className={cn('text-xs font-bold', className)}>{label}</span>
+  <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-950" dir="ltr">
+    <span className={cn('text-xs font-medium', className)}>{label}</span>
     <span>{value}</span>
   </div>
 );
@@ -710,9 +710,9 @@ const ConfirmNameModal = ({
             <div className="flex items-center gap-3">
               <UserAvatar team seed={employee.id} src={employee.avatar} className="size-12" />
               <div className="min-w-0">
-                <p className="truncate text-base font-black text-slate-950 sm:text-lg">{employee.name}</p>
+                <p className="truncate text-base font-semibold text-zinc-950 sm:text-lg">{employee.name}</p>
                 <p className="mt-1 text-sm font-semibold text-violet-600">{getRoleMeta(employee.role).label}</p>
-                <p className="mt-1 text-xs font-medium text-slate-400">
+                <p className="mt-1 text-xs font-medium text-zinc-400">
                   تاريخ الانشاء {formatDisplayDate(employee.createdAt)}
                 </p>
               </div>
@@ -720,13 +720,13 @@ const ConfirmNameModal = ({
           </div>
         </div>
 
-        <h2 className={cn('text-xl font-black sm:text-3xl', titleColor)}>{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
-        <p className="mt-3 text-xs font-bold text-slate-400">
+        <h2 className={cn('text-xl font-semibold sm:text-3xl', titleColor)}>{title}</h2>
+        <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-zinc-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
+        <p className="mt-3 text-xs font-medium text-zinc-400">
           اكتب الاسم بالضبط:{' '}
           <button
             type="button"
-            className="font-black text-violet-600 underline-offset-2 hover:underline"
+            className="font-semibold text-violet-600 underline-offset-2 hover:underline"
             onClick={() => onChange(employee.name || '')}
           >
             {employee.name}
@@ -738,22 +738,22 @@ const ConfirmNameModal = ({
           placeholder={employee.name}
           autoFocus
           className={cn(
-            'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-bold outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
+            'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-medium outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
             showMismatch
               ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-              : 'border-slate-200 focus:border-violet-300 focus:ring-violet-100',
+              : 'border-zinc-200 focus:border-violet-300 focus:ring-violet-100',
           )}
         />
         {showMismatch && (
-          <p className="mt-2 text-xs font-bold text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
+          <p className="mt-2 text-xs font-medium text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
         )}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <ModalCancelButton disabled={busy} className="h-12 rounded-2xl bg-slate-100 text-base font-black text-slate-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
+          <ModalCancelButton disabled={busy} className="h-12 rounded-2xl bg-zinc-100 text-base font-semibold text-zinc-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
           <button
             type="button"
             onClick={() => void run(onConfirm)}
             disabled={!canConfirm || busy}
-            className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-base font-black text-white disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg', busy && 'disabled:opacity-80', buttonColor)}
+            className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg', busy && 'disabled:opacity-80', buttonColor)}
           >
             {busy && <Spinner className="h-5 w-5" />}
             {confirmLabel}

@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentType,
   type FormEvent,
   type ReactNode,
 } from 'react';
@@ -12,7 +13,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronLeft, ChevronRight, Loader2, MoreVertical, Pencil, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { Card, CardContent} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -20,23 +21,15 @@ import { FormPendingContext, ModalCloseContext, useModalClose, useModalExit, use
 
 export type StatTone = 'blue' | 'cyan' | 'teal' | 'amber' | 'rose' | 'violet' | 'emerald' | 'slate';
 
-const statTones: Record<StatTone, { wrap: string; icon: string }> = {
-  blue: { wrap: 'bg-blue-50 shadow-blue-100', icon: 'text-blue-500' },
-  cyan: { wrap: 'bg-cyan-50 shadow-cyan-100', icon: 'text-cyan-500' },
-  teal: { wrap: 'bg-teal-50 shadow-teal-100', icon: 'text-teal-500' },
-  amber: { wrap: 'bg-orange-50 shadow-orange-100', icon: 'text-orange-500' },
-  rose: { wrap: 'bg-red-50 shadow-red-100', icon: 'text-red-500' },
-  violet: { wrap: 'bg-violet-50 shadow-violet-100', icon: 'text-violet-500' },
-  emerald: { wrap: 'bg-emerald-50 shadow-emerald-100', icon: 'text-emerald-500' },
-  // For a count of things that are switched *off* — the one state that should
-  // not draw the eye with colour.
-  slate: { wrap: 'bg-slate-100 shadow-slate-200', icon: 'text-slate-500' },
-};
+/**
+ * `tone` is accepted for older callers but no longer colours anything: every
+ * card's icon, label, figure and sub-line share one neutral palette so a row
+ * of cards reads as one set (Ali, 2026-12-13).
+ */
 
 export const PageIcon = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-violet-50 text-violet-600 sm:h-12 sm:w-12', className)}>
+  <div className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-500 [&_svg]:size-4', className)}>
     {children}
-    <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-violet-200 sm:h-3 sm:w-3" />
   </div>
 );
 
@@ -51,16 +44,35 @@ export const PageHeader = ({
   icon: ReactNode;
   action?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between" dir="rtl">
-    <div className="flex min-w-0 items-center gap-3">
-      <PageIcon>{icon}</PageIcon>
-      <div className="min-w-0 text-right">
-        <h1 className="truncate text-xl font-black text-slate-950 sm:text-2xl">{title}</h1>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">{description}</p>
-      </div>
+  // Warid ops header: small title, one subtitle sentence, actions at the
+  // end. `icon` is accepted for older callers and not drawn.
+  <div className="flex flex-wrap items-end justify-between gap-4" dir="rtl" data-icon={icon ? '' : undefined}>
+    <div className="min-w-0 text-start">
+      <h1 className="truncate text-xl font-semibold tracking-tight text-ink">{title}</h1>
+      <p className="mt-1 text-sm text-zinc-500">{description}</p>
     </div>
-    {action && <div className="flex w-full shrink-0 sm:w-auto sm:justify-start [&_button]:w-full sm:[&_button]:w-auto">{action}</div>}
+    {action && <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto [&_button]:w-full sm:[&_button]:w-auto">{action}</div>}
   </div>
+);
+
+/** A page's secondary action (refresh, export): white, so blue stays on the one main button. */
+export const SecondaryActionButton = ({
+  children,
+  onClick,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) => (
+  <Button
+    type="button"
+    variant="outline"
+    onClick={onClick}
+    className={cn('h-8 gap-1.5 rounded-xl border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 shadow-none transition hover:bg-zinc-50 active:scale-[0.97] [&_svg]:size-3.5', className)}
+  >
+    {children}
+  </Button>
 );
 
 export const PrimaryActionButton = ({
@@ -77,9 +89,8 @@ export const PrimaryActionButton = ({
   <Button
     type={type}
     onClick={onClick}
-    size="lg"
     className={cn(
-      'h-11 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 px-4 text-sm font-bold text-white shadow-lg shadow-violet-200 hover:bg-linear-to-l hover:from-violet-700 hover:to-fuchsia-500 hover:opacity-95 sm:h-12 sm:px-5',
+      'h-8 gap-1.5 rounded-xl bg-ink px-3 text-xs font-medium text-white shadow-none transition hover:bg-ink/90 active:scale-[0.97] [&_svg]:size-3.5',
       className,
     )}
   >
@@ -105,52 +116,109 @@ const isWordValue = (value: ReactNode) => {
 };
 
 export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { title: string; value: ReactNode; icon: ReactNode; tone?: StatTone; hint?: ReactNode; sub?: ReactNode }) => {
-  const color = statTones[tone];
-
+  void tone; // kept for callers; tiles are neutral (Warid ops style)
+  void icon; // stat tiles carry no icon: label, number, sub line
   const numericValue = !isWordValue(value);
 
   return (
-    <Card className="flex min-h-[72px] flex-row items-center justify-between gap-3 rounded-[1.25rem] py-3 shadow-[0_12px_35px_rgba(15,23,42,0.04)] sm:min-h-[78px] sm:gap-4 sm:rounded-[1.45rem] sm:py-4">
-      {/*
-        DOM order under dir=rtl: text first → sits on the right (start),
-        icon second → sits on the left (end). The old icon-first order put
-        Arabic titles on the left under an LTR value row.
-      */}
-      <CardContent className="flex w-full items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5">
-        <div className="min-w-0 flex-1 text-right">
-          <CardTitle className="line-clamp-2 text-xs leading-snug font-black text-slate-700 sm:truncate sm:text-sm">{title}</CardTitle>
-          <div className="mt-1.5 flex min-w-0 items-center justify-start gap-2">
-            {/* A worded value (a domain, an owner's name) is set smaller and
-                may wrap: two to a row on a phone, at figure size it ran over
-                the icon beside it. Figures keep the large size. */}
-            <span
-              dir={numericValue ? 'ltr' : 'auto'}
-              className={cn(
-                'min-w-0 font-black text-slate-950',
-                isWordValue(value)
-                  ? 'text-sm leading-snug wrap-anywhere sm:text-lg'
-                  : 'text-xl leading-none sm:text-2xl',
-              )}
-            >
-              {value}
-            </span>
-            {hint != null && hint !== false && (
-              <Badge variant="secondary" className="bg-emerald-50 text-[10px] font-bold text-emerald-600 sm:text-xs">
-                {hint}
-              </Badge>
-            )}
-          </div>
-          {sub != null && sub !== false && (
-            <div className="mt-1 truncate text-[11px] font-semibold text-slate-400 sm:text-xs">{sub}</div>
+    <div className="min-w-0 rounded-2xl border border-zinc-200/80 bg-white px-5 py-4 text-start">
+      <p className="truncate text-xs text-zinc-500">{title}</p>
+      <div className="mt-1.5 flex min-w-0 items-baseline gap-2">
+        <span
+          dir={numericValue ? 'ltr' : 'auto'}
+          className={cn(
+            'min-w-0 font-semibold tracking-tight text-ink',
+            numericValue ? 'text-2xl tabular-nums' : 'text-base leading-6 wrap-anywhere',
           )}
-        </div>
-        <div className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-2xl shadow-lg sm:h-12 sm:w-12', color.wrap)}>
-          <div className={cn('[&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-[2.4] sm:[&_svg]:h-6 sm:[&_svg]:w-6', color.icon)}>{icon}</div>
-        </div>
-      </CardContent>
-    </Card>
+        >
+          {value}
+        </span>
+        {hint != null && hint !== false && (
+          <span dir="ltr" className="text-[11px] font-medium tabular-nums text-emerald-600">{hint}</span>
+        )}
+      </div>
+      {sub != null && sub !== false && <p className="mt-1 truncate text-xs text-zinc-400">{sub}</p>}
+    </div>
   );
 };
+
+/**
+ * Warid ops stat row: one panel, tiles split by hairlines. Label, big
+ * number, one sub line. `cols` is the desktop column count; phones get two.
+ */
+export const StatStrip = ({
+  items,
+  cols = 4,
+}: {
+  items: Array<{ label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: 'green' | 'amber' | 'red' }>;
+  cols?: 2 | 3 | 4 | 5;
+}) => {
+  const grid = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4', 5: 'sm:grid-cols-3 lg:grid-cols-5' }[cols];
+  return (
+    <div className={cn('grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white', grid)}>
+      {items.map((item) => (
+        <div key={item.label} className="-mb-px -me-px min-w-0 border-e border-b border-zinc-100 px-5 py-4 text-start">
+          <p className="truncate text-xs text-zinc-500">{item.label}</p>
+          <p dir="ltr" className="mt-1.5 truncate text-end text-2xl font-semibold tracking-tight text-ink tabular-nums rtl:text-right">
+            {item.value}
+          </p>
+          {item.sub != null && <p className="mt-1 truncate text-xs text-zinc-400">{item.sub}</p>}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** A word with a small coloured dot before it. Never a dot without a word. */
+export const StatusDot = ({ tone = 'idle', children }: { tone?: 'good' | 'warn' | 'bad' | 'idle' | 'info'; children: ReactNode }) => (
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-zinc-600">
+    <span
+      className={cn(
+        'size-1.5 shrink-0 rounded-full',
+        tone === 'good' && 'bg-emerald-500',
+        tone === 'warn' && 'bg-amber-500',
+        tone === 'bad' && 'bg-red-500',
+        tone === 'info' && 'bg-brand-500',
+        tone === 'idle' && 'bg-zinc-300',
+      )}
+    />
+    {children}
+  </span>
+);
+
+/** Segmented control: zinc track, the selected option on a white thumb. */
+export const Segmented = <K extends string>({
+  options,
+  value,
+  onChange,
+  className,
+}: {
+  options: readonly { key: K; label: ReactNode; badge?: number }[];
+  value: K;
+  onChange: (key: K) => void;
+  className?: string;
+}) => (
+  <div className={cn('inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-zinc-100 p-1 [scrollbar-width:none]', className)} role="tablist">
+    {options.map((o) => (
+      <button
+        key={o.key}
+        type="button"
+        role="tab"
+        aria-selected={value === o.key}
+        onClick={() => onChange(o.key)}
+        className={cn(
+          'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200',
+          value === o.key ? 'bg-white text-ink shadow-sm' : 'text-zinc-500 hover:text-zinc-900',
+        )}
+      >
+        {o.label}
+        {!!o.badge && (
+          <span className="min-w-4 rounded-full bg-brand-600 px-1 text-center text-[10px] font-semibold leading-4 text-white tabular-nums">{o.badge}</span>
+        )}
+      </button>
+    ))}
+  </div>
+);
 
 /**
  * A labelled figure with its own icon — the drawer counterpart to `StatCard`.
@@ -191,7 +259,7 @@ export const StatTile = ({
   layout?: 'row' | 'stack';
 }) => {
   const chip = (
-    <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', tone)}>
+    <span className={cn('grid size-7 shrink-0 place-items-center rounded-md [&_svg]:size-4', tone)}>
       {icon}
     </span>
   );
@@ -201,11 +269,11 @@ export const StatTile = ({
       // `h-full` + `mt-auto` so the chips share a baseline across a row of
       // tiles whether or not each one carries a hint line.
       <div className="flex h-full flex-col px-3 py-3 text-right">
-        <p className="text-[11px] font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 text-lg font-black leading-tight text-slate-950">
+        <p className="text-[11px] font-medium text-zinc-400">{label}</p>
+        <p className="mt-0.5 text-base font-medium leading-tight text-zinc-950">
           {value}
         </p>
-        {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
+        {hint && <p className="text-[11px] font-medium text-zinc-400">{hint}</p>}
         <div className="mt-auto flex justify-start pt-2">{chip}</div>
       </div>
     );
@@ -215,16 +283,16 @@ export const StatTile = ({
     <div className="flex items-start justify-between gap-3 px-4 py-3">
       {chip}
       <div className="min-w-0 text-right">
-        <p className="text-xs font-bold text-slate-400">{label}</p>
-        <p className="mt-0.5 truncate text-xl font-black text-slate-950">{value}</p>
-        {hint && <p className="text-[11px] font-bold text-slate-400">{hint}</p>}
+        <p className="text-xs font-medium text-zinc-400">{label}</p>
+        <p className="mt-0.5 truncate text-lg font-medium text-zinc-950">{value}</p>
+        {hint && <p className="text-[11px] font-medium text-zinc-400">{hint}</p>}
       </div>
     </div>
   );
 };
 
 export const AlertMessage = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{children}</div>
+  <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-600">{children}</div>
 );
 
 export const SearchFiltersBar = ({
@@ -307,7 +375,7 @@ export const SearchFiltersBar = ({
   }, [filtersOpen]);
 
   return (
-  <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+  <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
     <div className="flex flex-wrap items-center gap-2">
       {children}
       <Button
@@ -322,13 +390,13 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-11 rounded-2xl px-4 text-sm font-bold transition-all active:scale-95 sm:h-12 sm:px-5',
-          filterCount > 0 && 'border-violet-300 bg-violet-600 text-white hover:bg-violet-600',
+          'h-8 gap-1.5 rounded-md border-zinc-200 px-2.5 text-[12.5px] font-medium shadow-none transition-all active:scale-95',
+          filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-zinc-900 hover:bg-zinc-100',
         )}
       >
         الفلاتر
         {filterCount > 0 && (
-          <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-[10px]">
+          <Badge className="rounded-full bg-zinc-700 px-1.5 py-0 text-[10px] text-white">
             +{filterCount}
           </Badge>
         )}
@@ -343,7 +411,7 @@ export const SearchFiltersBar = ({
           <div
             ref={placePanel}
             dir="rtl"
-            className="fixed z-[9998] w-64 rounded-2xl bg-white p-4 shadow-lg ring-1 ring-slate-100 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed z-[9998] w-64 rounded-lg bg-white p-3 shadow-lg ring-1 ring-zinc-200 animate-in fade-in zoom-in-95 duration-150"
             style={{
               top: anchor.bottom + 8,
               // Hung from the trigger's right edge in RTL, clamped to the window.
@@ -355,17 +423,14 @@ export const SearchFiltersBar = ({
           document.body,
         )}
     </div>
-    <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[260px] sm:max-w-md sm:justify-end">
-      <Button type="button" variant="secondary" className="h-11 shrink-0 rounded-2xl bg-cyan-50 px-5 text-sm font-bold text-cyan-600 hover:bg-cyan-50 sm:h-12 sm:px-6">
-        البحث
-      </Button>
+    <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[240px] sm:max-w-xs sm:justify-end">
       <div className="relative min-w-0 flex-1">
-        <Search className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
         <Input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="h-11 rounded-2xl border-slate-100 bg-white pr-11 pl-4 text-sm font-semibold sm:h-12"
+          className="h-8 rounded-md border-zinc-200 bg-white pr-8 pl-3 text-[12.5px] shadow-none"
         />
       </div>
     </div>
@@ -441,7 +506,7 @@ export const CardTable = ({ children, className }: { children: ReactNode; classN
  * boxed inside another card.
  */
 export const TableShell = ({ children, footer }: { children: ReactNode; footer?: ReactNode }) => (
-  <Card className="gap-0 overflow-hidden rounded-[1.5rem] py-0 shadow-sm max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none sm:rounded-[2rem]">
+  <Card className="gap-0 overflow-hidden rounded-2xl border-zinc-200/80 py-0 shadow-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
     <CardContent className="overflow-x-auto overscroll-x-contain p-0 [-webkit-overflow-scrolling:touch]">
       <CardTable>{children}</CardTable>
     </CardContent>
@@ -469,18 +534,18 @@ export const Pagination = ({
     : [1, 2, 3, '...', totalPages].filter((item, index, arr) => arr.indexOf(item) === index);
 
   return (
-    <div className="flex flex-col-reverse gap-4 border-t border-slate-100 px-3 py-4 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-5">
-      <label className="flex items-center justify-center gap-2 font-bold text-slate-600 sm:justify-start">
+    <div className="flex flex-col-reverse gap-3 border-t border-zinc-100 px-3 py-2 text-xs text-zinc-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-3">
+      <label className="flex items-center justify-center gap-2 font-medium text-zinc-600 sm:justify-start">
         <span className="whitespace-nowrap">العناصر لكل صفحة</span>
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="h-8 rounded-xl border border-violet-200 bg-white px-3 font-bold text-violet-600 outline-none"
+          className="h-7 rounded-md border border-zinc-200 bg-white px-2 font-medium text-zinc-700 outline-none"
         >
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       </label>
-      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:flex-row-reverse sm:gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:flex-row-reverse">
         {totalPages > 1 && (
           <Button
             type="button"
@@ -488,7 +553,7 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="rounded-xl"
+            className="size-7 rounded-md"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -501,12 +566,12 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('rounded-xl font-bold', item === page && 'bg-violet-600 hover:bg-violet-600')}
+              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-zinc-100 text-zinc-900 ring-1 ring-zinc-300 hover:bg-zinc-100')}
             >
               {item}
             </Button>
           ) : (
-            <span key={`dots-${index}`} className="px-1 font-bold text-slate-400">…</span>
+            <span key={`dots-${index}`} className="px-1 font-medium text-zinc-400">…</span>
           )
         ))}
         {totalPages > 1 && (
@@ -516,7 +581,7 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="rounded-xl"
+            className="size-7 rounded-md"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -644,7 +709,7 @@ export const SideDrawer = ({
   return (
     <ModalCloseContext.Provider value={requestClose}>
       <div
-        className="modal-backdrop fixed inset-0 z-9999 bg-black/35"
+        className="modal-backdrop fixed inset-0 z-9999 bg-zinc-900/30 backdrop-blur-[2px]"
         data-closing={closing || undefined}
         dir="rtl"
         onMouseDown={() => requestClose()}
@@ -655,15 +720,15 @@ export const SideDrawer = ({
           aria-label={title}
           onMouseDown={(event) => event.stopPropagation()}
           className={cn(
-            'drawer-panel fixed inset-x-0 bottom-0 z-10000 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white px-4 py-5 shadow-2xl sm:inset-y-0 sm:left-0 sm:right-auto sm:max-h-none sm:rounded-none sm:px-6 sm:py-8 md:px-8',
+            'drawer-panel fixed inset-x-0 bottom-0 z-10000 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white px-5 py-5 shadow-2xl sm:inset-y-3 sm:left-3 sm:right-auto sm:max-h-none sm:rounded-3xl sm:px-6 sm:py-6',
             maxWidth
           )}
         >
-          <div className="mb-5 flex shrink-0 items-start justify-between gap-3 sm:mb-8">
+          <div className="mb-4 flex shrink-0 items-start justify-between gap-3 border-b border-zinc-100 pb-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <div className="min-w-0 text-right">
-                <h2 className="text-xl font-black text-violet-700 sm:text-3xl">{title}</h2>
-                {subtitle && <p className="mt-1 text-sm font-bold text-violet-500">{subtitle}</p>}
+                <h2 className="text-lg font-semibold tracking-tight text-ink">{title}</h2>
+                {subtitle && <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>}
               </div>
               <PageIcon>{icon}</PageIcon>
             </div>
@@ -674,13 +739,13 @@ export const SideDrawer = ({
               onClick={() => requestClose()}
               disabled={saving}
               aria-label="إغلاق"
-              className="size-10 shrink-0 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100"
+              className="size-8 shrink-0 rounded-xl text-zinc-400 hover:bg-zinc-100"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </Button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
-          {footer && <div className="shrink-0 pt-5 sm:pt-7">{footer}</div>}
+          {footer && <div className="shrink-0 border-t border-zinc-100 pt-3">{footer}</div>}
         </div>
       </div>
     </ModalCloseContext.Provider>
@@ -703,13 +768,13 @@ export const DrawerFooter = ({
   const busy = loading || formPending;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+    <div className="flex justify-end gap-2">
       <Button
         type="button"
         variant="secondary"
         disabled={busy}
         onClick={() => (requestClose ? requestClose(onCancel) : onCancel())}
-        className="h-12 rounded-2xl text-sm font-black sm:h-14 sm:text-base"
+        className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
       >
         {cancelLabel}
       </Button>
@@ -717,7 +782,7 @@ export const DrawerFooter = ({
         type="submit"
         disabled={busy}
         aria-busy={busy || undefined}
-        className="h-12 rounded-2xl bg-linear-to-l from-violet-700 to-fuchsia-500 text-sm font-black text-white shadow-lg shadow-violet-200 hover:opacity-95 disabled:opacity-80 sm:h-14 sm:text-base"
+        className="h-10 min-w-24 rounded-xl bg-ink px-4 text-sm font-medium text-white hover:bg-ink/90 active:scale-[0.97] disabled:opacity-80"
       >
         {busy && <Spinner />}
         {submitLabel}
@@ -747,7 +812,7 @@ export const ConfirmDeleteModal = ({
 
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-9999 grid place-items-end bg-black/70 p-3 sm:place-items-center sm:p-6"
+      className="modal-backdrop fixed inset-0 z-9999 grid place-items-end bg-zinc-900/30 p-3 backdrop-blur-[2px] sm:place-items-center sm:p-6"
       data-closing={closing || undefined}
       dir="rtl"
       onMouseDown={(event) => {
@@ -758,16 +823,16 @@ export const ConfirmDeleteModal = ({
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="modal-panel max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-[1.5rem] bg-white p-5 text-center shadow-2xl sm:rounded-[2rem] sm:p-8"
+        className="modal-panel max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 text-right shadow-xl sm:p-8"
       >
-        {preview && <div className="mx-auto mb-6 flex min-h-40 max-w-sm items-center justify-center rounded-[1.5rem] bg-red-50 p-4 sm:mb-8 sm:min-h-56 sm:rounded-[2rem] sm:p-6">{preview}</div>}
-        <h2 className="text-xl font-black text-red-600 sm:text-3xl">{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-semibold leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-12 rounded-2xl text-base font-black sm:h-14 sm:text-lg">
+        {preview && <div className="mb-4 flex min-h-24 items-center justify-center rounded-lg bg-red-50 p-3">{preview}</div>}
+        <h2 className="text-lg font-semibold tracking-tight text-ink">{title}</h2>
+        <p className="mt-1.5 text-sm leading-6 text-zinc-500">{description}</p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => requestClose()} className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50">
             إلغاء
           </Button>
-          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-12 rounded-2xl text-base font-black disabled:opacity-80 sm:h-14 sm:text-lg">
+          <Button type="button" variant="destructive" disabled={busy} aria-busy={busy || undefined} onClick={() => void run(onConfirm)} className="h-10 rounded-xl px-4 text-sm font-medium active:scale-[0.97] disabled:opacity-80">
             {busy && <Spinner />}
             {confirmLabel}
           </Button>
@@ -779,44 +844,44 @@ export const ConfirmDeleteModal = ({
 
 export const FormField = ({ label, value, onChange, type = 'text', placeholder, required }: { label: string; value: string | number | undefined; onChange: (value: string) => void; type?: string; placeholder?: string; required?: boolean }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs text-zinc-600">{label}</label>
     <Input
       type={type}
       value={value ?? ''}
       placeholder={placeholder}
       required={required}
       onChange={(event) => onChange(event.target.value)}
-      className="h-12 rounded-2xl border-slate-200 px-4 text-sm font-semibold"
+      className="h-10 rounded-xl border-zinc-200 px-3 text-sm shadow-none focus-visible:border-zinc-300 focus-visible:ring-4 focus-visible:ring-zinc-100"
     />
   </div>
 );
 
 export const TextAreaField = ({ label, value, onChange, placeholder, rows = 5 }: { label: string; value: string | undefined; onChange: (value: string) => void; placeholder?: string; rows?: number }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs text-zinc-600">{label}</label>
     <textarea
       value={value ?? ''}
       placeholder={placeholder}
       rows={rows}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full resize-none rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold outline-none placeholder:text-slate-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+      className="w-full resize-none rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
     />
   </div>
 );
 
 export const SelectField = ({ label, value, options, onChange, required }: { label: string; value: string | number | undefined; options: Array<{ value: string | number; label: string }>; onChange: (value: string) => void; required?: boolean }) => (
   <div>
-    <label className="mb-2 block text-sm font-bold text-slate-700">{label}</label>
+    <label className="mb-1.5 block text-xs text-zinc-600">{label}</label>
     <div className="relative">
       <select
         value={value ?? ''}
         required={required}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full appearance-none rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 outline-none focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
+        className="h-10 w-full appearance-none rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <ChevronDown className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
     </div>
   </div>
 );
@@ -859,30 +924,30 @@ export const CheckboxListField = ({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label className="block text-sm font-bold text-slate-700">{label}</label>
-        {hint ? <span className="text-xs text-slate-400">{hint}</span> : null}
+        <label className="block text-xs font-medium text-zinc-600">{label}</label>
+        {hint ? <span className="text-xs text-zinc-400">{hint}</span> : null}
       </div>
-      <div className="max-h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2">
+      <div className="max-h-56 space-y-0.5 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-2">
         {options.length === 0 ? (
-          <p className="px-2 py-3 text-sm text-slate-400">{empty}</p>
+          <p className="px-2 py-3 text-sm text-zinc-400">{empty}</p>
         ) : (
           options.map((option) => (
             <label
               key={option.id}
-              className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-slate-50"
+              className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-zinc-50"
             >
               <input
                 type="checkbox"
                 checked={selected.includes(option.id)}
                 onChange={() => toggle(option.id)}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-violet-600"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-blue-600"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-700">
+                <span className="block text-sm font-semibold text-zinc-700">
                   {option.name}
                 </span>
                 {option.description ? (
-                  <span className="block text-xs text-slate-400">
+                  <span className="block text-xs text-zinc-400">
                     {option.description}
                   </span>
                 ) : null}
@@ -914,28 +979,23 @@ export const StatusPill = ({
   tone?: StatusTone;
   dot?: boolean;
 }) => {
-  const tones: Record<StatusTone, string> = {
-    slate: 'border-transparent bg-slate-100 text-slate-600',
-    green: 'border-transparent bg-emerald-50 text-emerald-600',
-    red: 'border-transparent bg-red-50 text-red-500',
-    blue: 'border-transparent bg-blue-50 text-blue-600',
-    violet: 'border-transparent bg-violet-50 text-violet-600',
-    amber: 'border-transparent bg-orange-50 text-orange-500',
-  };
+  // Warid ops style: status is a small dot plus a word, never a coloured
+  // fill. `dot` is kept for callers but every pill now draws one.
+  void dot;
   const dots: Record<StatusTone, string> = {
-    slate: 'bg-slate-400',
+    slate: 'bg-zinc-300',
     green: 'bg-emerald-500',
     red: 'bg-red-500',
-    blue: 'bg-blue-500',
-    violet: 'bg-violet-500',
-    amber: 'bg-orange-500',
+    blue: 'bg-brand-500',
+    violet: 'bg-zinc-400',
+    amber: 'bg-amber-500',
   };
 
   return (
-    <Badge variant="outline" className={cn('rounded-full px-3 py-1 text-xs font-black', tones[tone])}>
-      {dot && <span className={cn('me-1.5 h-1.5 w-1.5 rounded-full', dots[tone])} />}
+    <span className="inline-flex h-5 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-zinc-600">
+      <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', dots[tone])} />
       {children}
-    </Badge>
+    </span>
   );
 };
 
@@ -979,13 +1039,13 @@ export const StatusToggle = ({
     onClick={onClick}
     title={title}
     className={cn(
-      'inline-flex h-9 min-w-[92px] items-center rounded-full px-1 text-xs font-black transition',
+      'inline-flex h-7 min-w-[76px] items-center rounded-full px-0.5 text-[11px] font-medium transition',
       active
         ? 'justify-start bg-emerald-100 text-emerald-600'
         : 'justify-end bg-orange-100 text-orange-500',
     )}
   >
-    <span className="grid h-7 place-items-center rounded-full bg-white px-3 shadow">
+    <span className="grid h-6 place-items-center rounded-full bg-white px-2.5 shadow-sm">
       {active ? 'مفعل' : 'معطل'}
     </span>
   </button>
@@ -1011,16 +1071,16 @@ export const StatusSwitch = ({
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition',
-      active ? 'bg-emerald-500' : 'bg-slate-200',
+      'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+      active ? 'bg-brand-600' : 'bg-zinc-200',
       disabled && 'cursor-not-allowed opacity-60',
     )}
   >
     <span
       className={cn(
-        'absolute h-5 w-5 rounded-full bg-white shadow transition-all',
+        'absolute h-5 w-5 rounded-full bg-white shadow-sm transition-all duration-200',
         // RTL: "on" sits at the leading (right) edge.
-        active ? 'right-1' : 'right-6',
+        active ? 'right-0.5' : 'right-[22px]',
       )}
     />
   </button>
@@ -1036,8 +1096,8 @@ export const SwitchField = ({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) => (
-  <div className="flex h-12 items-center justify-between gap-3 self-end rounded-2xl border border-slate-200 bg-white px-4">
-    <span className="text-sm font-bold text-slate-700">{label}</span>
+  <div className="flex h-10 items-center justify-between gap-3 self-end rounded-xl border border-zinc-200 bg-white px-3">
+    <span className="text-[13px] font-medium text-zinc-700">{label}</span>
     <StatusSwitch active={checked} label={label} onClick={() => onChange(!checked)} />
   </div>
 );
@@ -1070,7 +1130,7 @@ export const ActionButtons = ({
     <button
       type="button"
       onClick={onEdit}
-      className="text-slate-400 transition hover:text-blue-500"
+      className="text-zinc-400 transition hover:text-blue-500"
       aria-label={subject ? `تعديل ${subject}` : 'تعديل'}
     >
       <Pencil className="h-4 w-4" />
@@ -1189,7 +1249,7 @@ export const RowMenu = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label ?? 'إجراءات'}
-        className="grid size-9 place-items-center rounded-xl border border-slate-100 text-slate-400 transition-all duration-150 hover:bg-slate-50 hover:text-slate-600 active:scale-90"
+        className="grid size-7 place-items-center rounded-md text-zinc-400 transition-all duration-150 hover:bg-zinc-50 hover:text-zinc-600 active:scale-90"
       >
         <MoreVertical className="h-4 w-4" />
       </button>
@@ -1201,7 +1261,7 @@ export const RowMenu = ({
             ref={placeMenu}
             dir="rtl"
             role="menu"
-            className="fixed z-[9998] w-48 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-100 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed z-[9998] w-44 overflow-hidden rounded-lg bg-white py-1 shadow-lg ring-1 ring-zinc-200 animate-in fade-in zoom-in-95 duration-150"
             style={{
               // Below the trigger to begin with; `placeMenu` moves it above
               // when there is no room, before this is ever painted.
@@ -1241,8 +1301,8 @@ export const MenuItem = ({
     onClick={onClick}
     disabled={disabled}
     className={cn(
-      'flex w-full items-center gap-2.5 px-4 py-2.5 text-right text-sm font-bold transition-colors duration-150 hover:bg-slate-50',
-      tone === 'danger' ? 'text-red-600' : 'text-slate-600',
+      'flex w-full items-center gap-2 px-3 py-2 text-right text-[13px] font-medium transition-colors duration-150 hover:bg-zinc-50',
+      tone === 'danger' ? 'text-red-600' : 'text-zinc-600',
       disabled && 'cursor-not-allowed opacity-40 hover:bg-transparent',
     )}
   >
@@ -1252,16 +1312,16 @@ export const MenuItem = ({
 );
 
 export const LoadingState = () => (
-  <div className="page-shell space-y-4 bg-[#f8fafc] text-right" dir="rtl">
+  <div className="page-shell space-y-4 text-right" dir="rtl">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <Skeleton className="size-12 rounded-2xl" />
+        <Skeleton className="size-9 rounded-lg" />
         <div className="space-y-2">
           <Skeleton className="h-7 w-40" />
           <Skeleton className="h-4 w-56 max-w-full" />
         </div>
       </div>
-      <Skeleton className="h-11 w-full rounded-2xl sm:w-36" />
+      <Skeleton className="h-9 w-full rounded-lg sm:w-32" />
     </div>
     <div className="grid grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {Array.from({ length: 4 }).map((_, index) => (
@@ -1288,10 +1348,50 @@ export const LoadingState = () => (
 );
 
 export const EmptyState = ({ title, action }: { title: string; action?: ReactNode }) => (
-  <div className="p-6 text-center sm:p-10">
-    <p className="text-base font-black text-slate-500 sm:text-lg">{title}</p>
+  <div className="p-6 text-center sm:p-8">
+    <p className="text-[13px] font-medium text-zinc-500">{title}</p>
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>
 );
 
 export const preventSubmitClose = (handler: (event: FormEvent) => void) => handler;
+
+/**
+ * The placeholder for a missing logo: an outlined icon on a zinc tile.
+ * Ali (12-13): never letters for avatar or logo placeholders.
+ */
+export const IconMark = ({ icon: Icon, className }: { icon: ComponentType<{ className?: string; strokeWidth?: number }>; className?: string }) => (
+  <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-400', className)}>
+    <Icon className="size-[55%]" strokeWidth={1.6} />
+  </span>
+);
+
+/** A titled white panel (Warid ops): hairline border, rounded-2xl, optional action on the leading edge. */
+export const Panel = ({ title, description, action, children, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) => (
+  <section className={cn('rounded-2xl border border-zinc-200/80 bg-white p-5', className)}>
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
+      </div>
+      {action}
+    </div>
+    {children}
+  </section>
+);
+
+/** One ranked row: label, figure, share and a thin bar under them. */
+export const ShareRow = ({ label, value, share, sub, color = '#2a78d6' }: { label: ReactNode; value: ReactNode; share: number; sub?: ReactNode; color?: string }) => (
+  <li>
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <span className="min-w-0 truncate text-zinc-700">{label}</span>
+      <span className="flex shrink-0 items-baseline gap-2">
+        <bdi className="tabular-nums text-ink">{value}</bdi>
+        {sub != null && <span className="text-xs tabular-nums text-zinc-400" dir="ltr">{sub}</span>}
+      </span>
+    </div>
+    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100">
+      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(100, share))}%`, background: color }} />
+    </div>
+  </li>
+);

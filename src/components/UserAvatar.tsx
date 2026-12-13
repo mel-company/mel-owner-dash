@@ -27,7 +27,7 @@ export const UserAvatar = ({ seed, src, team = false, alt = '', className }: Use
       loading="lazy"
       decoding="async"
       draggable={false}
-      className={cn('size-10 shrink-0 select-none rounded-full bg-slate-100 object-cover', className)}
+      className={cn('size-10 shrink-0 select-none rounded-full bg-zinc-100 object-cover', className)}
     />
   );
 };

@@ -121,12 +121,12 @@ export const PartnersTab = () => {
     }
   };
 
-  if (!rows) return <p className="py-10 text-center text-sm text-slate-400">جاري التحميل…</p>;
+  if (!rows) return <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>;
 
   return (
     <div className="space-y-4">
       {error && <AlertMessage>{error}</AlertMessage>}
-      <p className="text-xs text-slate-500">لإضافة شريك جديد أو تغيير رمز رابطه استخدم صفحة «فريق المبيعات».</p>
+      <p className="text-xs text-zinc-500">لإضافة شريك جديد أو تغيير رمز رابطه استخدم صفحة «فريق المبيعات».</p>
       <TableShell>
         {rows.length === 0 ? (
           <EmptyState title="لا يوجد شركاء بعد" />
@@ -144,24 +144,24 @@ export const PartnersTab = () => {
               <Th>الهوية</Th>
               <Th />
             </HeadRow>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-zinc-100">
               {rows.map((p) => (
-                <tr key={p.id} className="text-slate-700 hover:bg-slate-50/70">
+                <tr key={p.id} className="text-zinc-700 hover:bg-zinc-50/70">
                   <Td>
                     <div className="flex items-center gap-3">
                       <UserAvatar team seed={p.id} className="size-8" />
                       <span>
-                        <span className="block font-black text-slate-950">{p.name}</span>
-                        <span className="block text-xs text-slate-500" dir="ltr">{p.publicId ?? '—'}</span>
+                        <span className="block font-semibold text-zinc-950">{p.name}</span>
+                        <span className="block text-xs text-zinc-500" dir="ltr">{p.publicId ?? '—'}</span>
                       </span>
                     </div>
                   </Td>
                   <Td>{PARTNER_TYPE_LABEL[p.type]}</Td>
                   <Td><Pill tone={statusTone(p.status)}>{PARTNER_STATUS_LABEL[p.status]}</Pill></Td>
-                  <Td className="font-bold tabular-nums">{fmt(p.merchants)}</Td>
-                  <Td className="tabular-nums text-slate-500">{p.pending ? money(p.pending) : '—'}</Td>
-                  <Td className="font-bold tabular-nums">{p.approved ? money(p.approved) : '—'}</Td>
-                  <Td className="font-bold tabular-nums text-emerald-600">{p.paid ? money(p.paid) : '—'}</Td>
+                  <Td className="font-medium tabular-nums">{fmt(p.merchants)}</Td>
+                  <Td className="tabular-nums text-zinc-500">{p.pending ? money(p.pending) : '—'}</Td>
+                  <Td className="font-medium tabular-nums">{p.approved ? money(p.approved) : '—'}</Td>
+                  <Td className="font-medium tabular-nums text-emerald-600">{p.paid ? money(p.paid) : '—'}</Td>
                   <Td className="tabular-nums">{p.monthlySalary ? money(p.monthlySalary) : '—'}</Td>
                   <Td>{p.identityVerifiedAt ? <Pill tone="green">تم التحقق</Pill> : <Pill tone="grey">لم يتحقق</Pill>}</Td>
                   <Td>
@@ -209,7 +209,7 @@ export const PartnersTab = () => {
               <FormField label="بداية العقد" type="date" value={form.contractStart} onChange={(v) => setForm({ ...form, contractStart: v })} />
               <FormField label="نهاية العقد" type="date" value={form.contractEnd} onChange={(v) => setForm({ ...form, contractEnd: v })} />
             </div>
-            <p className="mt-3 text-xs text-slate-500">إنهاء العقد يدفع كامل الرصيد في كشف أخير حتى لو أقل من الحد الأدنى.</p>
+            <p className="mt-3 text-xs text-zinc-500">إنهاء العقد يدفع كامل الرصيد في كشف أخير حتى لو أقل من الحد الأدنى.</p>
             {formError && <div className="mt-4"><AlertMessage>{formError}</AlertMessage></div>}
           </SideDrawer>
         </DrawerForm>
@@ -226,7 +226,7 @@ export const PartnersTab = () => {
             await load();
           }}
         >
-          <p className="flex items-start gap-2 text-sm text-slate-600">
+          <p className="flex items-start gap-2 text-sm text-zinc-600">
             <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
             لا يُدفع لأي شريك قبل التحقق من هويته وأن حساب التحويل باسمه.
           </p>

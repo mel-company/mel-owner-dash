@@ -390,10 +390,10 @@ const FinancialAi = () => {
   const revenueCostOption = useMemo<EChartsOption>(() => {
     const points = summary?.monthly ?? [];
     return {
-      tooltip: { trigger: 'axis', textStyle: { fontFamily: 'Setar XS, sans-serif' } },
+      tooltip: { trigger: 'axis', textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' } },
       legend: {
         bottom: 0,
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       grid: { left: 12, right: 12, top: 24, bottom: 48, containLabel: true },
       xAxis: {
@@ -442,12 +442,12 @@ const FinancialAi = () => {
       tooltip: {
         trigger: 'item',
         formatter: '{b}: {c} ({d}%)',
-        textStyle: { fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       legend: {
         bottom: 0,
         icon: 'circle',
-        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'Setar XS, sans-serif' },
+        textStyle: { color: '#64748b', fontWeight: 700, fontFamily: 'IBM Plex Sans Arabic, Inter, sans-serif' },
       },
       series: [
         {
@@ -484,13 +484,13 @@ const FinancialAi = () => {
   if (loading && !summary) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="مالية الذكاء الاصطناعي"
         description={
           <>
             كلفة فعلية على{' '}
-            <span className="font-black text-violet-600">
+            <span className="font-semibold text-violet-600">
               {(summary?.usage.runs ?? 0).toLocaleString('en-US')} تشغيل
             </span>
           </>
@@ -498,8 +498,8 @@ const FinancialAi = () => {
         icon={<BrainCircuit className="h-6 w-6" />}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="flex h-11 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
-              <span className="whitespace-nowrap text-xs font-bold text-slate-500">سعر الصرف</span>
+            <div className="flex h-11 items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 shadow-sm">
+              <span className="whitespace-nowrap text-xs font-medium text-zinc-500">سعر الصرف</span>
               <Input
                 dir="ltr"
                 value={rateDraft}
@@ -510,11 +510,11 @@ const FinancialAi = () => {
                     event.currentTarget.blur();
                   }
                 }}
-                className="h-8 w-28 border-0 bg-transparent px-1 text-sm font-black shadow-none focus-visible:ring-0"
+                className="h-8 w-28 border-0 bg-transparent px-1 text-sm font-semibold shadow-none focus-visible:ring-0"
                 inputMode="decimal"
                 aria-label="سعر صرف الدولار إلى الدينار"
               />
-              <span className="text-xs font-bold text-slate-400">د.ع/$</span>
+              <span className="text-xs font-medium text-zinc-400">د.ع/$</span>
             </div>
             <CurrencyToggle value={currency} onChange={setCurrency} />
           </div>
@@ -585,7 +585,7 @@ const FinancialAi = () => {
 
       <Card className="gap-4 py-5">
         <CardHeader className="px-5">
-          <CardTitle className="text-lg font-black">الاستهلاك</CardTitle>
+          <CardTitle className="text-lg font-semibold">الاستهلاك</CardTitle>
           <CardDescription>ملخص استخدام المنصة للذكاء الاصطناعي</CardDescription>
         </CardHeader>
         <CardContent className="px-5 pt-0">
@@ -603,9 +603,9 @@ const FinancialAi = () => {
                 value: `${summary?.deferredCredits.generations ?? 0} / ${summary?.deferredCredits.editor ?? 0}`,
               },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-xs font-bold text-slate-400">{item.label}</p>
-                <p className="mt-1 text-lg font-black text-slate-950" dir="ltr">
+              <div key={item.label} className="rounded-2xl bg-zinc-50 px-4 py-3">
+                <p className="text-xs font-medium text-zinc-400">{item.label}</p>
+                <p className="mt-1 text-lg font-semibold text-zinc-950" dir="ltr">
                   {item.value}
                 </p>
               </div>
@@ -615,7 +615,7 @@ const FinancialAi = () => {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <h2 className="flex items-center gap-2 text-xl font-black text-slate-950">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-zinc-950">
           <StoreIcon className="h-5 w-5 text-violet-600" />
           الكلفة والإيراد لكل متجر
         </h2>
@@ -637,7 +637,7 @@ const FinancialAi = () => {
             setSort(event.target.value as typeof sort);
             setPage(1);
           }}
-          className="h-12 rounded-2xl border border-slate-100 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm outline-none"
+          className="h-12 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm outline-none"
         >
           <option value="cost">الأعلى كلفة</option>
           <option value="revenue">الأعلى إيراداً</option>
@@ -662,7 +662,7 @@ const FinancialAi = () => {
       >
         <table className="w-full min-w-[880px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+            <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">المتجر</th>
               <th className="px-5 py-5 text-right">التشغيلات</th>
               <th className="px-5 py-5 text-right">الرموز</th>
@@ -672,7 +672,7 @@ const FinancialAi = () => {
               <th className="px-5 py-5 text-right">الربح</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {stores.map((row) => {
               const rowMargin = marginAt(row.revenue, row.cost, activeRate);
               const margin = rowMargin.iqd;
@@ -681,40 +681,40 @@ const FinancialAi = () => {
                   key={row.store.id ?? 'unattributed'}
                   onClick={() => row.store.id && openStore(row.store.id)}
                   className={cn(
-                    'text-sm text-slate-700 transition hover:bg-slate-50/70',
+                    'text-sm text-zinc-700 transition hover:bg-zinc-50/70',
                     row.store.id && 'cursor-pointer',
                   )}
                 >
                   <td className="px-5 py-4">
-                    <p className="font-black text-slate-950">{row.store.name || 'بدون اسم'}</p>
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="font-semibold text-zinc-950">{row.store.name || 'بدون اسم'}</p>
+                    <p className="text-xs font-semibold text-zinc-400">
                       {row.store.owner?.name || row.store.domain || '—'}
                     </p>
                   </td>
                   <td className="px-5 py-4">
-                    <p className="font-bold">{row.usage.runs}</p>
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="font-medium">{row.usage.runs}</p>
+                    <p className="text-xs font-semibold text-zinc-400">
                       {row.usage.generations} إنشاء · {row.usage.editorCalls} محرر
                     </p>
                   </td>
-                  <td className="px-5 py-4 font-bold text-slate-500">
+                  <td className="px-5 py-4 font-medium text-zinc-500">
                     {formatTokens(row.usage.promptTokens + row.usage.completionTokens)}
                   </td>
-                  <td className="px-5 py-4 font-black text-rose-500">
+                  <td className="px-5 py-4 font-semibold text-rose-500">
                     {formatMoney(row.cost, currency, activeRate, 'usd')}
                     {!row.fullyPriced && (
-                      <span className="mr-1 text-xs font-bold text-orange-500" title="نماذج بلا سعر منشور">
+                      <span className="mr-1 text-xs font-medium text-orange-500" title="نماذج بلا سعر منشور">
                         +
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-4 font-bold text-emerald-600">
+                  <td className="px-5 py-4 font-medium text-emerald-600">
                     {formatMoney(row.creditRevenue, currency, activeRate, 'iqd')}
                   </td>
-                  <td className="px-5 py-4 font-bold text-emerald-600">
+                  <td className="px-5 py-4 font-medium text-emerald-600">
                     {formatMoney(row.subscriptionRevenue, currency, activeRate, 'iqd')}
                   </td>
-                  <td className={cn('px-5 py-4 font-black', margin >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+                  <td className={cn('px-5 py-4 font-semibold', margin >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
                     {formatMoney(rowMargin, currency, activeRate, 'mixed')}
                   </td>
                 </tr>
@@ -732,7 +732,7 @@ const FinancialAi = () => {
       </TableShell>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <h2 className="flex items-center gap-2 text-xl font-black text-slate-950">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-zinc-950">
           <CreditCard className="h-5 w-5 text-violet-600" />
           سجل شراء الرصيد
         </h2>
@@ -742,7 +742,7 @@ const FinancialAi = () => {
             setPurchaseStatus(event.target.value);
             setPurchasePage(1);
           }}
-          className="h-12 rounded-2xl border border-slate-100 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm outline-none"
+          className="h-12 rounded-2xl border border-zinc-100 bg-white px-4 text-sm font-medium text-zinc-600 shadow-sm outline-none"
         >
           <option value="">جميع الحالات</option>
           <option value="PAID">مدفوع</option>
@@ -768,7 +768,7 @@ const FinancialAi = () => {
       >
         <table className="w-full min-w-[900px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+            <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
               <th className="px-5 py-5 text-right">المشتري</th>
               <th className="px-5 py-5 text-right">الباقة</th>
               <th className="px-5 py-5 text-right">الرصيد</th>
@@ -779,26 +779,26 @@ const FinancialAi = () => {
               <th className="px-5 py-5 text-right">إجراء</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {purchases.map((purchase) => (
-              <tr key={purchase.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
+              <tr key={purchase.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
                 <td className="px-5 py-4">
-                  <p className="font-black text-slate-950">{purchase.user?.name || 'بدون اسم'}</p>
-                  <p className="text-xs font-semibold text-slate-400" dir="ltr">
+                  <p className="font-semibold text-zinc-950">{purchase.user?.name || 'بدون اسم'}</p>
+                  <p className="text-xs font-semibold text-zinc-400" dir="ltr">
                     {purchase.user?.phone || '—'}
                   </p>
                 </td>
-                <td className="px-5 py-4 font-bold">{purchase.pack?.name || '—'}</td>
-                <td className="px-5 py-4 font-bold text-slate-500">
+                <td className="px-5 py-4 font-medium">{purchase.pack?.name || '—'}</td>
+                <td className="px-5 py-4 font-medium text-zinc-500">
                   {purchase.pack
                     ? `${purchase.pack.generations} إنشاء · ${purchase.pack.editor} تحرير`
                     : '—'}
                 </td>
-                <td className="px-5 py-4 font-black text-slate-950">
+                <td className="px-5 py-4 font-semibold text-zinc-950">
                   {formatMoney(purchase.amount, currency, activeRate, 'iqd')}
                 </td>
-                <td className="px-5 py-4 font-semibold text-slate-500">{formatDate(purchase.paidAt)}</td>
-                <td className="px-5 py-4 font-semibold text-slate-500">
+                <td className="px-5 py-4 font-semibold text-zinc-500">{formatDate(purchase.paidAt)}</td>
+                <td className="px-5 py-4 font-semibold text-zinc-500">
                   {purchase.status === 'PAID' && !purchase.fulfilledAt ? (
                     <StatusPill tone="red">لم يُسلَّم</StatusPill>
                   ) : (
@@ -816,13 +816,13 @@ const FinancialAi = () => {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="rounded-xl border-rose-200 font-bold text-rose-600 hover:bg-rose-50"
+                      className="rounded-xl border-rose-200 font-medium text-rose-600 hover:bg-rose-50"
                       onClick={() => openRefund(purchase)}
                     >
                       استرجاع
                     </Button>
                   ) : (
-                    <span className="text-xs font-semibold text-slate-300">—</span>
+                    <span className="text-xs font-semibold text-zinc-300">—</span>
                   )}
                 </td>
               </tr>
@@ -851,7 +851,7 @@ const FinancialAi = () => {
                 type="button"
                 disabled={refunding}
                 onClick={closeRefund}
-                className="h-14 rounded-2xl bg-slate-100 font-black text-slate-600 disabled:opacity-60"
+                className="h-14 rounded-2xl bg-zinc-100 font-semibold text-zinc-600 disabled:opacity-60"
               >
                 إلغاء
               </button>
@@ -859,7 +859,7 @@ const FinancialAi = () => {
                 type="button"
                 disabled={refunding}
                 onClick={submitRefund}
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-rose-600 to-orange-500 font-black text-white shadow-lg shadow-rose-200 disabled:opacity-80"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-rose-600 to-orange-500 font-semibold text-white shadow-lg shadow-rose-200 disabled:opacity-80"
               >
                 {refunding && <Spinner />}
                 {refunding ? 'جارٍ الاسترجاع…' : 'تأكيد الاسترجاع'}
@@ -868,22 +868,22 @@ const FinancialAi = () => {
           )}
         >
           <div className="space-y-5">
-            <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600">
+            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-600">
               <p>
                 المبلغ الأصلي:{' '}
-                <span className="font-black text-slate-950">
+                <span className="font-semibold text-zinc-950">
                   {(refundTarget.amountIqd ?? 0).toLocaleString()} د.ع
                 </span>
               </p>
               <p className="mt-1">
                 المسترجع سابقاً:{' '}
-                <span className="font-black text-slate-950">
+                <span className="font-semibold text-zinc-950">
                   {(refundTarget.refundedAmountIqd ?? 0).toLocaleString()} د.ع
                 </span>
               </p>
               <p className="mt-1">
                 المتبقي:{' '}
-                <span className="font-black text-rose-600">
+                <span className="font-semibold text-rose-600">
                   {Math.max(
                     0,
                     (refundTarget.amountIqd ?? 0) - (refundTarget.refundedAmountIqd ?? 0),
@@ -893,17 +893,17 @@ const FinancialAi = () => {
               </p>
             </div>
             <label className="block space-y-2">
-              <span className="text-sm font-black text-slate-800">مبلغ الاسترجاع (د.ع)</span>
+              <span className="text-sm font-semibold text-zinc-800">مبلغ الاسترجاع (د.ع)</span>
               <Input
                 value={refundAmount}
                 onChange={(event) => setRefundAmount(event.target.value)}
                 inputMode="decimal"
                 dir="ltr"
-                className="h-12 rounded-2xl text-right font-bold"
+                className="h-12 rounded-2xl text-right font-medium"
               />
             </label>
             <label className="block space-y-2">
-              <span className="text-sm font-black text-slate-800">سبب الاسترجاع (اختياري)</span>
+              <span className="text-sm font-semibold text-zinc-800">سبب الاسترجاع (اختياري)</span>
               <Input
                 value={refundMessage}
                 onChange={(event) => setRefundMessage(event.target.value)}
@@ -949,21 +949,21 @@ const FinancialAi = () => {
               </div>
 
               <section className="space-y-3">
-                <h3 className="text-base font-black text-slate-950">التشغيلات</h3>
+                <h3 className="text-base font-semibold text-zinc-950">التشغيلات</h3>
                 <TableShell>
                   <table className="w-full min-w-[640px]">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+                      <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                         <th className="px-5 py-3 text-right">النوع</th>
                         <th className="px-5 py-3 text-right">النداءات</th>
                         <th className="px-5 py-3 text-right">الكلفة</th>
                         <th className="px-5 py-3 text-right">التاريخ</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-zinc-100">
                       {detail.runs.map((run) => (
-                        <tr key={run.id} className="text-sm text-slate-700">
-                          <td className="px-5 py-3 font-bold">
+                        <tr key={run.id} className="text-sm text-zinc-700">
+                          <td className="px-5 py-3 font-medium">
                             {kindLabels[run.kind] ?? run.kind}
                             {!run.succeeded && (
                               <Badge variant="destructive" className="mr-2">
@@ -971,11 +971,11 @@ const FinancialAi = () => {
                               </Badge>
                             )}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-slate-500">{run.calls}</td>
-                          <td className="px-5 py-3 font-black text-rose-500">
+                          <td className="px-5 py-3 font-semibold text-zinc-500">{run.calls}</td>
+                          <td className="px-5 py-3 font-semibold text-rose-500">
                             {formatMoney(run.cost, currency, activeRate, 'usd')}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-slate-500">
+                          <td className="px-5 py-3 font-semibold text-zinc-500">
                             {formatDate(run.createdAt)}
                           </td>
                         </tr>
@@ -993,25 +993,25 @@ const FinancialAi = () => {
               </section>
 
               <section className="space-y-3">
-                <h3 className="text-base font-black text-slate-950">مشتريات الرصيد</h3>
+                <h3 className="text-base font-semibold text-zinc-950">مشتريات الرصيد</h3>
                 <TableShell>
                   <table className="w-full min-w-[560px]">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+                      <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
                         <th className="px-5 py-3 text-right">الباقة</th>
                         <th className="px-5 py-3 text-right">المبلغ</th>
                         <th className="px-5 py-3 text-right">التاريخ</th>
                         <th className="px-5 py-3 text-right">الحالة</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-zinc-100">
                       {detail.purchases.map((purchase) => (
-                        <tr key={purchase.id} className="text-sm text-slate-700">
-                          <td className="px-5 py-3 font-bold">{purchase.pack?.name || '—'}</td>
-                          <td className="px-5 py-3 font-black text-slate-950">
+                        <tr key={purchase.id} className="text-sm text-zinc-700">
+                          <td className="px-5 py-3 font-medium">{purchase.pack?.name || '—'}</td>
+                          <td className="px-5 py-3 font-semibold text-zinc-950">
                             {formatMoney(purchase.amount, currency, activeRate, 'iqd')}
                           </td>
-                          <td className="px-5 py-3 font-semibold text-slate-500">
+                          <td className="px-5 py-3 font-semibold text-zinc-500">
                             {formatDate(purchase.paidAt ?? purchase.createdAt)}
                           </td>
                           <td className="px-5 py-3">
@@ -1047,7 +1047,7 @@ const CurrencyToggle = ({
   value: CurrencyCode;
   onChange: (value: CurrencyCode) => void;
 }) => (
-  <div className="inline-flex h-11 items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+  <div className="inline-flex h-11 items-center gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100">
     {(['IQD', 'USD'] as const).map((option) => (
       <Button
         key={option}
@@ -1055,7 +1055,7 @@ const CurrencyToggle = ({
         variant={value === option ? 'default' : 'ghost'}
         onClick={() => onChange(option)}
         className={cn(
-          'h-9 min-w-14 rounded-xl px-4 text-sm font-black',
+          'h-9 min-w-14 rounded-xl px-4 text-sm font-semibold',
           value === option && 'bg-[#7D26F7] text-white hover:bg-[#7D26F7]',
         )}
       >
@@ -1084,13 +1084,13 @@ const KpiCard = ({
     )}
   >
     <CardHeader className="gap-1 px-5">
-      <CardTitle className="text-xs font-bold text-muted-foreground">{title}</CardTitle>
+      <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
       {hint && <CardDescription className="text-[11px]">{hint}</CardDescription>}
     </CardHeader>
     <CardContent className="px-5 pt-0">
       <p
         className={cn(
-          'text-xl font-black tracking-tight text-foreground sm:text-2xl',
+          'text-xl font-semibold tracking-tight text-foreground sm:text-2xl',
           accent === 'emerald' && 'text-emerald-700',
           accent === 'rose' && 'text-rose-600',
         )}
@@ -1122,14 +1122,14 @@ const ChartPanel = ({
           <LineChartIcon className="h-5 w-5" />
         </span>
       </CardAction>
-      <CardTitle className="text-lg font-black text-foreground">{title}</CardTitle>
+      <CardTitle className="text-lg font-semibold text-foreground">{title}</CardTitle>
       <CardDescription>{description}</CardDescription>
     </CardHeader>
     <CardContent className="px-5 pt-0">
       <div className="relative h-80 w-full">
         {empty ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/80 text-center">
-            <p className="text-sm font-bold text-slate-500">{emptyText}</p>
+          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/80 text-center">
+            <p className="text-sm font-medium text-zinc-500">{emptyText}</p>
           </div>
         ) : (
           <ReactECharts

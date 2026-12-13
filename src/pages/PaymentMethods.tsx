@@ -487,7 +487,7 @@ const PaymentMethods = () => {
   if (loading && methods.length === 0 && providers.length === 0) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="بوابات الدفع"
         /*
@@ -532,7 +532,7 @@ const PaymentMethods = () => {
           <span>
             بوابات مدمجة في المنصة بلا سجل في القائمة، فلا يمكن عرضها للمشتري:
           </span>
-          <span className="font-black">
+          <span className="font-semibold">
             {unlistedGateways.map((gateway) => gateway.name).join('، ')}
           </span>
         </div>
@@ -587,7 +587,7 @@ const PaymentMethods = () => {
               />
             </>
           )}
-          <div className="flex gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+          <div className="flex gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-zinc-100">
             <button onClick={() => { setActiveTab('providers'); setPage(1); }} className={tabClass(activeTab === 'providers')}>البوابات</button>
             <button onClick={() => { setActiveTab('methods'); setPage(1); }} className={tabClass(activeTab === 'methods')}>طرق الدفع</button>
           </div>
@@ -716,8 +716,8 @@ const PaymentMethods = () => {
           preview={
             <div className="rounded-3xl bg-white p-6 shadow-sm">
               <Landmark className="mx-auto mb-4 h-12 w-12 text-orange-500" />
-              <p className="text-xl font-black text-slate-950">{deactivateTarget.name}</p>
-              <p className="mt-1 text-sm font-semibold text-slate-500">
+              <p className="text-xl font-semibold text-zinc-950">{deactivateTarget.name}</p>
+              <p className="mt-1 text-sm font-semibold text-zinc-500">
                 {deactivateTarget._count?.methods ?? 0} طريقة دفع ستتوقف
               </p>
             </div>
@@ -732,7 +732,7 @@ const PaymentMethods = () => {
           confirmLabel="حذف"
           onClose={() => setDeleteTarget(null)}
           onConfirm={handleDelete}
-          preview={<div className="rounded-3xl bg-white p-6 shadow-sm"><CreditCard className="mx-auto mb-4 h-12 w-12 text-red-500" /><p className="text-xl font-black text-slate-950">{deleteTarget.name}</p></div>}
+          preview={<div className="rounded-3xl bg-white p-6 shadow-sm"><CreditCard className="mx-auto mb-4 h-12 w-12 text-red-500" /><p className="text-xl font-semibold text-zinc-950">{deleteTarget.name}</p></div>}
         />
       )}
     </div>
@@ -749,7 +749,7 @@ const providerOf = (method: PaymentMethod, providers: PaymentProvider[]) =>
 const MethodsTable = ({ rows, providers, onEdit, onDelete, onToggle }: { rows: PaymentMethod[]; providers: PaymentProvider[]; onEdit: (method: PaymentMethod) => void; onDelete: (method: PaymentMethod) => void; onToggle: (method: PaymentMethod) => void }) => (
   <table className="w-full min-w-[920px]">
     <thead>
-      <tr className="border-b border-slate-100 bg-slate-50/60 text-sm text-slate-700">
+      <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
         <th className="px-5 py-5 text-right">طريقة الدفع</th>
         <th className="px-5 py-5 text-right">الكود</th>
         <th className="px-5 py-5 text-right">المزود</th>
@@ -758,13 +758,13 @@ const MethodsTable = ({ rows, providers, onEdit, onDelete, onToggle }: { rows: P
         <th className="px-5 py-5 text-right">العمليات</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-slate-100">
+    <tbody className="divide-y divide-zinc-100">
       {rows.map((method, index) => (
-        <tr key={method.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-          <td className="px-5 py-4 font-black text-slate-950">{method.name}</td>
-          <td className="px-5 py-4 font-semibold text-slate-600">{method.code}</td>
-          <td className="px-5 py-4 text-slate-600">{method.provider?.name || providers.find((provider) => provider.id === method.providerId)?.name || '-'}</td>
-          <td className="px-5 py-4 text-slate-600">{method.sortOrder ?? index + 1}</td>
+        <tr key={method.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
+          <td className="px-5 py-4 font-semibold text-zinc-950">{method.name}</td>
+          <td className="px-5 py-4 font-semibold text-zinc-600">{method.code}</td>
+          <td className="px-5 py-4 text-zinc-600">{method.provider?.name || providers.find((provider) => provider.id === method.providerId)?.name || '-'}</td>
+          <td className="px-5 py-4 text-zinc-600">{method.sortOrder ?? index + 1}</td>
           <td className="px-5 py-4">
             {providerOf(method, providers)?.isActive === false ? (
               // A method under a withdrawn provider cannot be offered whatever
@@ -811,10 +811,10 @@ const FilterSelect = ({
       onChange(event.target.value);
       onPick?.();
     }}
-    className={`h-11 rounded-2xl px-4 text-sm font-bold shadow-sm ring-1 outline-none transition ${
+    className={`h-11 rounded-2xl px-4 text-sm font-medium shadow-sm ring-1 outline-none transition ${
       value
         ? 'bg-violet-50 text-violet-700 ring-violet-200'
-        : 'bg-white text-slate-700 ring-slate-100'
+        : 'bg-white text-zinc-700 ring-zinc-100'
     }`}
   >
     {options.map((option) => (
@@ -826,7 +826,7 @@ const FilterSelect = ({
 );
 
 const tabClass = (active: boolean) => active
-  ? 'rounded-xl bg-violet-600 px-4 py-2 text-sm font-black text-white'
-  : 'rounded-xl px-4 py-2 text-sm font-black text-slate-500 hover:bg-slate-50';
+  ? 'rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white'
+  : 'rounded-xl px-4 py-2 text-sm font-semibold text-zinc-500 hover:bg-zinc-50';
 
 export default PaymentMethods;

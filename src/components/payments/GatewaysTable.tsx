@@ -4,6 +4,7 @@ import {
   Activity,
   BadgeDollarSign,
   Check,
+  CreditCard,
   ChevronLeft,
   Eye,
   Gauge,
@@ -57,12 +58,6 @@ import type {
  * this says so rather than drawing a plausible answer.
  */
 
-const MARK_FALLBACK_TONES = [
-  'bg-violet-100 text-violet-700',
-  'bg-sky-100 text-sky-700',
-  'bg-amber-100 text-amber-700',
-  'bg-emerald-100 text-emerald-700',
-];
 
 /** The lib names a glyph; this is the only place that knows which one. */
 const SURFACE_ICONS: Record<SurfaceIcon, typeof Store> = {
@@ -96,7 +91,7 @@ const GatewayMark = ({
     return (
       <span
         className={cn(
-          'grid shrink-0 place-items-center overflow-hidden bg-white shadow-sm ring-1 ring-slate-100',
+          'grid shrink-0 place-items-center overflow-hidden bg-white shadow-sm ring-1 ring-zinc-100',
           box,
         )}
       >
@@ -110,22 +105,9 @@ const GatewayMark = ({
     );
   }
 
-  const seed = [...(provider.code || provider.name || '?')].reduce(
-    (sum, char) => sum + char.charCodeAt(0),
-    0,
-  );
-  const initials = (provider.name || provider.code || '؟').trim().slice(0, 2);
-
   return (
-    <span
-      className={cn(
-        'grid shrink-0 place-items-center font-black',
-        box,
-        size === 'lg' ? 'text-base' : 'text-sm',
-        MARK_FALLBACK_TONES[seed % MARK_FALLBACK_TONES.length],
-      )}
-    >
-      {initials}
+    <span className={cn('grid shrink-0 place-items-center bg-zinc-100 text-zinc-400', box)}>
+      <CreditCard className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={1.6} />
     </span>
   );
 };
@@ -175,7 +157,7 @@ export const GatewaysTable = ({
 }) => (
   <table className="w-full min-w-[980px] text-right">
     <thead>
-      <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-bold text-slate-500">
+      <tr className="border-b border-zinc-100 bg-zinc-50/60 text-xs font-medium text-zinc-500">
         <th className="px-5 py-4">البوابة</th>
         <th className="px-5 py-4">الحالة</th>
         <th className="px-5 py-4">الاستخدام في المنصة</th>
@@ -187,7 +169,7 @@ export const GatewaysTable = ({
         </th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-slate-100">
+    <tbody className="divide-y divide-zinc-100">
       {rows.map((provider) => {
         const activity = provider.gateway
           ? activityByGateway[provider.gateway.gateway]
@@ -205,7 +187,7 @@ export const GatewaysTable = ({
               // so an elevated-white row reads as nothing at all.
               activeId === provider.id
                 ? 'bg-violet-50/60 ring-1 ring-inset ring-violet-200'
-                : 'hover:bg-slate-50/70',
+                : 'hover:bg-zinc-50/70',
             )}
           >
             <td className="px-5 py-4">
@@ -216,10 +198,10 @@ export const GatewaysTable = ({
               >
                 <GatewayMark provider={provider} />
                 <span className="leading-tight">
-                  <span className="block font-black text-slate-900">
+                  <span className="block font-semibold text-zinc-900">
                     {provider.name}
                   </span>
-                  <span className="block text-xs font-semibold text-slate-400">
+                  <span className="block text-xs font-semibold text-zinc-400">
                     {provider.gateway?.name ?? provider.code}
                   </span>
                 </span>
@@ -241,7 +223,7 @@ export const GatewaysTable = ({
                       <span
                         key={item.surface}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold',
+                          'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium',
                           item.chip,
                         )}
                       >
@@ -254,7 +236,7 @@ export const GatewaysTable = ({
               ) : (
                 // Not "unused": a gateway with no adapter has no traffic to
                 // report, which is a different thing from one that has none.
-                <span className="text-xs font-semibold text-slate-300">
+                <span className="text-xs font-semibold text-zinc-300">
                   {provider.gateway ? 'لا يوجد نشاط' : '—'}
                 </span>
               )}
@@ -264,10 +246,10 @@ export const GatewaysTable = ({
               <span className="flex items-center gap-2">
                 <span
                   className={cn(
-                    'font-black tabular-nums',
+                    'font-semibold tabular-nums',
                     activity?.transactions
-                      ? 'text-slate-900'
-                      : 'text-slate-300',
+                      ? 'text-zinc-900'
+                      : 'text-zinc-300',
                   )}
                 >
                   {activity ? formatIqd(activity.transactions) : '—'}
@@ -279,15 +261,15 @@ export const GatewaysTable = ({
             <td className="px-5 py-4">
               {lastRequest ? (
                 <span className="leading-tight">
-                  <span className="block text-xs font-bold text-slate-700">
+                  <span className="block text-xs font-medium text-zinc-700">
                     {lastRequest.date}
                   </span>
-                  <span className="block text-xs text-slate-400">
+                  <span className="block text-xs text-zinc-400">
                     {lastRequest.time}
                   </span>
                 </span>
               ) : (
-                <span className="text-slate-300">-</span>
+                <span className="text-zinc-300">-</span>
               )}
             </td>
 
@@ -376,7 +358,7 @@ const SurfaceCard = ({
             'grid size-9 place-items-center rounded-xl',
             enabled && editable
               ? 'bg-violet-100 text-violet-600'
-              : 'bg-slate-100 text-slate-400',
+              : 'bg-zinc-100 text-zinc-400',
           )}
         >
           <Icon className="h-4 w-4" />
@@ -387,20 +369,20 @@ const SurfaceCard = ({
             'grid size-5 shrink-0 place-items-center rounded-md border-2 transition',
             enabled && editable
               ? 'border-violet-600 bg-violet-600 text-white'
-              : 'border-slate-200 bg-white text-transparent',
+              : 'border-zinc-200 bg-white text-transparent',
           )}
           aria-hidden
         >
           <Check className="h-3 w-3" strokeWidth={4} />
         </span>
       </span>
-      <span className="mt-2 block text-xs font-black text-slate-800">
+      <span className="mt-2 block text-xs font-semibold text-zinc-800">
         {label}
       </span>
-      <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">
+      <span className="mt-0.5 block text-[11px] leading-relaxed text-zinc-400">
         {hint}
       </span>
-      <span className="mt-1.5 block text-[11px] font-bold text-slate-500">
+      <span className="mt-1.5 block text-[11px] font-medium text-zinc-500">
         {count > 0 ? `${formatIqd(count)} معاملة` : 'لا يوجد نشاط'}
       </span>
     </>
@@ -410,7 +392,7 @@ const SurfaceCard = ({
     'block rounded-2xl border p-3 text-right transition',
     enabled && editable
       ? 'border-violet-200 bg-violet-50/50'
-      : 'border-slate-100 bg-slate-50',
+      : 'border-zinc-100 bg-zinc-50',
     saving && 'opacity-60',
   );
 
@@ -421,7 +403,7 @@ const SurfaceCard = ({
     return (
       <div className={cn(shell, 'cursor-default')}>
         {content}
-        <span className="mt-1.5 block text-[11px] font-bold text-slate-300">
+        <span className="mt-1.5 block text-[11px] font-medium text-zinc-300">
           لا ينطبق
         </span>
       </div>
@@ -540,8 +522,8 @@ export const GatewayDetailPanel = ({
       <div className="flex items-start gap-3">
         <GatewayMark provider={provider} size="lg" />
         <div className="min-w-0 flex-1">
-          <div className="font-black text-slate-900">{provider.name}</div>
-          <div className="text-xs font-semibold text-slate-400">
+          <div className="font-semibold text-zinc-900">{provider.name}</div>
+          <div className="text-xs font-semibold text-zinc-400">
             {health?.name ?? provider.code}
           </div>
         </div>
@@ -558,13 +540,13 @@ export const GatewayDetailPanel = ({
       </div>
 
       {provider.description && (
-        <p className="text-sm leading-relaxed text-slate-500">
+        <p className="text-sm leading-relaxed text-zinc-500">
           {provider.description}
         </p>
       )}
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">
+        <h3 className="mb-2 text-sm font-semibold text-zinc-800">
           الاستخدام في المنصة
         </h3>
         {/*
@@ -609,7 +591,7 @@ export const GatewayDetailPanel = ({
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">
+        <h3 className="mb-2 text-sm font-semibold text-zinc-800">
           إحصائيات آخر {activity?.window.days ?? 30} يوم
         </h3>
         {/*
@@ -617,7 +599,7 @@ export const GatewayDetailPanel = ({
           and no previous one, so a «+12%» here would be a number nobody
           measured — which this dashboard has shipped once already.
         */}
-        <div className="grid grid-cols-3 divide-x divide-x-reverse divide-slate-100 rounded-2xl bg-white ring-1 ring-slate-100">
+        <div className="grid grid-cols-3 divide-x divide-x-reverse divide-zinc-100 rounded-2xl bg-white ring-1 ring-zinc-100">
           <StatTile
             label="المبلغ الإجمالي"
             value={activity ? `${formatIqd(activity.window.amount)} د.ع` : '—'}
@@ -661,8 +643,8 @@ export const GatewayDetailPanel = ({
               lazyUpdate
             />
           ) : (
-            <div className="grid h-full place-items-center rounded-2xl border border-dashed border-slate-200 text-center">
-              <p className="text-sm font-bold text-slate-400">
+            <div className="grid h-full place-items-center rounded-2xl border border-dashed border-zinc-200 text-center">
+              <p className="text-sm font-medium text-zinc-400">
                 لا توجد معاملات خلال النافذة
               </p>
             </div>
@@ -673,8 +655,8 @@ export const GatewayDetailPanel = ({
       <section>
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-black text-slate-800">معلومات الربط</h3>
-            <p className="text-[11px] font-semibold text-slate-400">
+            <h3 className="text-sm font-semibold text-zinc-800">معلومات الربط</h3>
+            <p className="text-[11px] font-semibold text-zinc-400">
               أسماء المتغيّرات فقط — لا تُعرض أي قيمة
             </p>
           </div>
@@ -685,7 +667,7 @@ export const GatewayDetailPanel = ({
               size="sm"
               onClick={onProbe}
               disabled={probing}
-              className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-bold"
+              className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-medium"
             >
               <Activity className="h-3.5 w-3.5" />
               {probing ? 'جاري الفحص...' : 'اختبار الاتصال'}
@@ -694,15 +676,15 @@ export const GatewayDetailPanel = ({
         </div>
 
         {health ? (
-          <div className="space-y-2 rounded-2xl bg-slate-50 p-3">
+          <div className="space-y-2 rounded-2xl bg-zinc-50 p-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-500">الوضع</span>
-              <span className="font-black text-slate-800">
+              <span className="font-medium text-zinc-500">الوضع</span>
+              <span className="font-semibold text-zinc-800">
                 {health.mode === 'PRODUCTION' ? 'إنتاج' : 'تجريبي'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-slate-500">الاتصال</span>
+              <span className="font-medium text-zinc-500">الاتصال</span>
               <span className="flex items-center gap-2">
                 {/*
                   Latency is the probe's own measurement and only exists after
@@ -710,17 +692,17 @@ export const GatewayDetailPanel = ({
                   figure of its own that would read «—» until clicked.
                 */}
                 {probed?.credentialsValid && probed.latencyMs !== null && (
-                  <span className="font-bold tabular-nums text-slate-400">
+                  <span className="font-medium tabular-nums text-zinc-400">
                     {probed.latencyMs}ms
                   </span>
                 )}
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-bold',
+                    'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium',
                     health.credentialsValid
                       ? 'bg-emerald-50 text-emerald-700'
                       : health.configured
-                        ? 'bg-slate-100 text-slate-500'
+                        ? 'bg-zinc-100 text-zinc-500'
                         : 'bg-amber-50 text-amber-700',
                   )}
                 >
@@ -730,7 +712,7 @@ export const GatewayDetailPanel = ({
                       health.credentialsValid
                         ? 'bg-emerald-500'
                         : health.configured
-                          ? 'bg-slate-400'
+                          ? 'bg-zinc-400'
                           : 'bg-amber-500',
                     )}
                   />
@@ -757,12 +739,12 @@ export const GatewayDetailPanel = ({
                   <div
                     key={credential.name}
                     dir="ltr"
-                    className="flex items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 text-[11px] ring-1 ring-slate-100"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-white px-2.5 py-1.5 text-[11px] ring-1 ring-zinc-100"
                   >
-                    <span className="truncate font-mono text-slate-600">
+                    <span className="truncate font-mono text-zinc-600">
                       {credential.name}
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-bold text-amber-600">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-600">
                       <X className="h-3 w-3" strokeWidth={3} />
                       غير مضبوط
                     </span>
@@ -772,7 +754,7 @@ export const GatewayDetailPanel = ({
                   <button
                     type="button"
                     onClick={() => setShowAllCredentials((value) => !value)}
-                    className="flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-bold text-slate-500 transition hover:text-slate-700"
+                    className="flex w-full items-center justify-center gap-1 pt-0.5 text-[11px] font-medium text-zinc-500 transition hover:text-zinc-700"
                   >
                     {showAllCredentials
                       ? 'عرض أقل'
@@ -781,7 +763,7 @@ export const GatewayDetailPanel = ({
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 ring-1 ring-slate-100">
+              <div className="flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-medium text-emerald-600 ring-1 ring-zinc-100">
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 جميع متغيّرات الربط مضبوطة
               </div>
@@ -802,12 +784,12 @@ export const GatewayDetailPanel = ({
             */}
             {probed?.reason && (
               <div className="space-y-1 pt-1">
-                <div className="text-[11px] font-bold text-slate-500">
+                <div className="text-[11px] font-medium text-zinc-500">
                   رد البوابة
                 </div>
                 <p
                   dir="ltr"
-                  className="text-left font-mono text-[11px] leading-relaxed text-slate-400"
+                  className="text-left font-mono text-[11px] leading-relaxed text-zinc-400"
                 >
                   {probed.reason}
                 </p>
@@ -815,33 +797,33 @@ export const GatewayDetailPanel = ({
             )}
           </div>
         ) : (
-          <p className="rounded-2xl bg-slate-50 p-3 text-xs text-slate-500">
+          <p className="rounded-2xl bg-zinc-50 p-3 text-xs text-zinc-500">
             لا يوجد تكامل خلف هذا المزود، لذلك لا توجد بيانات ربط لفحصها.
           </p>
         )}
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-black text-slate-800">آخر طلب</h3>
+        <h3 className="mb-2 text-sm font-semibold text-zinc-800">آخر طلب</h3>
         {lastRequest ? (
-          <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5 text-xs">
-            <ChevronLeft className="h-4 w-4 shrink-0 text-slate-300" aria-hidden />
+          <div className="flex items-center gap-3 rounded-2xl bg-zinc-50 px-3 py-2.5 text-xs">
+            <ChevronLeft className="h-4 w-4 shrink-0 text-zinc-300" aria-hidden />
             {/*
               The window total, not the last request's own amount or status.
               The activity route sends `lastRequestAt` and nothing else about
               that transaction — no reference, no outcome, no figure — so this
               names what it is rather than dressing a different number as it.
             */}
-            <span className="flex-1 font-black text-slate-900">
+            <span className="flex-1 font-semibold text-zinc-900">
               {formatIqd(activity?.window.transactions ?? 0)} معاملة خلال النافذة
             </span>
-            <span className="shrink-0 font-bold text-slate-700">
+            <span className="shrink-0 font-medium text-zinc-700">
               {lastRequest.date}{' '}
-              <span className="text-slate-400">{lastRequest.time}</span>
+              <span className="text-zinc-400">{lastRequest.time}</span>
             </span>
           </div>
         ) : (
-          <p className="rounded-2xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+          <p className="rounded-2xl bg-zinc-50 px-3 py-2.5 text-xs text-zinc-500">
             لم يُرسل أي طلب عبر هذه البوابة بعد.
           </p>
         )}

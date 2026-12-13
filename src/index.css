@@ -2,57 +2,27 @@
 @import "tw-animate-css";
 @import "mapbox-gl/dist/mapbox-gl.css";
 
-@font-face {
-  font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-ExtraBold.ttf") format("truetype");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Setar XS", system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --font-sans: "IBM Plex Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-latin: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #111827;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* Warid ops radius scale: xl controls, 2xl panels, 3xl dialogs. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -164,29 +134,30 @@
   }
   body {
     @apply bg-background text-foreground overflow-x-hidden;
-    font-family: "Setar XS", system-ui, sans-serif;
+    font-family: "IBM Plex Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
   .view-button {
-    @apply inline-flex h-10 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-bold text-slate-500 shadow-sm ring-1 ring-slate-100 transition hover:bg-slate-50 hover:text-slate-900 sm:h-11 sm:px-4;
+    @apply inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.97];
   }
 
   .view-button-active {
-    @apply bg-blue-600 text-white shadow-blue-100 hover:bg-blue-600 hover:text-white;
+    @apply border-zinc-300 bg-zinc-100 text-ink hover:bg-zinc-100;
   }
 
   .page-shell {
-    @apply min-h-0 w-full max-w-full space-y-4 overflow-x-hidden sm:space-y-5;
+    @apply min-h-0 w-full max-w-full space-y-6 overflow-x-hidden;
   }
 
   .toolbar-row {
-    @apply flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between;
+    @apply flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between;
   }
 
   .search-chip {
-    @apply flex w-full items-center gap-2 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-100 sm:w-auto sm:min-w-[240px];
+    @apply flex w-full items-center gap-2 rounded-xl border border-zinc-200 bg-white transition focus-within:border-zinc-300 focus-within:ring-4 focus-within:ring-zinc-100 sm:w-auto sm:min-w-[240px];
   }
 }
 
@@ -213,18 +184,18 @@
   .table-cards tbody {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
 
   .table-cards tbody > tr {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    border: 0;
-    border-radius: 1.25rem;
+    border: 1px solid rgb(228 228 231 / 0.8);
+    border-radius: 16px;
     background: #fff;
-    padding: 0.35rem 1rem;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 0 0 1px #f1f5f9;
+    padding: 0.25rem 1rem;
+    font-size: 13px;
   }
 
   .table-cards tbody > tr > td {
@@ -234,8 +205,8 @@
     align-items: center;
     gap: 0.5rem 0.75rem;
     min-width: 0;
-    padding: 0.6rem 0;
-    border-top: 1px solid #f1f5f9;
+    padding: 0.45rem 0;
+    border-top: 1px solid #f4f4f5;
     text-align: left;
   }
 
@@ -246,8 +217,8 @@
     flex-shrink: 0;
     margin-inline-end: auto;
     font-size: 0.75rem;
-    font-weight: 700;
-    color: #94a3b8;
+    font-weight: 400;
+    color: #a1a1aa;
     text-align: right;
   }
 
@@ -484,5 +455,72 @@
   [data-closing] .drawer-panel,
   [data-closing] .drawer-panel-side {
     animation-duration: 1ms;
+  }
+}
+
+/*
+ * Tables (Warid ops style). Every list screen sets its own cell padding;
+ * one unlayered rule gives every `TableShell` table the same rows on md
+ * and up: hairline rows, a quiet uppercase header, 13px cells.
+ */
+@media (min-width: 768px) {
+  .table-cards table {
+    font-size: 13px;
+    min-width: 0 !important;
+  }
+
+  .table-cards thead th {
+    padding: 0.625rem 1rem;
+    background: transparent;
+    border-bottom: 1px solid #f4f4f5;
+    color: #a1a1aa;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .table-cards tbody td {
+    padding: 0.625rem 1rem;
+    font-size: 13px;
+    line-height: 1.25rem;
+    color: #3f3f46;
+  }
+
+  .table-cards tbody tr {
+    border-color: #f4f4f5;
+    transition: background-color 0.15s;
+  }
+
+  .table-cards tbody tr:hover {
+    background: #fafafa;
+  }
+}
+
+/* Page change: fade up 8px with a slight blur. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .modal-panel,
+  .drawer-panel,
+  .drawer-panel-side {
+    animation: none !important;
   }
 }
