@@ -525,7 +525,7 @@ export const CardTable = ({ children, className }: { children: ReactNode; classN
  * boxed inside another card.
  */
 export const TableShell = ({ children, footer }: { children: ReactNode; footer?: ReactNode }) => (
-  <Card className="gap-0 overflow-hidden rounded-2xl border-zinc-200/80 py-0 shadow-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
+  <Card className="gap-0 overflow-hidden rounded-2xl border-zinc-200/80 py-0 shadow-none max-xl:overflow-visible max-xl:rounded-none max-xl:border-0 max-xl:bg-transparent">
     <CardContent className="overflow-x-auto overscroll-x-contain p-0 [-webkit-overflow-scrolling:touch]">
       <CardTable>{children}</CardTable>
     </CardContent>
