@@ -20,6 +20,7 @@ import {
   TableShell,
   Spinner,
   Figure,
+  type MoneyTone,
 } from '@/components/dashboard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -497,7 +498,7 @@ const FinancialAi = () => {
         icon={<BrainCircuit className="h-6 w-6" />}
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="flex h-8 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3">
+            <div className="flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3">
               <span className="whitespace-nowrap text-xs font-medium text-zinc-500">سعر الصرف</span>
               <Input
                 dir="ltr"
@@ -533,6 +534,7 @@ const FinancialAi = () => {
         <KpiCard
           title="كلفة الذكاء الاصطناعي"
           value={formatMoney(summary?.cost, currency, activeRate, 'usd')}
+          tone="red"
           hint="تكلفة النماذج"
         />
         <KpiCard
@@ -561,6 +563,7 @@ const FinancialAi = () => {
         <KpiCard
           title="رصيد غير مستهلك"
           value={formatMoney(summary?.deferredLiability, currency, activeRate, 'iqd')}
+          tone="amber"
           hint="التزام مؤجل"
         />
       </div>
@@ -926,7 +929,7 @@ const FinancialAi = () => {
           ) : (
             <div className="space-y-6">
               <div className="stat-grid grid grid-cols-2">
-                <KpiCard title="الكلفة" value={formatMoney(detail.cost, currency, activeRate, 'usd')} />
+                <KpiCard title="الكلفة" value={formatMoney(detail.cost, currency, activeRate, 'usd')} tone="red" />
                 <KpiCard
                   title="إيراد الاشتراك"
                   value={formatMoney(detail.subscriptionRevenue, currency, activeRate, 'iqd')}
@@ -1057,16 +1060,19 @@ const KpiCard = ({
   title,
   value,
   hint,
+  accent,
+  tone,
 }: {
   title: string;
   value: string;
   hint?: string;
-  /** Kept for callers; figures are never tinted (Warid ops style). */
+  /** Kept for callers; mapped onto the money arrow. */
   accent?: 'emerald' | 'rose';
+  tone?: MoneyTone;
 }) => (
   <div className="rounded-2xl border border-zinc-200/80 bg-white px-5 py-4">
     <p className="text-xs text-zinc-500">{title}</p>
-    <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums text-right" dir="ltr"><Figure value={value} /></p>
+    <p className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums text-right" dir="ltr"><Figure value={value} tone={tone ?? (accent === 'rose' ? 'red' : accent === 'emerald' ? 'green' : undefined)} /></p>
     {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
   </div>
 );

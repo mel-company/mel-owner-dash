@@ -340,7 +340,7 @@ const Employees = () => {
                   setPage(1);
                 }}
                 placeholder="ابحث عن الموظفين"
-                className="h-9 w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm outline-none placeholder:text-zinc-400 sm:h-10"
+                className="h-[34px] w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm outline-none placeholder:text-zinc-400"
                 dir="rtl"
               />
             </div>

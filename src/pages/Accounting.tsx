@@ -370,11 +370,13 @@ const Accounting = () => {
           {
             label: 'بانتظار الدفع',
             value: `${stats.pendingAmount.toLocaleString('en-US')} د.ع`,
+            tone: 'amber',
             sub: `${stats.pendingTransactions.toLocaleString('en-US')} عملية مفتوحة خلال 72 ساعة`,
           },
           {
             label: 'اشتراكات بلا دفعة',
             value: `${(stats.unpaidSubscriptionsEstimate ?? 0).toLocaleString('en-US')} د.ع`,
+            tone: 'red',
             sub: `${(stats.unpaidSubscriptionsCount ?? 0).toLocaleString('en-US')} اشتراك · تقدير غير محسوب`,
           },
         ]}
@@ -413,7 +415,7 @@ const Accounting = () => {
                   setPage(1);
                 }}
                 placeholder="ابحث عن المتاجر"
-                className="h-9 w-full rounded-xl border-0 bg-transparent text-right text-sm outline-none placeholder:text-zinc-400 sm:h-10"
+                className="h-[34px] w-full rounded-xl border-0 bg-transparent text-right text-sm outline-none placeholder:text-zinc-400"
                 dir="rtl"
               />
               <Search className="size-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
@@ -578,7 +580,7 @@ const Accounting = () => {
                       trailing edge where the eye runs down them.
                     */}
                     <td className="px-5 py-4 text-left">
-                      <span className="text-[15px] font-semibold tabular-nums text-zinc-950">
+                      <span className={cn('text-[15px] font-semibold tabular-nums', AMOUNT_TONE[status.tone] ?? 'text-zinc-950')}>
                         {transaction.amount.toLocaleString()}
                       </span>{' '}
                       <span className="text-xs font-medium text-zinc-400">د.ع</span>
@@ -791,6 +793,14 @@ const StoreAvatar = ({ name }: { name: string }) => (
  * brand is a fact about a transaction; if the gateway did not tell us, the
  * honest mark is the gateway's own, or a plain card.
  */
+/** Amount colour follows the row's status: paid money green, waiting amber, lost red. */
+const AMOUNT_TONE: Partial<Record<string, string>> = {
+  green: 'text-emerald-700',
+  amber: 'text-amber-700',
+  red: 'text-red-600',
+  slate: 'text-zinc-400',
+};
+
 const PaymentMethodIcon = ({ art }: { art: PaymentMethodArt }) => {
   if (art === 'visa') {
     return (

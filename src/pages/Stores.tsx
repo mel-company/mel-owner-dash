@@ -483,7 +483,7 @@ const Stores = () => {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="ابحث عن المتاجر"
-                className="h-8 w-full rounded-md border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-zinc-400"
+                className="h-[34px] w-full rounded-xl border-0 bg-transparent pr-9 pl-3 text-right text-[13px] outline-none placeholder:text-zinc-400"
                 dir="rtl"
               />
             </div>
@@ -511,19 +511,26 @@ const Stores = () => {
             action={<PrimaryActionButton onClick={openCreateModal}>اضافة متجر جديد</PrimaryActionButton>}
           />
         ) : (
-          <table className="w-full min-w-[960px]">
+          /*
+            Fixed layout: short columns (dates, phone, status, plan, actions)
+            get set widths and name, domain and owner share the rest evenly, so
+            nothing wraps and long names truncate. Less important columns drop
+            out on narrower screens (created below 2xl; number and phone below
+            xl; owner and plan below xl too) so no width needs sideways scrolling.
+          */
+          <table className="w-full table-fixed">
             <thead>
               <tr>
-                <th className="w-px text-right">#</th>
+                <th className="w-10 text-right max-xl:hidden">#</th>
                 <th className="text-right">اسم المتجر</th>
                 <th className="text-right">النطاق</th>
-                <th className="text-right">المالك</th>
-                <th className="text-right">الهاتف</th>
-                <th className="text-right">الحالة</th>
-                <th className="text-right">نوع الاشتراك</th>
-                <th className="text-right">الانتهاء</th>
-                <th className="text-right">الإنشاء</th>
-                <th className="text-right">العمليات</th>
+                <th className="text-right max-xl:hidden">المالك</th>
+                <th className="w-28 text-right max-xl:hidden">الهاتف</th>
+                <th className="w-24 text-right">الحالة</th>
+                <th className="w-28 text-right max-xl:hidden">نوع الاشتراك</th>
+                <th className="w-28 text-right">الانتهاء</th>
+                <th className="w-28 text-right max-2xl:hidden">الإنشاء</th>
+                <th className="w-20 text-right">العمليات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
@@ -533,30 +540,30 @@ const Stores = () => {
                 const rowNumber = (page - 1) * pageSize + index + 1;
                 return (
                   <tr key={store.id} className="text-zinc-700 transition hover:bg-zinc-50/70">
-                    <td data-card="hide" className="text-xs tabular-nums text-zinc-400">{rowNumber}</td>
+                    <td data-card="hide" className="text-xs tabular-nums text-zinc-400 max-xl:hidden">{rowNumber}</td>
                     <td data-card="title">
                       <button
                         type="button"
                         onClick={() => navigate(`/dashboard/stores/${store.id}`)}
-                        className="flex items-center gap-2.5 font-medium text-zinc-950 hover:underline"
+                        className="flex w-full min-w-0 items-center gap-2.5 text-start font-medium text-zinc-950 hover:underline"
                       >
                         <BrandMark logo={row.logo} name={row.name} />
-                        {row.name}
+                        <span className="min-w-0 truncate">{row.name}</span>
                       </button>
                     </td>
-                    <td className="text-zinc-500"><span dir="ltr">{row.domain}</span></td>
-                    <td className="text-zinc-600">{row.owner}</td>
-                    <td data-card="hide" className="tabular-nums text-zinc-500"><span dir="ltr">{row.ownerPhone}</span></td>
+                    <td className="truncate text-zinc-500"><span dir="ltr">{row.domain}</span></td>
+                    <td className="truncate text-zinc-600 max-xl:hidden">{row.owner}</td>
+                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-zinc-500 max-xl:hidden"><span dir="ltr">{row.ownerPhone}</span></td>
                     <td>
                       <StatusPill tone={statusTones[row.statusKey]}>
                         {statusLabels[row.statusKey]}
                       </StatusPill>
                     </td>
-                    <td>
+                    <td className="max-xl:hidden">
                       <StatusPill tone={row.planKey === 'premium' ? 'blue' : 'violet'}>{row.planText}</StatusPill>
                     </td>
                     <td className="whitespace-nowrap tabular-nums text-zinc-600">{row.endDate}</td>
-                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-zinc-400">{row.createdAt}</td>
+                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-zinc-400 max-2xl:hidden">{row.createdAt}</td>
                     <td>
                       <div className="flex items-center gap-1">
                         <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700" aria-label="تعديل">

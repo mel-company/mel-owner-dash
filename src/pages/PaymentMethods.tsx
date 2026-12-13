@@ -539,61 +539,68 @@ const PaymentMethods = () => {
         </div>
       )}
 
+      {/*
+        Two gateways do not need three dropdowns in the toolbar (Ali 12-13: too
+        many controls). The filters live in the الفلاتر popover; the bar keeps
+        the tabs, the filter button and search.
+      */}
       <SearchFiltersBar
         search={search}
         onSearchChange={setSearch}
         placeholder="ابحث عن بوابة دفع..."
         filterCount={activeFilters}
-        onFilterClick={clearFilters}
+        filterPanel={activeTab === 'providers' ? (
+          <div className="space-y-3">
+      <FilterSelect
+        label="حالة البوابة"
+        value={statusFilter}
+        onChange={setStatusFilter}
+        onPick={() => setPage(1)}
+        options={[
+          { value: '', label: 'جميع الحالات' },
+          { value: 'active', label: 'مفعلة' },
+          { value: 'disabled', label: 'معطلة' },
+          { value: 'needs-setup', label: 'تحتاج إعداد' },
+        ]}
+      />
+      <FilterSelect
+        label="الاستخدام في المنصة"
+        value={usageFilter}
+        onChange={setUsageFilter}
+        onPick={() => setPage(1)}
+        options={[
+          { value: '', label: 'جميع الاستخدامات' },
+          ...GATEWAY_SURFACES.map((surface) => ({
+            value: surface.surface as string,
+            label: surface.label,
+          })),
+          { value: 'none', label: 'بلا نشاط' },
+        ]}
+      />
+      <FilterSelect
+        label="نوع البوابة"
+        value={typeFilter}
+        onChange={setTypeFilter}
+        onPick={() => setPage(1)}
+        options={[
+          { value: '', label: 'جميع الأنواع' },
+          { value: 'ONLINE', label: 'أونلاين' },
+          { value: 'OFFLINE', label: 'أوفلاين' },
+        ]}
+      />
+            {activeFilters > 0 && (
+              <button type="button" onClick={clearFilters} className="text-xs font-medium text-zinc-500 hover:text-ink">
+                مسح الفلاتر
+              </button>
+            )}
+          </div>
+        ) : undefined}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          {activeTab === 'providers' && (
-            <>
-              <FilterSelect
-                label="حالة البوابة"
-                value={statusFilter}
-                onChange={setStatusFilter}
-                onPick={() => setPage(1)}
-                options={[
-                  { value: '', label: 'جميع الحالات' },
-                  { value: 'active', label: 'مفعلة' },
-                  { value: 'disabled', label: 'معطلة' },
-                  { value: 'needs-setup', label: 'تحتاج إعداد' },
-                ]}
-              />
-              <FilterSelect
-                label="الاستخدام في المنصة"
-                value={usageFilter}
-                onChange={setUsageFilter}
-                onPick={() => setPage(1)}
-                options={[
-                  { value: '', label: 'جميع الاستخدامات' },
-                  ...GATEWAY_SURFACES.map((surface) => ({
-                    value: surface.surface as string,
-                    label: surface.label,
-                  })),
-                  { value: 'none', label: 'بلا نشاط' },
-                ]}
-              />
-              <FilterSelect
-                label="نوع البوابة"
-                value={typeFilter}
-                onChange={setTypeFilter}
-                onPick={() => setPage(1)}
-                options={[
-                  { value: '', label: 'جميع الأنواع' },
-                  { value: 'ONLINE', label: 'أونلاين' },
-                  { value: 'OFFLINE', label: 'أوفلاين' },
-                ]}
-              />
-            </>
-          )}
-          <Segmented
-            options={[{ key: 'providers', label: 'البوابات' }, { key: 'methods', label: 'طرق الدفع' }] as const}
-            value={activeTab}
-            onChange={(key) => { setActiveTab(key); setPage(1); }}
-          />
-        </div>
+        <Segmented
+          options={[{ key: 'providers', label: 'البوابات' }, { key: 'methods', label: 'طرق الدفع' }] as const}
+          value={activeTab}
+          onChange={(key) => { setActiveTab(key); setPage(1); }}
+        />
       </SearchFiltersBar>
 
       <TableShell
@@ -806,25 +813,28 @@ const FilterSelect = ({
   /** Runs after any pick — the page uses it to return to the first page. */
   onPick?: () => void;
 }) => (
-  <select
-    aria-label={label}
-    value={value}
-    onChange={(event) => {
-      onChange(event.target.value);
-      onPick?.();
-    }}
-    className={`h-9 rounded-xl border px-3 text-xs font-medium outline-none transition ${
-      value
-        ? 'border-zinc-300 bg-zinc-100 text-ink'
-        : 'border-zinc-200 bg-white text-zinc-700'
-    }`}
-  >
-    {options.map((option) => (
-      <option key={option.value} value={option.value}>
-        {option.label}
-      </option>
-    ))}
-  </select>
+  <label className="block space-y-1">
+    <span className="block text-xs text-zinc-500">{label}</span>
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => {
+        onChange(event.target.value);
+        onPick?.();
+      }}
+      className={`h-9 w-full rounded-xl border px-3 text-xs font-medium outline-none transition ${
+        value
+          ? 'border-zinc-300 bg-zinc-100 text-ink'
+          : 'border-zinc-200 bg-white text-zinc-700'
+      }`}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  </label>
 );
 
 export default PaymentMethods;

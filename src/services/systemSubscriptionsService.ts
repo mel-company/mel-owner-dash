@@ -12,6 +12,8 @@ export interface SubscriptionPlan {
 export interface SubscriptionStore {
   id: string;
   name: string;
+  /** Sent since mel-backend#198; older servers omit it. */
+  logo?: string | null;
 }
 
 export interface Subscription {

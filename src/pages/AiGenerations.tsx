@@ -405,37 +405,45 @@ const AiGenerations = () => {
           setPage(1);
         }}
         placeholder="ابحث بالمتجر أو الهاتف أو الطلب"
-        onFilterClick={() => {
-          setSearch('');
-          setQueryTerm('');
-          setStatus('all');
-          setRange('7');
-          setPage(1);
-        }}
-      >
-        <div className="min-w-[160px]">
-          <SelectField
-            label="الفترة"
-            value={range}
-            options={RANGES}
-            onChange={(value) => {
-              setRange(value);
-              setPage(1);
-            }}
-          />
-        </div>
-        <div className="min-w-[160px]">
-          <SelectField
-            label="الحالة"
-            value={status}
-            options={STATUS_OPTIONS}
-            onChange={(value) => {
-              setStatus(value);
-              setPage(1);
-            }}
-          />
-        </div>
-      </SearchFiltersBar>
+        filterCount={(range === '7' ? 0 : 1) + (status === 'all' ? 0 : 1)}
+        filterPanel={
+          <div className="space-y-3">
+            <SelectField
+              label="الفترة"
+              value={range}
+              options={RANGES}
+              onChange={(value) => {
+                setRange(value);
+                setPage(1);
+              }}
+            />
+            <SelectField
+              label="الحالة"
+              value={status}
+              options={STATUS_OPTIONS}
+              onChange={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
+            />
+            {(range !== '7' || status !== 'all' || search) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setQueryTerm('');
+                  setStatus('all');
+                  setRange('7');
+                  setPage(1);
+                }}
+                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              >
+                مسح الفلاتر
+              </button>
+            )}
+          </div>
+        }
+      />
 
       <TableShell
         footer={

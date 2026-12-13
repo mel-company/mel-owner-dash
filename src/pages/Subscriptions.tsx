@@ -20,6 +20,7 @@ import {
   SelectField,
   StatCard,
   StatusPill,
+  StoreLogo,
   TableShell,
 } from '@/components/dashboard';
 import { SubscriptionActions } from '@/components/dashboard/SubscriptionActions';
@@ -200,28 +201,38 @@ const Subscriptions = () => {
           setPage(1);
         }}
         placeholder="ابحث باسم المتجر"
-        onFilterClick={() => {
-          setSearch('');
-          // Cleared immediately as well, so "reset filters" does not wait out
-          // the debounce before the full list comes back.
-          setQueryTerm('');
-          setStatusFilter('all');
-          setPage(1);
-        }}
-      >
-        <div className="min-w-[200px]">
-          <SelectField
-            label="الحالة"
-            value={statusFilter}
-            options={STATUS_OPTIONS}
-            onChange={(value) => {
-              setStatusFilter(value);
-              // The result set changed, so page 4 may no longer exist.
-              setPage(1);
-            }}
-          />
-        </div>
-      </SearchFiltersBar>
+        filterCount={statusFilter === 'all' ? 0 : 1}
+        filterPanel={
+          <div className="space-y-3">
+            <SelectField
+              label="الحالة"
+              value={statusFilter}
+              options={STATUS_OPTIONS}
+              onChange={(value) => {
+                setStatusFilter(value);
+                // The result set changed, so page 4 may no longer exist.
+                setPage(1);
+              }}
+            />
+            {(statusFilter !== 'all' || search) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  // Cleared immediately as well, so "reset filters" does not
+                  // wait out the debounce before the full list comes back.
+                  setQueryTerm('');
+                  setStatusFilter('all');
+                  setPage(1);
+                }}
+                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              >
+                مسح الفلاتر
+              </button>
+            )}
+          </div>
+        }
+      />
 
       <TableShell
         footer={
@@ -255,8 +266,11 @@ const Subscriptions = () => {
                   key={row.id}
                   className="align-top text-sm text-zinc-700 transition hover:bg-zinc-50/70"
                 >
-                  <td className="px-5 py-4 font-semibold text-zinc-950">
-                    {row.store?.name || '—'}
+                  <td data-card="title" className="px-5 py-4 font-medium text-zinc-950">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <StoreLogo logo={row.store?.logo} />
+                      <span className="min-w-0 truncate">{row.store?.name || '—'}</span>
+                    </span>
                   </td>
                   <td className="px-5 py-4 font-medium text-zinc-600">
                     {row.plan?.name || '—'}
