@@ -564,7 +564,7 @@ export const Pagination = ({
           {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       </label>
-      <div className="flex flex-wrap items-center justify-center gap-1 sm:flex-row-reverse">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {totalPages > 1 && (
           <Button
             type="button"
@@ -572,9 +572,9 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="size-7 rounded-md"
+            className="size-8 rounded-lg"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" />
           </Button>
         )}
         {pages.map((item, index) => (
@@ -585,7 +585,7 @@ export const Pagination = ({
               variant={item === page ? 'default' : 'secondary'}
               size="icon-sm"
               onClick={() => onPageChange(item)}
-              className={cn('size-7 rounded-md text-xs font-medium', item === page && 'bg-zinc-100 text-zinc-900 ring-1 ring-zinc-300 hover:bg-zinc-100')}
+              className={cn('size-8 rounded-lg text-xs font-medium tabular-nums', item === page && 'bg-zinc-100 text-zinc-900 ring-1 ring-zinc-300 hover:bg-zinc-100')}
             >
               {item}
             </Button>
@@ -600,9 +600,9 @@ export const Pagination = ({
             size="icon-sm"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="size-7 rounded-md"
+            className="size-8 rounded-lg"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
           </Button>
         )}
       </div>
