@@ -8,6 +8,7 @@ import {
   Alert02Icon,
   AnalyticsUpIcon,
   ArrowReloadHorizontalIcon,
+  CalendarRemove01Icon,
   CheckmarkCircle02Icon,
   CustomerSupportIcon,
   DashboardSquare03Icon,
@@ -29,15 +30,13 @@ import {
   type StoreMetrics,
 } from '../services/ownerStatsService';
 import { useAuth } from '../contexts/AuthContext';
-import { PageHeader, SecondaryActionButton, StatusPill, TableShell } from '@/components/dashboard';
+import { PageHeader, SecondaryActionButton, StatStrip, StatusPill, TableShell } from '@/components/dashboard';
 import type { StatusTone } from '@/components/dashboard';
-import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -371,104 +370,123 @@ const OwnerDashboard = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <KpiCard
-          title="إجمالي المتاجر"
-          description={`جديدة اليوم ${formatCount(storeMetrics.newStoresToday)} · هذا الشهر ${formatCount(storeMetrics.newStoresThisMonth)}`}
-          value={formatCount(storeMetrics.totalStores)}
-          icon={StoreManagement01Icon}
-        />
-        <KpiCard
-          title="المتاجر النشطة"
-          description="استلمت طلباً خلال آخر 30 يوماً"
-          value={formatCount(storeMetrics.activeStores)}
-          icon={UserGroupIcon}
-          badge={activeShare != null ? `${activeShare}% نشط` : undefined}
-          badgeVariant="secondary"
-        />
-        <KpiCard
-          title="إيرادات المنصة"
-          description={`اليوم ${formatMoney(kpis.revenue_today)} · الشهر ${formatMoney(kpis.revenue_this_month)}`}
-          value={formatMoney(kpis.total_revenue)}
-          icon={Wallet02Icon}
-          accent
-        />
-        <KpiCard
-          title="إجمالي الطلبات"
-          description={`اليوم ${formatCount(ordersData.ordersToday)} · آخر 7 أيام ${formatCount(ordersData.ordersLast7Days)}`}
-          value={formatCount(ordersData.totalOrders)}
-          icon={Invoice03Icon}
-        />
-      </div>
-
-      <AttentionStrip
+      <StatStrip
+        cols={8}
         items={[
-          { title: 'تذاكر مفتوحة الآن', value: formatCount(openTickets), icon: CustomerSupportIcon, tone: openTickets ? 'amber' : undefined },
-          { title: 'تذاكر محلولة', value: formatCount(adminData.ticketsResolved), icon: CheckmarkCircle02Icon },
-          { title: 'متاجر بهبوط طلبات', value: formatCount(riskData.storesWithDropInOrders?.length), icon: Package01Icon, tone: riskData.storesWithDropInOrders?.length ? 'amber' : undefined },
-          { title: 'مخاطر تحتاج متابعة', value: riskData.storesWithExpiredSubscriptions ? riskCount.toLocaleString('en-US') : '—', icon: Alert02Icon, tone: riskCount ? 'red' : undefined },
+          {
+            label: 'إجمالي المتاجر',
+            value: formatCount(storeMetrics.totalStores),
+            sub: `اليوم ${formatCount(storeMetrics.newStoresToday)} · الشهر ${formatCount(storeMetrics.newStoresThisMonth)}`,
+            icon: <HugeiconsIcon icon={StoreManagement01Icon} />,
+          },
+          {
+            label: 'المتاجر النشطة',
+            value: formatCount(storeMetrics.activeStores),
+            sub: activeShare != null ? `${activeShare}% · طلب خلال 30 يوماً` : 'طلب خلال 30 يوماً',
+            icon: <HugeiconsIcon icon={UserGroupIcon} />,
+          },
+          {
+            label: 'إيرادات المنصة',
+            value: formatMoney(kpis.total_revenue),
+            sub: `اليوم ${formatMoney(kpis.revenue_today)} · الشهر ${formatMoney(kpis.revenue_this_month)}`,
+            icon: <HugeiconsIcon icon={Wallet02Icon} />,
+            tone: 'green',
+          },
+          {
+            label: 'إجمالي الطلبات',
+            value: formatCount(ordersData.totalOrders),
+            sub: `اليوم ${formatCount(ordersData.ordersToday)} · 7 أيام ${formatCount(ordersData.ordersLast7Days)}`,
+            icon: <HugeiconsIcon icon={Invoice03Icon} />,
+          },
+          {
+            label: 'تذاكر مفتوحة',
+            value: formatCount(openTickets),
+            sub: `محلولة ${formatCount(adminData.ticketsResolved)}`,
+            icon: <HugeiconsIcon icon={CustomerSupportIcon} />,
+            tone: openTickets ? 'amber' : undefined,
+          },
+          {
+            label: 'متاجر بهبوط طلبات',
+            value: formatCount(riskData.storesWithDropInOrders?.length),
+            icon: <HugeiconsIcon icon={Package01Icon} />,
+            tone: riskData.storesWithDropInOrders?.length ? 'amber' : undefined,
+          },
+          {
+            label: 'اشتراكات منتهية',
+            value: riskData.storesWithExpiredSubscriptions ? formatCount(expiredSubscriptions) : '—',
+            icon: <HugeiconsIcon icon={CalendarRemove01Icon} />,
+            tone: expiredSubscriptions ? 'red' : undefined,
+          },
+          {
+            label: 'مخاطر تحتاج متابعة',
+            value: riskData.storesWithExpiredSubscriptions ? riskCount.toLocaleString('en-US') : '—',
+            icon: <HugeiconsIcon icon={Alert02Icon} />,
+            tone: riskCount ? 'red' : undefined,
+          },
         ]}
       />
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
         <TabbedChartPanel
           tabs={[
             {
               key: 'revenue',
-              label: 'إيرادات المنصة',
-              description: 'ما دفعه التجار لمِل يومياً خلال آخر 30 يوماً (اشتراكات، رصيد، نطاقات) بعد الاسترجاع',
+              label: 'الإيرادات',
+              description: 'ما دفعه التجار لمِل يومياً، آخر 30 يوماً، بعد الاسترجاع',
               empty: revenueEmpty,
               emptyText: kpis.revenue_daily ? 'لا توجد مدفوعات خلال آخر 30 يوماً' : 'الرسم اليومي يحتاج تحديث الخادم',
               option: revenueOption,
             },
             {
               key: 'orders',
-              label: 'الطلبات حسب الحالة',
-              description: 'كل طلبات المتاجر القائمة',
+              label: 'الطلبات',
+              description: 'كل طلبات المتاجر القائمة حسب الحالة',
               empty: ordersEmpty,
               emptyText: byStatus ? 'لا توجد طلبات للعرض' : 'الرسم يحتاج تحديث الخادم',
               option: ordersOption,
             },
+            {
+              key: 'stores',
+              label: 'حالة المتاجر',
+              description: `${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`,
+              empty: storesEmpty,
+              emptyText: 'لا توجد بيانات متاجر للعرض',
+              option: storeOption,
+            },
           ]}
         />
-        <ChartPanel
-          title="حالة المتاجر"
-          description={`${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`}
-          empty={storesEmpty}
-          emptyText="لا توجد بيانات متاجر للعرض"
-          option={storeOption}
-        />
-      </div>
 
-      <TableShell>
-        <table className="w-full min-w-225">
-          <thead>
-            <tr className="text-right">
-              <th className="text-right">المؤشر</th>
-              <th className="text-right">القيمة</th>
-              <th className="text-right">الحالة</th>
-              <th className="text-right">ملاحظة</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {indicatorRows.map((row) => (
-              <tr key={row.label} className="text-slate-700 transition hover:bg-slate-50/70">
-                <td>
-                  <div className="flex items-center gap-2">
-                    <HugeiconsIcon icon={row.icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
-                    <span className="font-bold text-slate-900">{row.label}</span>
-                  </div>
-                </td>
-                <td className="font-bold tabular-nums text-slate-900">{row.value}</td>
-                <td>
-                  <StatusPill tone={row.tone}>{row.status}</StatusPill>
-                </td>
-                <td className="text-slate-500">{row.note}</td>
+        <TableShell>
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className="text-right">المؤشر</th>
+                <th className="text-right">القيمة</th>
+                <th className="text-right">الحالة</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableShell>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {indicatorRows.map((row) => (
+                <tr key={row.label} className="text-slate-700 transition hover:bg-slate-50/70">
+                  <td>
+                    <div className="flex items-start gap-2">
+                      <HugeiconsIcon icon={row.icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-slate-400" />
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-900">{row.label}</p>
+                        <p className="text-[11px] leading-4 text-slate-400">{row.note}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap font-bold tabular-nums text-slate-900">{row.value}</td>
+                  <td>
+                    <StatusPill tone={row.tone}>{row.status}</StatusPill>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableShell>
+      </div>
     </div>
   );
 };
@@ -511,40 +529,6 @@ const DashboardSkeleton = () => (
   </div>
 );
 
-const KpiCard = ({
-  title,
-  description,
-  value,
-  icon,
-  badge,
-  accent = false,
-}: {
-  title: string;
-  description: string;
-  value: string;
-  icon: IconSvgElement;
-  badge?: string;
-  badgeVariant?: 'secondary' | 'outline' | 'default';
-  /** Money coming in: the figure is green. */
-  accent?: boolean;
-}) => (
-  <Card className="gap-0 rounded-xl py-3 shadow-none">
-    <CardContent className="px-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-bold text-slate-500">{title}</p>
-        <HugeiconsIcon icon={icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
-      </div>
-      <div className="mt-1 flex items-baseline gap-2">
-        <p dir="ltr" className={cn('text-xl font-bold leading-7 tabular-nums text-slate-950', accent && 'text-emerald-700')}>
-          {value}
-        </p>
-        {badge && <Badge variant="secondary" className="rounded-md bg-slate-100 px-1.5 text-[11px] font-bold text-slate-600">{badge}</Badge>}
-      </div>
-      <p className="mt-0.5 truncate text-[11px] text-slate-400">{description}</p>
-    </CardContent>
-  </Card>
-);
-
 type ChartTab = {
   key: string;
   label: string;
@@ -555,7 +539,7 @@ type ChartTab = {
 };
 
 const ChartBody = ({ option, empty, emptyText = 'لا توجد بيانات' }: { option: EChartsOption; empty?: boolean; emptyText?: string }) => (
-  <div className="relative h-64 w-full">
+  <div className="relative h-[17rem] w-full">
     {empty ? (
       <div className="flex h-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 text-center">
         <p className="text-[13px] font-bold text-slate-500">{emptyText}</p>
@@ -567,37 +551,13 @@ const ChartBody = ({ option, empty, emptyText = 'لا توجد بيانات' }: 
   </div>
 );
 
-const ChartPanel = ({
-  title,
-  description,
-  option,
-  empty = false,
-  emptyText,
-}: {
-  title: string;
-  description: string;
-  option: EChartsOption;
-  empty?: boolean;
-  emptyText?: string;
-}) => (
-  <Card className="gap-3 overflow-hidden rounded-xl py-3 shadow-none">
-    <CardHeader className="gap-0.5 px-4">
-      <CardTitle className="text-sm font-bold text-slate-900">{title}</CardTitle>
-      <CardDescription className="text-xs">{description}</CardDescription>
-    </CardHeader>
-    <CardContent className="px-3 pt-0">
-      <ChartBody option={option} empty={empty} emptyText={emptyText} />
-    </CardContent>
-  </Card>
-);
-
 /** Two breakdowns that share a card, switched by tabs in its header. */
 const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
   const [active, setActive] = useState(tabs[0]?.key);
   const tab = tabs.find((t) => t.key === active) ?? tabs[0];
   return (
-    <Card className="gap-3 overflow-hidden rounded-xl py-3 shadow-none">
-      <CardHeader className="gap-0.5 px-4">
+    <Card className="gap-2 overflow-hidden rounded-lg py-2.5 shadow-none">
+      <CardHeader className="gap-0.5 px-3">
         <div className="flex flex-wrap items-center gap-1" role="tablist">
           {tabs.map((t) => (
             <button
@@ -607,7 +567,7 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
               aria-selected={t.key === tab.key}
               onClick={() => setActive(t.key)}
               className={cn(
-                'h-7 rounded-md px-2.5 text-[13px] font-bold transition',
+                'h-7 rounded-md px-2.5 text-[12.5px] font-bold transition',
                 t.key === tab.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
               )}
             >
@@ -615,49 +575,14 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
             </button>
           ))}
         </div>
-        <CardDescription className="mt-1 text-xs">{tab.description}</CardDescription>
+        <CardDescription className="mt-0.5 text-[11.5px]">{tab.description}</CardDescription>
       </CardHeader>
-      <CardContent className="px-3 pt-0">
+      <CardContent className="px-2 pt-0">
         <ChartBody option={tab.option} empty={tab.empty} emptyText={tab.emptyText} />
       </CardContent>
     </Card>
   );
 };
-
-/** Small follow-up counts in one bordered strip, like the partners summary. */
-const AttentionStrip = ({
-  items,
-}: {
-  items: Array<{ title: string; value: string; icon: IconSvgElement; tone?: 'amber' | 'red' }>;
-}) => (
-  <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-slate-200 bg-white xl:grid-cols-4">
-    {items.map((item, index) => (
-      <div
-        key={item.title}
-        className={cn(
-          'flex items-center justify-between gap-3 border-slate-100 px-4 py-2.5',
-          index % 2 === 0 && 'border-l',
-          index < 2 && 'max-xl:border-b',
-          index === 1 && 'xl:border-l',
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <HugeiconsIcon icon={item.icon} size={16} strokeWidth={2} className="shrink-0 text-slate-400" />
-          <span className="truncate text-xs font-bold text-slate-500">{item.title}</span>
-        </div>
-        <span
-          className={cn(
-            'text-base font-bold tabular-nums text-slate-900',
-            item.tone === 'amber' && 'text-amber-600',
-            item.tone === 'red' && 'text-red-600',
-          )}
-        >
-          {item.value}
-        </span>
-      </div>
-    ))}
-  </div>
-);
 
 /** «—» when the server didn't send the number, so a missing figure never reads as 0. */
 const formatMoney = (value?: number) =>

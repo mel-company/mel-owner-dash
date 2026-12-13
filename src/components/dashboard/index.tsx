@@ -38,7 +38,7 @@ const statTones: Record<StatTone, { wrap: string; icon: string }> = {
 };
 
 export const PageIcon = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 [&_svg]:size-[18px]', className)}>
+  <div className={cn('grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 [&_svg]:size-4', className)}>
     {children}
   </div>
 );
@@ -58,8 +58,8 @@ export const PageHeader = ({
     <div className="flex min-w-0 items-center gap-2.5">
       <PageIcon>{icon}</PageIcon>
       <div className="min-w-0 text-right">
-        <h1 className="truncate text-lg font-bold leading-6 text-slate-950">{title}</h1>
-        <p className="text-xs text-slate-500">{description}</p>
+        <h1 className="truncate text-base font-bold leading-5 text-slate-950">{title}</h1>
+        <p className="text-[11.5px] leading-4 text-slate-500">{description}</p>
       </div>
     </div>
     {action && <div className="flex w-full shrink-0 sm:w-auto sm:justify-start [&_button]:w-full sm:[&_button]:w-auto">{action}</div>}
@@ -101,7 +101,7 @@ export const PrimaryActionButton = ({
     type={type}
     onClick={onClick}
     className={cn(
-      'h-9 gap-1.5 rounded-lg bg-blue-600 px-3.5 text-[13px] font-bold text-white shadow-none hover:bg-blue-700 [&_svg]:size-4',
+      'h-8 gap-1.5 rounded-md bg-blue-600 px-3 text-[12.5px] font-bold text-white shadow-none hover:bg-blue-700 [&_svg]:size-4',
       className,
     )}
   >
@@ -128,49 +128,75 @@ const isWordValue = (value: ReactNode) => {
 
 export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { title: string; value: ReactNode; icon: ReactNode; tone?: StatTone; hint?: ReactNode; sub?: ReactNode }) => {
   const color = statTones[tone];
-
   const numericValue = !isWordValue(value);
 
+  // Dense: the icon sits small beside the label, not in a chip of its own,
+  // so a card is two lines (three with `sub`) and ~56px tall.
   return (
-    <Card className="flex flex-row items-center justify-between gap-3 rounded-xl py-3 shadow-none">
-      {/*
-        DOM order under dir=rtl: text first → sits on the right (start),
-        icon second → sits on the left (end). The old icon-first order put
-        Arabic titles on the left under an LTR value row.
-      */}
-      <CardContent className="flex w-full items-start justify-between gap-3 px-4">
-        <div className="min-w-0 flex-1 text-right">
-          <CardTitle className="line-clamp-2 text-xs leading-snug font-bold text-slate-500 sm:truncate">{title}</CardTitle>
-          <div className="mt-1 flex min-w-0 items-center justify-start gap-2">
-            {/* A worded value (a domain, an owner's name) is set smaller and
-                may wrap: two to a row on a phone, at figure size it ran over
-                the icon beside it. Figures keep the large size. */}
-            <span
-              dir={numericValue ? 'ltr' : 'auto'}
-              className={cn(
-                'min-w-0 text-slate-950',
-                isWordValue(value)
-                  ? 'text-sm leading-snug font-bold wrap-anywhere sm:text-base'
-                  : 'text-xl leading-7 font-bold',
-              )}
-            >
-              {value}
-            </span>
-            {hint != null && hint !== false && (
-              <Badge variant="secondary" className="bg-emerald-50 text-[11px] font-bold text-emerald-700">
-                {hint}
-              </Badge>
+    <Card className="gap-0 rounded-lg py-2 shadow-none">
+      <CardContent className="min-w-0 px-3 text-right">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className={cn('shrink-0 [&_svg]:size-3.5 [&_svg]:stroke-2', color.icon)}>{icon}</span>
+          <CardTitle className="truncate text-[11.5px] leading-4 font-bold text-slate-500">{title}</CardTitle>
+        </div>
+        <div className="mt-0.5 flex min-w-0 items-baseline justify-start gap-1.5">
+          <span
+            dir={numericValue ? 'ltr' : 'auto'}
+            className={cn(
+              'min-w-0 font-bold text-slate-950',
+              numericValue ? 'text-[17px] leading-6 tabular-nums' : 'text-[13px] leading-5 wrap-anywhere',
             )}
-          </div>
-          {sub != null && sub !== false && (
-            <div className="mt-0.5 truncate text-[11px] text-slate-400">{sub}</div>
+          >
+            {value}
+          </span>
+          {hint != null && hint !== false && (
+            <Badge variant="secondary" className="rounded px-1 py-0 text-[10.5px] font-bold text-emerald-700 bg-emerald-50">
+              {hint}
+            </Badge>
           )}
         </div>
-        <div className={cn('grid size-7 shrink-0 place-items-center rounded-md', color.wrap)}>
-          <div className={cn('[&_svg]:size-4 [&_svg]:stroke-2', color.icon)}>{icon}</div>
-        </div>
+        {sub != null && sub !== false && <div className="truncate text-[11px] leading-4 text-slate-400">{sub}</div>}
       </CardContent>
     </Card>
+  );
+};
+
+/**
+ * Several figures in one bordered strip, divided by hairlines: the densest
+ * way to show a row of numbers. `cols` is the desktop column count; phones
+ * get two.
+ */
+export const StatStrip = ({
+  items,
+  cols = 4,
+}: {
+  items: Array<{ label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: 'green' | 'amber' | 'red' }>;
+  cols?: 4 | 5 | 6 | 8;
+}) => {
+  const grid = { 4: 'md:grid-cols-4', 5: 'md:grid-cols-5', 6: 'md:grid-cols-3 xl:grid-cols-6', 8: 'md:grid-cols-4 2xl:grid-cols-8' }[cols];
+  return (
+    <div className={cn('grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-100', grid)}>
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0 bg-white px-3 py-2 text-right">
+          <div className="flex min-w-0 items-center gap-1.5 text-slate-400 [&_svg]:size-3.5 [&_svg]:shrink-0">
+            {item.icon}
+            <span className="truncate text-[11.5px] leading-4 font-bold text-slate-500">{item.label}</span>
+          </div>
+          <div
+            dir="ltr"
+            className={cn(
+              'mt-0.5 truncate text-right text-[17px] leading-6 font-bold tabular-nums text-slate-950',
+              item.tone === 'green' && 'text-emerald-700',
+              item.tone === 'amber' && 'text-amber-600',
+              item.tone === 'red' && 'text-red-600',
+            )}
+          >
+            {item.value}
+          </div>
+          {item.sub != null && <div className="truncate text-[11px] leading-4 text-slate-400">{item.sub}</div>}
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -344,7 +370,7 @@ export const SearchFiltersBar = ({
           onFilterClick?.();
         }}
         className={cn(
-          'h-9 gap-1.5 rounded-lg border-slate-200 px-3 text-[13px] font-bold shadow-none transition-all active:scale-95',
+          'h-8 gap-1.5 rounded-md border-slate-200 px-2.5 text-[12.5px] font-bold shadow-none transition-all active:scale-95',
           filterCount > 0 && 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800',
         )}
       >
@@ -379,12 +405,12 @@ export const SearchFiltersBar = ({
     </div>
     <div className="flex w-full flex-1 flex-wrap items-center gap-2 sm:min-w-[240px] sm:max-w-xs sm:justify-end">
       <div className="relative min-w-0 flex-1">
-        <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <Input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
-          className="h-9 rounded-lg border-slate-200 bg-white pr-9 pl-3 text-[13px] shadow-none"
+          className="h-8 rounded-md border-slate-200 bg-white pr-8 pl-3 text-[12.5px] shadow-none"
         />
       </div>
     </div>
@@ -460,7 +486,7 @@ export const CardTable = ({ children, className }: { children: ReactNode; classN
  * boxed inside another card.
  */
 export const TableShell = ({ children, footer }: { children: ReactNode; footer?: ReactNode }) => (
-  <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
+  <Card className="gap-0 overflow-hidden rounded-lg py-0 shadow-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
     <CardContent className="overflow-x-auto overscroll-x-contain p-0 [-webkit-overflow-scrolling:touch]">
       <CardTable>{children}</CardTable>
     </CardContent>
@@ -488,7 +514,7 @@ export const Pagination = ({
     : [1, 2, 3, '...', totalPages].filter((item, index, arr) => arr.indexOf(item) === index);
 
   return (
-    <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-3 py-2.5 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-4">
+    <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-3 py-2 text-xs text-slate-500 sm:flex-row-reverse sm:items-center sm:justify-between sm:px-3">
       <label className="flex items-center justify-center gap-2 font-bold text-slate-600 sm:justify-start">
         <span className="whitespace-nowrap">العناصر لكل صفحة</span>
         <select
@@ -951,7 +977,7 @@ export const StatusPill = ({
   };
 
   return (
-    <Badge variant="outline" className={cn('rounded-md px-2 py-0.5 text-[11px] font-bold', tones[tone])}>
+    <Badge variant="outline" className={cn('h-5 rounded px-1.5 py-0 text-[11px] leading-5 font-bold', tones[tone])}>
       {dot && <span className={cn('me-1.5 h-1.5 w-1.5 rounded-full', dots[tone])} />}
       {children}
     </Badge>

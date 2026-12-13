@@ -15,12 +15,12 @@ const TONES: Record<Tone, string> = {
 };
 
 export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
-  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold', TONES[tone])}>{children}</span>
+  <span className={cn('inline-flex shrink-0 items-center whitespace-nowrap h-5 rounded px-1.5 text-[11px] leading-5 font-bold', TONES[tone])}>{children}</span>
 );
 
-export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-3.5 py-2 text-right">{children}</th>;
+export const Th = ({ children }: { children?: ReactNode }) => <th className="whitespace-nowrap px-3 py-1.5 text-right">{children}</th>;
 export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => (
-  <td className={cn('whitespace-nowrap px-3.5 py-2', className)}>{children}</td>
+  <td className={cn('whitespace-nowrap px-3 py-1.5', className)}>{children}</td>
 );
 export const HeadRow = ({ children }: { children: ReactNode }) => (
   <thead>
@@ -56,7 +56,7 @@ export const Tabs = <K extends string>({ tabs, value, onChange }: { tabs: readon
         aria-selected={value === t.key}
         onClick={() => onChange(t.key)}
         className={cn(
-          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px] font-bold transition',
+          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-bold transition',
           value === t.key ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
         )}
       >
@@ -120,13 +120,13 @@ export const ReasonForm = ({
 export const SummaryStrip = ({ items }: { items: { label: string; value: string; tone?: 'green' | 'amber' | 'red' }[] }) => (
   // Five fixed columns on a desktop, so strips stacked on one page line up
   // cell for cell whatever their item count.
-  <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-5">
+  <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200 bg-white md:grid-cols-5">
     {items.map((item) => (
-      <div key={item.label} className="border-slate-100 px-4 py-2.5 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
-        <p className="text-xs font-bold text-slate-500">{item.label}</p>
+      <div key={item.label} className="border-slate-100 px-3 py-2 max-md:border-b max-md:odd:border-l md:border-l md:last:border-l-0">
+        <p className="text-[11.5px] font-bold text-slate-500">{item.label}</p>
         <p
           className={cn(
-            'mt-0.5 text-base font-bold tabular-nums',
+            'mt-0.5 text-[17px] leading-6 font-bold tabular-nums',
             item.tone === 'green' ? 'text-emerald-600' : item.tone === 'amber' ? 'text-amber-600' : item.tone === 'red' ? 'text-red-600' : 'text-slate-900',
           )}
         >

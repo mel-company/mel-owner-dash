@@ -117,11 +117,11 @@ const AppSidebar = () => {
           onClick={onNav}
           title={item.label}
           className={cn(
-            'relative flex size-9 shrink-0 items-center justify-center rounded-lg transition',
+            'relative flex size-8 shrink-0 items-center justify-center rounded-md transition',
             active ? 'bg-slate-100' : 'hover:bg-slate-50'
           )}
         >
-          <span className="relative size-[18px]">
+          <span className="relative size-4">
             <img
               src={item.icon}
               alt=""
@@ -146,12 +146,12 @@ const AppSidebar = () => {
         to={item.path}
         onClick={onNav}
         className={cn(
-          'relative flex h-9 w-full shrink-0 items-center justify-between rounded-lg px-2.5 transition',
+          'relative flex h-8 w-full shrink-0 items-center justify-between rounded-md px-2 transition',
           active ? 'bg-slate-100' : 'hover:bg-slate-50'
         )}
       >
         <span className="relative flex items-center gap-2.5">
-          <span className="relative size-[18px] shrink-0">
+          <span className="relative size-4 shrink-0">
             <img
               src={item.icon}
               alt=""
@@ -162,7 +162,7 @@ const AppSidebar = () => {
           </span>
           <span
             className={cn(
-              'whitespace-nowrap text-right text-[13px] leading-4',
+              'whitespace-nowrap text-right text-[12.5px] leading-4',
               active ? 'font-bold text-slate-950' : 'font-medium text-slate-600'
             )}
           >
@@ -184,8 +184,8 @@ const AppSidebar = () => {
   const panel = (
     <aside
       className={cn(
-        'flex h-full flex-col items-center overflow-hidden border-l border-slate-200 bg-white px-3 py-3',
-        collapsed ? 'w-16' : 'w-[min(100vw,232px)] sm:w-[232px]'
+        'flex h-full flex-col items-center overflow-hidden border-l border-slate-200 bg-white px-2 py-2.5',
+        collapsed ? 'w-14' : 'w-[min(100vw,208px)] sm:w-[208px]'
       )}
     >
       <div className="flex min-h-0 w-full flex-1 flex-col gap-3">
@@ -227,11 +227,11 @@ const AppSidebar = () => {
           </div>
 
           {/* Nav sections */}
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {systemItems.length > 0 && (
               <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <p className="w-full px-2.5 pb-1 text-right text-[11px] font-bold text-slate-400">إدارة النظام</p>
+                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-bold text-slate-400">إدارة النظام</p>
                 )}
                 <nav className={cn('flex w-full flex-col gap-0.5', collapsed && 'items-center')}>
                   {systemItems.map(renderNavItem)}
@@ -242,7 +242,7 @@ const AppSidebar = () => {
             {userItems.length > 0 && (
               <div className={cn('flex flex-col gap-1', collapsed ? 'items-center' : 'items-end')}>
                 {!collapsed && (
-                  <p className="w-full px-2.5 pb-1 text-right text-[11px] font-bold text-slate-400">المتاجر والاشتراكات</p>
+                  <p className="w-full px-2.5 pb-0.5 text-right text-[10.5px] font-bold text-slate-400">المتاجر والاشتراكات</p>
                 )}
                 <nav className={cn('flex flex-col gap-0.5', collapsed ? 'items-center' : 'w-full')}>
                   {userItems.map(renderNavItem)}
@@ -319,7 +319,7 @@ const AppSidebar = () => {
     <>
       {avatarOpen && <AvatarPickerDialog onClose={() => setAvatarOpen(false)} />}
       <div
-        className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-16' : 'w-[232px]')}
+        className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-14' : 'w-[208px]')}
         aria-hidden
       />
 
@@ -343,7 +343,7 @@ const AppSidebar = () => {
 };
 
 const UserThumb = ({ seed, src }: { seed?: string; src?: string | null }) => (
-  <UserAvatar team seed={seed} src={src} className="size-8" />
+  <UserAvatar team seed={seed} src={src} className="size-7" />
 );
 
 export default AppSidebar;

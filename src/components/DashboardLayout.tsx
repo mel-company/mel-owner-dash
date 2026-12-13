@@ -32,7 +32,7 @@ const DashboardLayout = () => {
           </header>
 
           {/* Desktop sidebar toggle stays inside Sidebar header */}
-          <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col p-3 text-right sm:p-4 lg:px-6 lg:py-5" dir="rtl">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col p-3 text-right sm:p-4 lg:px-5 lg:py-4" dir="rtl">
             <Outlet />
           </div>
         </main>

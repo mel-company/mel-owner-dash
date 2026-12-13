@@ -22,7 +22,7 @@ import {
   PrimaryActionButton,
   SelectField,
   SideDrawer,
-  StatCard,
+  StatStrip,
   StatusPill,
   TableShell,
   ModalCancelButton,
@@ -96,6 +96,9 @@ type StoreRow = {
   statusKey: StoreStatusKey;
   endDate: string;
   logo: string | null;
+  ownerPhone: string;
+  domain: string;
+  createdAt: string;
 };
 
 const subscriptionOptions = [
@@ -186,6 +189,11 @@ const getStoreDisplay = (store: Store): StoreRow => {
       ? new Date(store.subscription.end_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
       : store.subscription ? '—' : 'بدون اشتراك',
     logo: store.logo,
+    ownerPhone: store.owner?.phone || store.phone || '—',
+    domain: store.customDomain || (store.domain ? `${store.domain}.mel.iq` : '—'),
+    createdAt: store.createdAt
+      ? new Date(store.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+      : '—',
   };
 };
 
@@ -421,11 +429,11 @@ const Stores = () => {
   if (loading && stores.length === 0) return <LoadingState />;
 
   return (
-    <div className="page-shell bg-[#f8fafc] text-right" dir="rtl">
+    <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="إدارة المتاجر"
         description={<>هناك <span className="font-bold text-slate-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
-        icon={<StoreIcon className="h-5 w-5 sm:h-6 sm:w-6" />}
+        icon={<StoreIcon />}
         action={(
           <PrimaryActionButton onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
@@ -436,14 +444,17 @@ const Stores = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <StatCard key={stat.title} title={stat.title} value={stat.value} icon={stat.icon} tone={stat.tone} />
-        ))}
-      </div>
+      <StatStrip
+        items={stats.map((stat) => ({
+          label: stat.title,
+          value: typeof stat.value === 'number' ? stat.value.toLocaleString('en-US') : stat.value,
+          icon: stat.icon,
+          tone: stat.tone === 'rose' && stat.value ? ('red' as const) : undefined,
+        }))}
+      />
 
       <div className="toolbar-row">
-        <h2 className="text-sm font-bold text-slate-900">{listTitle}</h2>
+        <h2 className="text-[13px] font-bold text-slate-900">{listTitle}</h2>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -502,10 +513,13 @@ const Stores = () => {
               <tr>
                 <th className="w-px text-right">#</th>
                 <th className="text-right">اسم المتجر</th>
+                <th className="text-right">النطاق</th>
                 <th className="text-right">المالك</th>
+                <th className="text-right">الهاتف</th>
                 <th className="text-right">الحالة</th>
                 <th className="text-right">نوع الاشتراك</th>
-                <th className="text-right">تاريخ انتهاء الاشتراك</th>
+                <th className="text-right">الانتهاء</th>
+                <th className="text-right">الإنشاء</th>
                 <th className="text-right">العمليات</th>
               </tr>
             </thead>
@@ -527,7 +541,9 @@ const Stores = () => {
                         {row.name}
                       </button>
                     </td>
+                    <td className="text-slate-500"><span dir="ltr">{row.domain}</span></td>
                     <td className="text-slate-600">{row.owner}</td>
+                    <td data-card="hide" className="tabular-nums text-slate-500"><span dir="ltr">{row.ownerPhone}</span></td>
                     <td>
                       <StatusPill tone={statusTones[row.statusKey]}>
                         {statusLabels[row.statusKey]}
@@ -536,7 +552,8 @@ const Stores = () => {
                     <td>
                       <StatusPill tone={row.planKey === 'premium' ? 'blue' : 'violet'}>{row.planText}</StatusPill>
                     </td>
-                    <td className="tabular-nums text-slate-600">{row.endDate}</td>
+                    <td className="whitespace-nowrap tabular-nums text-slate-600">{row.endDate}</td>
+                    <td data-card="hide" className="whitespace-nowrap tabular-nums text-slate-400">{row.createdAt}</td>
                     <td>
                       <div className="flex items-center gap-1">
                         <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="تعديل">
@@ -645,13 +662,13 @@ const Stores = () => {
 
 /** The store's logo, or its first letter on grey when it has none. */
 const BrandMark = ({ logo, name, size = 'sm' }: { logo?: string | null; name?: string; size?: 'sm' | 'md' }) => {
-  const box = size === 'md' ? 'size-12 rounded-lg' : 'size-7 rounded-md';
+  const box = size === 'md' ? 'size-12 rounded-lg' : 'size-6 rounded';
   if (logo) {
     return <img src={getPublicAssetUrl(logo)} alt="" className={cn(box, 'shrink-0 object-cover ring-1 ring-slate-200')} />;
   }
 
   return (
-    <span className={cn(box, 'grid shrink-0 place-items-center bg-slate-100 text-xs font-bold text-slate-500')}>
+    <span className={cn(box, 'grid shrink-0 place-items-center bg-slate-100 text-[11px] font-bold text-slate-500')}>
       {name?.trim().charAt(0) || '؟'}
     </span>
   );
