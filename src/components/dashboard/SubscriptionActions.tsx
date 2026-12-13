@@ -818,8 +818,8 @@ export const CreateSubscriptionPanel = ({
               />
             </div>
             <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
-              هذا الاشتراك يُمنح بدون دفع. العرض الترويجي (شهر مجاني ثم 6 أشهر
-              بنصف السعر) يُحسب عند الدفع ولا يُستهلك من هنا.
+              هذا الاشتراك يُمنح بدون دفع، ولا يستهلك التجربة المجانية
+              للتاجر.
             </p>
           </SideDrawer>
         </DrawerForm>

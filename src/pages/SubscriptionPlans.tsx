@@ -465,8 +465,10 @@ const SubscriptionPlans = () => {
                     clearing both switches it off. The server grants nothing
                     while it is off. A plan saved with more free months keeps
                     that number as its own option. */}
+                {/* The trial's length in days is set in «شركاء ميل» › السياسة
+                    (15 by default); this switch only turns it on per plan. */}
                 <SwitchField
-                  label="أول شهر مجاناً"
+                  label="تجربة مجانية"
                   checked={formData.promo_enabled && formData.promo_free_months > 0}
                   onChange={(checked) =>
                     setFormData((current) =>
@@ -1017,7 +1019,7 @@ const promoText = (plan: Plan) => {
   const months = plan.promo_discount_months ?? 0;
   const percent = plan.promo_discount_percent ?? 0;
   const parts = [
-    free > 0 ? (free === 1 ? 'شهر مجاني' : `${free} أشهر مجانية`) : '',
+    free > 0 ? 'تجربة مجانية' : '',
     months > 0 && percent > 0 ? `خصم ${percent}% لمدة ${months === 1 ? 'شهر' : `${months} أشهر`}` : '',
   ].filter(Boolean);
   return parts.join('، ثم ');

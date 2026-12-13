@@ -578,7 +578,7 @@ const Accounting = () => {
                   : isComplimentary
                   ? {
                       ...describePaymentMethod(transaction),
-                      label: 'شهر مجاني',
+                      label: 'تجربة مجانية',
                       network: null as string | null,
                       maskedPan: null as string | null,
                     }
