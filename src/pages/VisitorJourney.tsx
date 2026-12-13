@@ -135,7 +135,7 @@ const VisitorJourney = () => {
   const [accounts, setAccounts] = useState<JourneyAccountsPage | null>(null);
   const [accountsLoading, setAccountsLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
 
   const range = useMemo(() => ({ from: baghdadDay(-(days - 1)), to: baghdadDay() }), [days]);
 

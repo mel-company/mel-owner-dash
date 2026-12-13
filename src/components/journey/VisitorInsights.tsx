@@ -363,7 +363,7 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
   const [visits, setVisits] = useState<JourneyVisitsPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
 
   const load = useCallback(async () => {
     setLoading(true);

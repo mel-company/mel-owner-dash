@@ -14,6 +14,7 @@ import {
   Trash2,
   Users,
   X,
+  Wallet,
 } from 'lucide-react';
 import {
   MenuItem,
@@ -105,9 +106,19 @@ const GatewayMark = ({
     );
   }
 
+  // Brand colours are the one exception to the neutral palette: ZainCash is
+  // violet and Qi Card amber, so a missing logo still reads as the right wallet.
+  const brand = provider.gateway?.gateway;
+  const tint =
+    brand === 'ZAIN_CASH'
+      ? 'bg-violet-50 text-violet-600 ring-1 ring-violet-100'
+      : brand === 'QI_CARD'
+        ? 'bg-amber-50 text-amber-600 ring-1 ring-amber-100'
+        : 'bg-zinc-100 text-zinc-400';
+  const Glyph = brand === 'ZAIN_CASH' ? Wallet : CreditCard;
   return (
-    <span className={cn('grid shrink-0 place-items-center bg-zinc-100 text-zinc-400', box)}>
-      <CreditCard className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={1.6} />
+    <span className={cn('grid shrink-0 place-items-center', tint, box)}>
+      <Glyph className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} strokeWidth={1.75} />
     </span>
   );
 };

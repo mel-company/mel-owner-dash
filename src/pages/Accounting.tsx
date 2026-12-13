@@ -98,7 +98,7 @@ const Accounting = () => {
   const [draftFilters, setDraftFilters] = useState<FiltersState>(defaultFilters);
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [total, setTotal] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -823,8 +823,8 @@ const PaymentMethodIcon = ({ art }: { art: PaymentMethodArt }) => {
    */
   if (art === 'zaincash') {
     return (
-      <span className="grid h-6 w-10 place-items-center rounded bg-zinc-100 ring-1 ring-zinc-200">
-        <Wallet className="h-3.5 w-3.5 text-ink" strokeWidth={2.5} />
+      <span className="grid h-6 w-10 place-items-center rounded bg-violet-50 ring-1 ring-violet-100">
+        <Wallet className="h-3.5 w-3.5 text-violet-600" strokeWidth={2} />
       </span>
     );
   }
@@ -832,7 +832,7 @@ const PaymentMethodIcon = ({ art }: { art: PaymentMethodArt }) => {
   if (art === 'qicard') {
     return (
       <span className="grid h-6 w-10 place-items-center rounded bg-amber-50 ring-1 ring-amber-100">
-        <CreditCard className="h-3.5 w-3.5 text-amber-600" strokeWidth={2.5} />
+        <CreditCard className="h-3.5 w-3.5 text-amber-600" strokeWidth={2} />
       </span>
     );
   }

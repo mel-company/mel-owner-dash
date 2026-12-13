@@ -62,7 +62,7 @@ const defaultTicketForm: CreateTicketRequest = {
   department: DepartmentEnum.IT,
 };
 
-const pageSizeOptions = [10, 20, 50];
+const pageSizeOptions = [20, 50, 100];
 
 const Support = () => {
   const location = useLocation();
@@ -105,7 +105,7 @@ const Support = () => {
     search: '',
   });
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   /** Matches for the current filter, from the server — what the pager counts. */
   const [total, setTotal] = useState(0);
   /**

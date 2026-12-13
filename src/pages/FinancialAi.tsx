@@ -196,11 +196,11 @@ const FinancialAi = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sort, setSort] = useState<'cost' | 'revenue' | 'margin' | 'generations'>('cost');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
 
   const [purchaseStatus, setPurchaseStatus] = useState('');
   const [purchasePage, setPurchasePage] = useState(1);
-  const [purchasePageSize, setPurchasePageSize] = useState(10);
+  const [purchasePageSize, setPurchasePageSize] = useState(20);
   const [refundTarget, setRefundTarget] = useState<CreditPurchase | null>(null);
   const [refundAmount, setRefundAmount] = useState('');
   const [refundMessage, setRefundMessage] = useState('');

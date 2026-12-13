@@ -114,7 +114,7 @@ const PaymentMethods = () => {
   const [methodFormData, setMethodFormData] = useState<CreatePaymentMethodRequest>(defaultMethodForm);
   const [providerFormData, setProviderFormData] = useState<CreatePaymentProviderRequest>(defaultProviderForm);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [activity, setActivity] = useState<Record<string, GatewayActivity>>({});
   const [detailProvider, setDetailProvider] = useState<PaymentProvider | null>(null);
   const [probed, setProbed] = useState<PaymentGatewayHealth | null>(null);

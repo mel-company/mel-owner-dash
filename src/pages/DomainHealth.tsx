@@ -343,7 +343,7 @@ const DomainHealth = () => {
               page={audit?.page ?? 1}
               totalPages={audit?.totalPages ?? 1}
               pageSize={limit}
-              pageSizeOptions={[10, 20, 50]}
+              pageSizeOptions={[20, 50, 100]}
               onPageChange={setPage}
               onPageSizeChange={changePageSize}
             />
