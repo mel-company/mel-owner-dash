@@ -20,9 +20,7 @@ const DashboardLayout = () => {
         <main className="flex min-w-0 flex-1 flex-col bg-white md:rounded-2xl md:border md:border-zinc-200/80 md:shadow-sm">
           <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/95 px-4 py-2.5 backdrop-blur md:hidden">
             <span className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center overflow-hidden rounded-lg ring-1 ring-zinc-200/80">
-                <BrandLogo variant="mark" imageClassName="h-4.5 w-4.5" />
-              </span>
+              <BrandLogo variant="mark" imageClassName="!size-7" />
               <span className="text-[15px] font-semibold text-ink" dir="ltr">mel.iq</span>
             </span>
             <button

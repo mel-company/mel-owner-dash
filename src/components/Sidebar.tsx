@@ -172,11 +172,9 @@ const AppSidebar = () => {
 
   const panel = (
     <aside className="flex h-full w-[min(100vw,224px)] flex-col bg-zinc-50 px-3 py-4 md:w-56 md:bg-transparent md:px-2 md:py-2">
-      <Link to="/dashboard" onClick={onNav} className="mb-5 flex items-center gap-2 px-3" aria-label="mel.iq">
-        <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-zinc-200/80">
-          <BrandLogo variant="mark" imageClassName="h-4.5 w-4.5" />
-        </span>
-        <span className="text-[15px] font-semibold text-ink" dir="ltr">mel.iq</span>
+      <Link to="/dashboard" onClick={onNav} className="mb-6 flex items-center gap-2.5 px-2" aria-label="mel.iq">
+        <BrandLogo variant="mark" className="shrink-0" imageClassName="!size-8" />
+        <span className="text-lg font-semibold tracking-tight text-ink" dir="ltr">mel.iq</span>
         <span className="rounded-md bg-ink px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white" dir="ltr">
           Admin
         </span>
