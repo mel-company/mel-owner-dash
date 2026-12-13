@@ -21,21 +21,10 @@ import { FormPendingContext, ModalCloseContext, useModalClose, useModalExit, use
 export type StatTone = 'blue' | 'cyan' | 'teal' | 'amber' | 'rose' | 'violet' | 'emerald' | 'slate';
 
 /**
- * Icon chips stay grey: a row of four differently coloured chips is what made
- * the old cards loud. Only the tones that carry a meaning keep a colour —
- * green for good/money in, amber for needs a look, red for a problem.
+ * `tone` is accepted for older callers but no longer colours anything: every
+ * card's icon, label, figure and sub-line share one neutral palette so a row
+ * of cards reads as one set (Ali, 2026-12-13).
  */
-const neutralTone = { wrap: 'bg-slate-100', icon: 'text-slate-500' };
-const statTones: Record<StatTone, { wrap: string; icon: string }> = {
-  blue: neutralTone,
-  cyan: neutralTone,
-  teal: neutralTone,
-  violet: neutralTone,
-  slate: neutralTone,
-  amber: { wrap: 'bg-amber-50', icon: 'text-amber-600' },
-  rose: { wrap: 'bg-red-50', icon: 'text-red-500' },
-  emerald: { wrap: 'bg-emerald-50', icon: 'text-emerald-600' },
-};
 
 export const PageIcon = ({ children, className }: { children: ReactNode; className?: string }) => (
   <div className={cn('grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 [&_svg]:size-4', className)}>
@@ -127,7 +116,7 @@ const isWordValue = (value: ReactNode) => {
 };
 
 export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { title: string; value: ReactNode; icon: ReactNode; tone?: StatTone; hint?: ReactNode; sub?: ReactNode }) => {
-  const color = statTones[tone];
+  void tone; // kept for callers; every card now uses one neutral colour
   const numericValue = !isWordValue(value);
 
   // Dense: the icon sits small beside the label, not in a chip of its own,
@@ -136,7 +125,7 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
     <Card className="gap-0 rounded-lg py-2 shadow-none">
       <CardContent className="min-w-0 px-3 text-right">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={cn('shrink-0 [&_svg]:size-3.5 [&_svg]:stroke-2', color.icon)}>{icon}</span>
+          <span className="shrink-0 text-slate-500 [&_svg]:size-3.5 [&_svg]:stroke-2">{icon}</span>
           <CardTitle className="truncate text-[11.5px] leading-4 font-normal text-slate-500">{title}</CardTitle>
         </div>
         <div className="mt-0.5 flex min-w-0 items-baseline justify-start gap-1.5">
@@ -155,7 +144,7 @@ export const StatCard = ({ title, value, icon, tone = 'blue', hint, sub }: { tit
             </Badge>
           )}
         </div>
-        {sub != null && sub !== false && <div className="truncate text-[11px] leading-4 text-slate-400">{sub}</div>}
+        {sub != null && sub !== false && <div className="truncate text-[11px] leading-4 text-slate-500">{sub}</div>}
       </CardContent>
     </Card>
   );
@@ -178,7 +167,7 @@ export const StatStrip = ({
     <div className={cn('grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-100', grid)}>
       {items.map((item) => (
         <div key={item.label} className="min-w-0 bg-white px-3 py-2 text-right">
-          <div className="flex min-w-0 items-center gap-1.5 text-slate-400 [&_svg]:size-3.5 [&_svg]:shrink-0">
+          <div className="flex min-w-0 items-center gap-1.5 text-slate-500 [&_svg]:size-3.5 [&_svg]:shrink-0">
             {item.icon}
             <span className="truncate text-[11.5px] leading-4 text-slate-500">{item.label}</span>
           </div>
@@ -186,14 +175,11 @@ export const StatStrip = ({
             dir="ltr"
             className={cn(
               'mt-0.5 truncate text-right text-[17px] leading-6 font-semibold tabular-nums text-slate-950',
-              item.tone === 'green' && 'text-emerald-700',
-              item.tone === 'amber' && 'text-amber-600',
-              item.tone === 'red' && 'text-red-600',
             )}
           >
             {item.value}
           </div>
-          {item.sub != null && <div className="truncate text-[11px] leading-4 text-slate-400">{item.sub}</div>}
+          {item.sub != null && <div className="truncate text-[11px] leading-4 text-slate-500">{item.sub}</div>}
         </div>
       ))}
     </div>

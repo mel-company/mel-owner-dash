@@ -473,7 +473,7 @@ const OwnerDashboard = () => {
                       <HugeiconsIcon icon={row.icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-slate-400" />
                       <div className="min-w-0">
                         <p className="font-medium text-slate-900">{row.label}</p>
-                        <p className="text-[11px] leading-4 text-slate-400">{row.note}</p>
+                        <p className="text-[11px] leading-4 text-slate-500">{row.note}</p>
                       </div>
                     </div>
                   </td>

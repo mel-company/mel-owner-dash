@@ -127,7 +127,7 @@ export const SummaryStrip = ({ items }: { items: { label: string; value: string;
         <p
           className={cn(
             'mt-0.5 text-[17px] leading-6 font-semibold tabular-nums',
-            item.tone === 'green' ? 'text-emerald-600' : item.tone === 'amber' ? 'text-amber-600' : item.tone === 'red' ? 'text-red-600' : 'text-slate-900',
+            'text-slate-900',
           )}
         >
           {item.value}
