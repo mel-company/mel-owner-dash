@@ -23,7 +23,7 @@ const DashboardLayout = () => {
               <span className="grid size-8 place-items-center rounded-lg ring-1 ring-zinc-200/80">
                 <BrandLogo variant="mark" imageClassName="!size-5" />
               </span>
-              <span className="text-[15px] font-semibold text-ink" dir="ltr">mel.iq</span>
+              <span className="text-[15px] font-semibold text-ink">منصة ميل</span>
             </span>
             <button
               type="button"
