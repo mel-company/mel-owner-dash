@@ -23,6 +23,7 @@ import SalesTeam from './pages/SalesTeam';
 import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
+import Inbox from './pages/Inbox';
 
 function App() {
   return (
@@ -78,6 +79,14 @@ function App() {
               element={
                 <ProtectedRoute requiredRoles={['owner']}>
                   <FinancialAi />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="inbox"
+              element={
+                <ProtectedRoute requiredRoles={['owner', 'employee', 'support', 'developer']}>
+                  <Inbox />
                 </ProtectedRoute>
               }
             />

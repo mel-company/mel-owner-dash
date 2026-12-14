@@ -20,6 +20,7 @@ import {
   Store,
   Truck,
   Users,
+  MessagesSquare,
   UsersRound,
   type LucideProps,
 } from 'lucide-react';
@@ -58,6 +59,7 @@ const menuItems: AppMenuItem[] = [
   { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, roles: ['owner', 'employee'], section: 'stores' },
   { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, roles: ['owner'], section: 'stores' },
   { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, roles: ['owner', 'developer'], section: 'stores' },
+  { path: '/dashboard/inbox', label: 'صندوق الرسائل', icon: MessagesSquare, roles: ['owner', 'employee', 'support', 'developer'], section: 'stores' },
   { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, roles: ['support', 'owner', 'developer'], section: 'stores', dynamicBadge: 'support-unread' },
   { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, roles: ['developer'], section: 'stores' },
   { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, roles: ['owner'], section: 'money' },
