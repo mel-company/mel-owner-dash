@@ -308,11 +308,11 @@ export const PartnersTab = () => {
                       <button type="button" onClick={() => openEdit(p)} className="flex min-w-0 items-center gap-3 text-start" data-card="title">
                         <UserAvatar team seed={p.id} className="size-8 shrink-0" />
                         <span className="min-w-0">
-                          <span className="block truncate font-medium text-zinc-950">{p.name}</span>
-                          <span className="flex items-center gap-2 text-xs text-zinc-500">
-                            <span dir="ltr">{p.publicId ?? '—'}</span>
-                            {p.identityVerifiedAt ? <Pill tone="green">هوية مؤكدة</Pill> : null}
+                          <span className="flex min-w-0 items-center gap-1 font-medium text-zinc-950">
+                            <span className="truncate">{p.name}</span>
+                            {p.identityVerifiedAt && <BadgeCheck className="size-4 shrink-0 text-emerald-600" aria-label="هوية مؤكدة" />}
                           </span>
+                          <span className="block text-xs text-zinc-500" dir="ltr">{p.publicId ?? '—'}</span>
                         </span>
                       </button>
                     </Td>
