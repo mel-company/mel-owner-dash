@@ -30,8 +30,25 @@ export interface SystemEmployee {
   inviteExpiresAt?: string | null;
   /** Only on the create answer when no password was given: builds the invite link. */
   inviteToken?: string;
+  /** With `inviteToken`: whether the link went out on WhatsApp by itself. */
+  whatsapp?: InviteWhatsApp;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Why an invite did not go out on WhatsApp (Warid) by itself. */
+export type InviteWhatsAppReason =
+  | 'not_set_up'
+  | 'no_phone'
+  | 'template_pending'
+  | 'template_rejected'
+  | 'no_credit'
+  | 'no_permission'
+  | 'failed';
+
+export interface InviteWhatsApp {
+  sent: boolean;
+  reason?: InviteWhatsAppReason;
 }
 
 export interface EmployeesListResponse {
@@ -164,10 +181,18 @@ export const systemEmployeesService = {
     return response as unknown as SystemEmployee;
   },
 
+  /** Whether invites go out on WhatsApp (Warid). GET /system-employee/invite-whatsapp */
+  inviteWhatsAppStatus: async (): Promise<{ ready: boolean; reason?: InviteWhatsAppReason }> => {
+    const response = await axiosInstance.get('/system-employee/invite-whatsapp');
+    return response as unknown as { ready: boolean; reason?: InviteWhatsAppReason };
+  },
+
   /** A new invite link (the old one stops working). POST /system-employee/{id}/invite */
-  createInvite: async (id: string): Promise<{ inviteToken: string; inviteExpiresAt: string }> => {
+  createInvite: async (
+    id: string,
+  ): Promise<{ inviteToken: string; inviteExpiresAt: string; whatsapp?: InviteWhatsApp }> => {
     const response = await axiosInstance.post(`/system-employee/${id}/invite`);
-    return response as unknown as { inviteToken: string; inviteExpiresAt: string };
+    return response as unknown as { inviteToken: string; inviteExpiresAt: string; whatsapp?: InviteWhatsApp };
   },
 
   /**
