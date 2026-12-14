@@ -38,6 +38,7 @@ export interface CreateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum;
   password?: string;
+  status?: 'active' | 'inactive';
 }
 
 export interface UpdateEmployeeRequest {
@@ -46,6 +47,8 @@ export interface UpdateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum | string;
   status?: string;
+  /** A new password, set by the owner. Leave out to keep the current one. */
+  password?: string;
 }
 
 export interface SearchEmployeesParams {
