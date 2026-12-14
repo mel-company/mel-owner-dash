@@ -11,12 +11,10 @@ import {
   SecondaryActionButton,
   SideDrawer,
   Spinner,
-  TableSkeleton,
 } from '@/components/dashboard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
-import { UserAvatar } from '@/components/UserAvatar';
-import { waridInboxService, waridRedirectUri, type WaridInboxStatus, type WaridSeat } from '../services/waridInboxService';
+import { waridInboxService, waridRedirectUri, type WaridInboxStatus } from '../services/waridInboxService';
 
 /**
  * «صندوق الرسائل»: Mel's Warid inbox (WhatsApp and the other channels Warid
@@ -43,6 +41,8 @@ const serverError: Record<string, string> = {
   'Warid refused the sign-in. Try connecting again.': 'رفض وارد تسجيل الدخول. حاول الربط مرة أخرى.',
   'This Warid sign-in has expired. Try connecting again.': 'انتهت مهلة الربط. حاول مرة أخرى.',
   'Save the Warid app first': 'احفظ بيانات تطبيق وارد أولاً.',
+  "This Warid account is not in Mel's team": 'هذا الحساب ليس في فريق ميل على وارد. اطلب دعوة من المالك، ثم اربط حسابك مرة أخرى.',
+  'The Warid app is already set up': 'تطبيق وارد مُعدّ مسبقاً ولا يمكن تعديله.',
 };
 const arabic = (err: unknown, fallback: string) => {
   const msg = errorMessage(err, fallback);
@@ -195,17 +195,10 @@ const Inbox = () => {
                 <RefreshCw strokeWidth={1.75} />
                 تحديث
               </SecondaryActionButton>
-              {canSetUp ? (
-                <SecondaryActionButton onClick={() => setShowSettings(true)}>
-                  <Settings2 strokeWidth={1.75} />
-                  إعدادات وارد
-                </SecondaryActionButton>
-              ) : (
-                <SecondaryActionButton onClick={() => void disconnectMine()}>
-                  <LogOut strokeWidth={1.75} />
-                  فصل حسابي
-                </SecondaryActionButton>
-              )}
+              <SecondaryActionButton onClick={() => void disconnectMine()}>
+                <LogOut strokeWidth={1.75} />
+                فصل حسابي
+              </SecondaryActionButton>
             </>
           ) : undefined
         }
@@ -235,20 +228,12 @@ const Inbox = () => {
             <EmptyState
               kind="chat"
               title="اربط حسابك في وارد"
-              hint="ادخل بحسابك في فريق وارد، فتظهر ردودك على العملاء باسمك."
+              hint="ادخل بحسابك في فريق ميل على وارد، فتظهر ردودك باسمك. لا حساب لديك؟ اطلب دعوة من المالك أولاً."
               action={
-                <div className="flex gap-2">
-                  {canSetUp && (
-                    <SecondaryActionButton onClick={() => setShowSettings(true)}>
-                      <Settings2 strokeWidth={1.75} />
-                      الإعدادات
-                    </SecondaryActionButton>
-                  )}
-                  <PrimaryActionButton onClick={() => void connect()}>
-                    {connecting ? <Spinner className="size-3.5" /> : <MessagesSquare strokeWidth={1.75} />}
-                    ربط حسابي
-                  </PrimaryActionButton>
-                </div>
+                <PrimaryActionButton onClick={() => void connect()}>
+                  {connecting ? <Spinner className="size-3.5" /> : <MessagesSquare strokeWidth={1.75} />}
+                  ربط حسابي
+                </PrimaryActionButton>
               }
             />
           )}
@@ -290,76 +275,29 @@ const Inbox = () => {
         </div>
       )}
 
-      {showSettings && status && (
-        <WaridSettingsDrawer
-          status={status}
-          onClose={() => setShowSettings(false)}
-          onSaved={applyStatus}
-          onConnect={() => void connect()}
-          onDisconnectMine={disconnectMine}
-        />
+      {/* The app is set once, at the initial setup; after that nobody edits it here (Ali, 12-14). */}
+      {showSettings && status && !status.hasApp && (
+        <WaridSetupDrawer onClose={() => setShowSettings(false)} onSaved={applyStatus} />
       )}
     </div>
   );
 };
 
-const WaridSettingsDrawer = ({
-  status,
-  onClose,
-  onSaved,
-  onConnect,
-  onDisconnectMine,
-}: {
-  status: WaridInboxStatus;
-  onClose: () => void;
-  onSaved: (s: WaridInboxStatus) => void;
-  onConnect: () => void;
-  onDisconnectMine: () => Promise<void>;
-}) => {
-  const { user } = useAuth();
-  const [clientId, setClientId] = useState(status.clientId);
+/** The one-time setup: the Warid app's id and secret. Locked once saved. */
+const WaridSetupDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: (s: WaridInboxStatus) => void }) => {
+  const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [error, setError] = useState('');
-  const [seats, setSeats] = useState<WaridSeat[] | null>(status.hasApp ? null : []);
-  const [removing, setRemoving] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!status.hasApp) return;
-    waridInboxService
-      .seats()
-      .then(setSeats)
-      .catch(() => setSeats([]));
-  }, [status.hasApp]);
 
   const submit = async () => {
     setError('');
     if (!clientId.trim()) return setError('أدخل معرّف التطبيق');
-    if (!status.hasApp && !clientSecret.trim()) return setError('أدخل المفتاح السري');
-    if (status.hasApp && clientId.trim() !== status.clientId && !clientSecret.trim())
-      return setError('تطبيق جديد يحتاج مفتاحه السري');
+    if (!clientSecret.trim()) return setError('أدخل المفتاح السري');
     try {
-      const next = await waridInboxService.saveApp({ clientId: clientId.trim(), clientSecret: clientSecret.trim() || undefined });
-      onSaved(next);
+      onSaved(await waridInboxService.saveApp({ clientId: clientId.trim(), clientSecret: clientSecret.trim() }));
       onClose();
     } catch (err) {
       setError(arabic(err, 'تعذر الحفظ'));
-    }
-  };
-
-  const remove = async (seat: WaridSeat) => {
-    setRemoving(seat.memberId);
-    setError('');
-    try {
-      if (seat.memberId === user?.id) {
-        await onDisconnectMine();
-        setSeats((current) => current?.filter((s) => s.memberId !== seat.memberId) ?? null);
-      } else {
-        setSeats(await waridInboxService.removeSeat(seat.memberId));
-      }
-    } catch (err) {
-      setError(arabic(err, 'تعذر فصل الحساب'));
-    } finally {
-      setRemoving(null);
     }
   };
 
@@ -371,83 +309,26 @@ const WaridSettingsDrawer = ({
       }}
     >
       <SideDrawer
-        title="إعدادات وارد"
-        subtitle="تطبيق وارد وحسابات الفريق المربوطة"
+        title="إعداد وارد"
+        subtitle="مرة واحدة فقط: لا يمكن تعديله بعد الحفظ"
         icon={<Settings2 />}
         onClose={onClose}
         maxWidth="max-w-lg"
         footer={<DrawerFooter onCancel={onClose} />}
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           {error && <AlertMessage>{error}</AlertMessage>}
-
-          {status.hasApp && (
-            <section>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <h3 className="text-[13px] font-medium text-zinc-700">حسابات الفريق في وارد</h3>
-                {!status.connected && (
-                  <button type="button" onClick={onConnect} className="text-xs font-medium text-ink hover:underline">
-                    ربط حسابي
-                  </button>
-                )}
-              </div>
-              <div className="overflow-hidden rounded-2xl border border-zinc-200/80">
-                {seats === null ? (
-                  <div className="p-3">
-                    <TableSkeleton rows={2} bare />
-                  </div>
-                ) : seats.length === 0 ? (
-                  <EmptyState compact kind="people" title="لم يربط أحد حسابه بعد" />
-                ) : (
-                  <ul className="divide-y divide-zinc-100">
-                    {seats.map((seat) => (
-                      <li key={seat.memberId} className="flex items-center gap-3 px-4 py-3">
-                        <UserAvatar seed={seat.memberId} team className="size-8" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-medium text-zinc-700">{seat.memberName || 'عضو'}</p>
-                          <p className="truncate text-xs text-zinc-400" dir="auto">
-                            {[seat.waridName, seat.waridEmail].filter(Boolean).join(' · ') || 'حساب وارد'}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void remove(seat)}
-                          disabled={removing === seat.memberId}
-                          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-red-600 hover:underline disabled:opacity-60"
-                        >
-                          {removing === seat.memberId && <Spinner className="size-3.5" />}
-                          فصل
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <p className="mt-2 text-xs text-zinc-400">كل عضو يربط حسابه من صفحة صندوق الرسائل، ويحتاج مقعداً في فريق وارد.</p>
-            </section>
-          )}
-
-          <section className="space-y-5">
-            <h3 className="text-[13px] font-medium text-zinc-700">تطبيق وارد</h3>
-            <FormField label="معرّف التطبيق (Client ID)" value={clientId} onChange={setClientId} required />
-            <FormField
-              label="المفتاح السري (Client secret)"
-              type="password"
-              value={clientSecret}
-              onChange={setClientSecret}
-              placeholder={status.hasApp ? 'محفوظ. اتركه فارغاً للإبقاء عليه' : ''}
-            />
-            <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-xs leading-6 text-zinc-500">
-              <p>في وارد: المطورون ← تطبيقاتك ← إنشاء تطبيق، بصلاحية dashboard:open.</p>
-              <p>
-                رابط العودة: <span dir="ltr" className="font-mono text-zinc-700">{waridRedirectUri()}</span>
-              </p>
-              <p>
-                وفي «التضمين في تطبيقك» أضف الموقع: <span dir="ltr" className="font-mono text-zinc-700">{window.location.origin}</span>
-              </p>
-              <p>تغيير التطبيق يفصل حسابات الجميع.</p>
-            </div>
-          </section>
+          <FormField label="معرّف التطبيق (Client ID)" value={clientId} onChange={setClientId} required />
+          <FormField label="المفتاح السري (Client secret)" type="password" value={clientSecret} onChange={setClientSecret} required />
+          <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-xs leading-6 text-zinc-500">
+            <p>في وارد: المطورون ← تطبيقاتك ← إنشاء تطبيق، بصلاحية dashboard:open.</p>
+            <p>
+              رابط العودة: <span dir="ltr" className="font-mono text-zinc-700">{waridRedirectUri()}</span>
+            </p>
+            <p>
+              وفي «التضمين في تطبيقك» أضف الموقع: <span dir="ltr" className="font-mono text-zinc-700">{window.location.origin}</span>
+            </p>
+          </div>
         </div>
       </SideDrawer>
     </DrawerForm>
