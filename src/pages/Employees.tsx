@@ -806,7 +806,7 @@ const InviteLinkDialog = ({
             )}
           >
             <Send className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.75} />
-            {sent ? 'إرسال من واتسابي' : 'إرسال على واتساب'}
+            إرسال على واتساب
           </a>
         </div>
       </div>
