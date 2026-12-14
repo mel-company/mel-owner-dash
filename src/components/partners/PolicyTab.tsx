@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertMessage, FormField, PrimaryActionButton, SwitchField, SectionSkeleton } from '@/components/dashboard';
+import { Plus } from 'lucide-react';
+import { AlertMessage, FormField, PrimaryActionButton, Segmented, SelectField, SwitchField, SectionSkeleton } from '@/components/dashboard';
 import { day, errorMessage, partnersService, type Policy, type PolicyValues } from '@/services/partnersService';
 import { ReasonForm } from './shared';
 
@@ -60,14 +61,22 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
   const [holidays, setHolidays] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [selected, setSelected] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [copyFrom, setCopyFrom] = useState('');
 
-  const load = useCallback(async () => {
+  const pick = (list: Policy[], id: string) => {
+    const p = list.find((x) => x.id === id) ?? list.find((x) => x.code === 'STANDARD');
+    setSelected(p?.id ?? '');
+    setValues(p?.current?.values ?? null);
+    setHolidays(p?.current?.values.holidays.join('\n') ?? '');
+  };
+
+  const load = useCallback(async (keep?: string) => {
     try {
       const list = await partnersService.policies();
       setPolicies(list);
-      const std = list.find((p) => p.code === 'STANDARD');
-      setValues(std?.current?.values ?? null);
-      setHolidays(std?.current?.values.holidays.join('\n') ?? '');
+      pick(list, keep ?? '');
     } catch (err) {
       setError(errorMessage(err, 'تعذر التحميل'));
     }
@@ -78,14 +87,34 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const std = policies?.find((p) => p.code === 'STANDARD');
-  if (!values || !std) return error ? <AlertMessage>{error}</AlertMessage> : <SectionSkeleton panels={2} rows={3} />;
+  const std = policies?.find((p) => p.id === selected);
+  if (!values || !std || !policies) return error ? <AlertMessage>{error}</AlertMessage> : <SectionSkeleton panels={2} rows={3} />;
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Segmented
+          value={selected}
+          onChange={(id) => pick(policies, id)}
+          options={policies.map((p) => ({ key: p.id, label: p.name }))}
+        />
+        {canEdit && (
+          <PrimaryActionButton onClick={() => { setCopyFrom(std.id); setAdding(true); }}>
+            <Plus className="size-4" />
+            سياسة جديدة
+          </PrimaryActionButton>
+        )}
+      </div>
       <p className="text-sm text-zinc-600">
         النسخة {std.current?.version} منذ {day(std.current?.effectiveFrom)}. الحفظ ينشئ نسخة جديدة من الآن، والتجار المسجلون سابقاً يبقون على نسختهم.
+        اختر سياسة كل شريك من تبويب «الشركاء».
       </p>
+      {values.legacy ? (
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-sm text-zinc-600">
+          السياسة القديمة للمندوبين قبل نظام الشركاء: {values.signupPercent}% من سعر الباقة عند فتح المتجر + {values.legacySubscriptionPercent}% من أول اشتراك. لا تُعدّل؛ للشروط الجديدة أنشئ سياسة جديدة.
+        </div>
+      ) : (
+      <>
       {SECTIONS.map((section) => (
         <div key={section.title} className="rounded-2xl border border-zinc-200 bg-white p-5">
           <p className="mb-4 text-sm font-semibold text-zinc-900">{section.title}</p>
@@ -117,8 +146,31 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
           className="w-full rounded-2xl border border-zinc-200 p-3 text-sm font-semibold outline-none focus:border-zinc-300"
         />
       </div>
+      </>
+      )}
       {error && <AlertMessage>{error}</AlertMessage>}
-      {canEdit && <PrimaryActionButton onClick={() => setSaving(true)}>حفظ كنسخة جديدة</PrimaryActionButton>}
+      {canEdit && !values.legacy && <PrimaryActionButton onClick={() => setSaving(true)}>حفظ كنسخة جديدة</PrimaryActionButton>}
+
+      {adding && (
+        <ReasonForm
+          title="سياسة جديدة"
+          submitLabel="إنشاء"
+          reasonLabel="الاسم (مثلاً: فريق المبيعات)"
+          onClose={() => setAdding(false)}
+          onSubmit={async (name) => {
+            const created = await partnersService.createPolicy(name, copyFrom || undefined);
+            await load(created.id);
+          }}
+        >
+          <SelectField
+            label="نسخ القيم من"
+            value={copyFrom}
+            options={policies.map((p) => ({ value: p.id, label: p.name }))}
+            onChange={setCopyFrom}
+          />
+          <p className="text-xs text-zinc-500">بعد الإنشاء عدّل نسبها هنا، ثم اخترها للشركاء من تبويب «الشركاء».</p>
+        </ReasonForm>
+      )}
 
       {saving && (
         <ReasonForm
@@ -128,7 +180,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
           onSubmit={async (reason) => {
             const list = holidays.split(/\s+/).map((h) => h.trim()).filter(Boolean);
             await partnersService.savePolicy(std.id, { ...values, holidays: list }, reason);
-            await load();
+            await load(std.id);
           }}
         />
       )}

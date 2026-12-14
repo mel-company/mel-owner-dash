@@ -21,7 +21,6 @@ export const PAGES = [
   { key: 'unlimited-ai', label: 'الذكاء غير المحدود', path: '/dashboard/unlimited-ai', group: 'ai' },
   { key: 'financial-ai', label: 'مالية الذكاء', path: '/dashboard/financial-ai', group: 'ai' },
   { key: 'partners', label: 'شركاء ميل', path: '/dashboard/partners', group: 'team' },
-  { key: 'sales-team', label: 'فريق المبيعات', path: '/dashboard/sales-team', group: 'team' },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; path: string; group: PageGroup }>;
 
 /** `employees` (team management) is for owners and admins only, never granted. */

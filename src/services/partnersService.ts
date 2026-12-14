@@ -30,6 +30,8 @@ export interface Partner {
   name: string;
   phone: string | null;
   code: string;
+  link: string;
+  note: string | null;
   type: PartnerType;
   status: PartnerStatus;
   homeGovernorate: string | null;
@@ -48,7 +50,7 @@ export interface Partner {
   paid: number;
 }
 
-export type PartnerPatch = Partial<Pick<Partner, 'type' | 'status' | 'homeGovernorate' | 'workArea' | 'payoutMethod' | 'payoutAccount' | 'monthlySalary' | 'contractStart' | 'contractEnd' | 'trialDays' | 'policyId'>>;
+export type PartnerPatch = Partial<Pick<Partner, 'name' | 'phone' | 'note' | 'code' | 'type' | 'status' | 'homeGovernorate' | 'workArea' | 'payoutMethod' | 'payoutAccount' | 'monthlySalary' | 'contractStart' | 'contractEnd' | 'trialDays' | 'policyId'>>;
 
 export interface MerchantRow {
   id: string;
@@ -165,6 +167,28 @@ export interface AuditRow {
   createdAt: string;
 }
 
+/** Why an invitation did not go out on WhatsApp by itself. */
+export type PartnerInviteReason =
+  | 'not_set_up'
+  | 'no_phone'
+  | 'template_missing'
+  | 'template_pending'
+  | 'template_rejected'
+  | 'no_credit'
+  | 'no_permission'
+  | 'failed';
+export interface PartnerInviteResult {
+  sent: boolean;
+  reason?: PartnerInviteReason;
+}
+
+/** An Iraqi number as digits with the country code (9647…), or '' when unusable. */
+export const iqPhoneDigits = (phone?: string | null) => {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  const national = digits.startsWith('964') ? digits.slice(3) : digits.startsWith('0') ? digits.slice(1) : digits;
+  return national.length >= 10 ? `964${national}` : '';
+};
+
 export const partnersService = {
   async overview(month?: string) {
     return unwrap<Overview>(await axiosInstance.get(`${BASE}/overview`, { params: { month } }));
@@ -174,6 +198,20 @@ export const partnersService = {
   },
   async updatePartner(id: string, patch: PartnerPatch) {
     return unwrap<Partner>(await axiosInstance.patch(`${BASE}/partners/${id}`, patch));
+  },
+  async createPartner(body: PartnerPatch & { name: string; type: PartnerType; sendInvite?: boolean }) {
+    return unwrap<Partner & { whatsapp?: PartnerInviteResult }>(await axiosInstance.post(`${BASE}/partners`, body));
+  },
+  /** Sends the partner their link on WhatsApp from Mel's number (Warid). */
+  async invite(id: string) {
+    return unwrap<PartnerInviteResult>(await axiosInstance.post(`${BASE}/partners/${id}/invite`));
+  },
+  /** Whether invites go out on WhatsApp now (template on Warid and approved). */
+  async inviteReadiness() {
+    return unwrap<{ ready: boolean; reason?: PartnerInviteReason }>(await axiosInstance.get(`${BASE}/invite-whatsapp`));
+  },
+  async createPolicy(name: string, copyFrom?: string) {
+    return unwrap<{ id: string; name: string }>(await axiosInstance.post(`${BASE}/policies`, { name, copyFrom }));
   },
   async verifyIdentity(id: string, verified: boolean, note: string) {
     await axiosInstance.post(`${BASE}/partners/${id}/identity`, { verified, note });
@@ -293,7 +331,7 @@ export const PARTNER_STATUS_LABEL: Record<PartnerStatus, string> = {
 };
 
 export const PARTNER_TYPE_LABEL: Record<PartnerType, string> = {
-  FIELD_REP: 'مندوب ميداني',
+  FIELD_REP: 'مندوب مبيعات',
   AFFILIATE: 'مسوّق',
   INFLUENCER: 'مؤثر',
   BUSINESS_PARTNER: 'شريك أعمال',
@@ -329,3 +367,12 @@ export const monthLabel = (month: string) => {
 };
 export const day = (iso: string | null | undefined) =>
   iso ? new Date(new Date(iso).getTime() + 3 * 3600_000).toISOString().slice(0, 10) : '—';
+
+/** A policy in one short line: its name and the rates new merchants earn under it. */
+export const policyLine = (p: Policy | undefined) => {
+  if (!p) return 'القياسية';
+  const v = p.current?.values;
+  if (!v) return p.name;
+  if (v.legacy) return `${p.name} · ${v.signupPercent}% + ${v.legacySubscriptionPercent}%`;
+  return `${p.name} · ${v.signupPercent}% + ${v.monthlyPercent}/${v.quarterlyPercent}/${v.yearlyPercent}%`;
+};
