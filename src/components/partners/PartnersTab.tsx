@@ -129,7 +129,7 @@ export const PartnersTab = () => {
       <p className="text-xs text-zinc-500">لإضافة شريك جديد أو تغيير رمز رابطه استخدم صفحة «فريق المبيعات».</p>
       <TableShell>
         {rows.length === 0 ? (
-          <EmptyState title="لا يوجد شركاء بعد" />
+          <EmptyState kind="people" title="لا يوجد شركاء بعد" />
         ) : (
           <table className="w-full min-w-[1000px] text-sm">
             <HeadRow>

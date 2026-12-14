@@ -1,3 +1,4 @@
+import { BellOff } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertMessage, EmptyState, TableShell } from '@/components/dashboard';
 import { ALERT_LABEL, day, errorMessage, partnersService, type Alert } from '@/services/partnersService';
@@ -38,7 +39,7 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
         {!rows ? (
           <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
-          <EmptyState title="لا توجد تنبيهات" />
+          <EmptyState kind="clear" icon={BellOff} title="لا توجد تنبيهات" />
         ) : (
           <table className="w-full min-w-[860px] text-sm">
             <HeadRow>

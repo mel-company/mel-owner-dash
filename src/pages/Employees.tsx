@@ -364,6 +364,7 @@ const Employees = () => {
       >
         {visibleEmployees.length === 0 ? (
           <EmptyState
+            kind="people"
             title="لا يوجد موظفين"
             action={<PrimaryActionButton onClick={openCreateDrawer}>اضافة موظف جديد</PrimaryActionButton>}
           />

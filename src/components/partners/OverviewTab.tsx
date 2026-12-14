@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { AlertMessage, Panel, ShareRow } from '@/components/dashboard';
+import { ArrowLeft, Handshake } from 'lucide-react';
+import { AlertMessage, Panel, ShareRow, EmptyState } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { errorMessage, fmt, money, partnersService, thisMonth, PARTNER_TYPE_LABEL, type Overview, type Partner } from '@/services/partnersService';
 import { MonthPicker, SummaryStrip } from './shared';
@@ -100,7 +100,7 @@ export const OverviewTab = ({ partners = [], onOpen }: { partners?: Partner[]; o
               action={onOpen && <JumpLink onClick={() => onOpen('partners')}>كل الشركاء</JumpLink>}
             >
               {top.length === 0 ? (
-                <p className="py-8 text-center text-sm text-zinc-400">لا يوجد شركاء بعد</p>
+                <EmptyState compact kind="people" icon={Handshake} title="لا يوجد شركاء بعد" />
               ) : (
                 <ul className="divide-y divide-zinc-100">
                   {top.map((p) => (

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, ReceiptText } from 'lucide-react';
+import { EmptyState } from '@/components/dashboard';
 import { KIND_LABEL, money, partnersService, STATUS_LABEL, day, type CommissionStatus, type Entry } from '@/services/partnersService';
 import { HeadRow, Pill, ReasonForm, Td, Th, type Tone } from './shared';
 
@@ -11,7 +12,7 @@ const OPEN: CommissionStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED'];
 /** Ledger lines, with the owner's approve / reject on open ones. */
 export const EntriesTable = ({ entries, showPartner, canDecide, onChanged }: { entries: Entry[]; showPartner?: boolean; canDecide: boolean; onChanged: () => void }) => {
   const [deciding, setDeciding] = useState<{ entry: Entry; decision: 'APPROVED' | 'REJECTED' } | null>(null);
-  if (!entries.length) return <p className="py-8 text-center text-sm text-zinc-400">لا توجد حركات</p>;
+  if (!entries.length) return <EmptyState kind="ledger" icon={ReceiptText} title="لا توجد حركات" />;
   return (
     <>
       <table className="w-full min-w-[720px] text-sm">

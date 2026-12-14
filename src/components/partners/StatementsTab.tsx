@@ -128,7 +128,7 @@ export const StatementsTab = () => {
         {!rows ? (
           <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
-          <EmptyState title="لا توجد كشوف لهذا الشهر" />
+          <EmptyState kind="files" icon={FileText} title="لا توجد كشوف لهذا الشهر" />
         ) : (
           <table className="w-full min-w-[960px] text-sm">
             <HeadRow>

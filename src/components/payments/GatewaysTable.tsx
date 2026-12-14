@@ -16,13 +16,7 @@ import {
   X,
   Wallet,
 } from 'lucide-react';
-import {
-  MenuItem,
-  RowMenu,
-  StatTile,
-  StatusPill,
-  StatusSwitch,
-} from '@/components/dashboard';
+import { MenuItem, RowMenu, StatTile, StatusPill, StatusSwitch, EmptyState } from '@/components/dashboard';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -654,10 +648,8 @@ export const GatewayDetailPanel = ({
               lazyUpdate
             />
           ) : (
-            <div className="grid h-full place-items-center rounded-2xl border border-dashed border-zinc-200 text-center">
-              <p className="text-sm font-medium text-zinc-400">
-                لا توجد معاملات خلال النافذة
-              </p>
+            <div className="grid h-full place-items-center [&>div]:py-0">
+              <EmptyState compact kind="trend" icon={Activity} title="لا توجد معاملات خلال النافذة" />
             </div>
           )}
         </div>

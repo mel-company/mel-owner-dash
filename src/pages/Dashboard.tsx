@@ -1,3 +1,4 @@
+import { Banknote, ShoppingBag, Store, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import ReactECharts from 'echarts-for-react';
@@ -30,7 +31,7 @@ import {
   type StoreMetrics,
 } from '../services/ownerStatsService';
 import { useAuth } from '../contexts/AuthContext';
-import { PageHeader, SecondaryActionButton, Segmented, StatStrip, StatusPill, TableShell } from '@/components/dashboard';
+import { PageHeader, SecondaryActionButton, Segmented, StatStrip, StatusPill, TableShell, EmptyState, type EmptyKind } from '@/components/dashboard';
 import type { StatusTone } from '@/components/dashboard';
 import {
   Card,
@@ -409,6 +410,8 @@ const OwnerDashboard = () => {
               description: 'ما دفعه التجار لمِل يومياً، آخر 30 يوماً، بعد الاسترجاع',
               empty: revenueEmpty,
               emptyText: kpis.revenue_daily ? 'لا توجد مدفوعات خلال آخر 30 يوماً' : 'الرسم اليومي يحتاج تحديث الخادم',
+              emptyKind: 'trend',
+              emptyIcon: Banknote,
               option: revenueOption,
             },
             {
@@ -417,6 +420,8 @@ const OwnerDashboard = () => {
               description: 'كل طلبات المتاجر القائمة حسب الحالة',
               empty: ordersEmpty,
               emptyText: byStatus ? 'لا توجد طلبات للعرض' : 'الرسم يحتاج تحديث الخادم',
+              emptyKind: 'bars',
+              emptyIcon: ShoppingBag,
               option: ordersOption,
             },
             {
@@ -425,6 +430,8 @@ const OwnerDashboard = () => {
               description: `${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`,
               empty: storesEmpty,
               emptyText: 'لا توجد بيانات متاجر للعرض',
+              emptyKind: 'ranked',
+              emptyIcon: Store,
               content: <RankedShares rows={storeGroups} total={storeMetrics.totalStores || 0} />,
             },
           ]}
@@ -512,14 +519,15 @@ type ChartTab = {
   content?: ReactNode;
   empty?: boolean;
   emptyText?: string;
+  emptyKind?: EmptyKind;
+  emptyIcon?: LucideIcon;
 };
 
-const ChartBody = ({ option, content, empty, emptyText = 'لا توجد بيانات' }: { option?: EChartsOption; content?: ReactNode; empty?: boolean; emptyText?: string }) => (
+const ChartBody = ({ option, content, empty, emptyText = 'لا توجد بيانات', emptyKind = 'bars', emptyIcon }: { option?: EChartsOption; content?: ReactNode; empty?: boolean; emptyText?: string; emptyKind?: EmptyKind; emptyIcon?: LucideIcon }) => (
   <div className="relative h-[17rem] w-full" dir={content ? undefined : 'ltr'}>
     {empty ? (
-      <div className="flex h-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/80 text-center" dir="rtl">
-        <p className="text-sm font-medium text-zinc-500">{emptyText}</p>
-        <p className="text-xs text-zinc-400">ستظهر الرسوم هنا عند توفر البيانات</p>
+      <div className="grid h-full place-items-center" dir="rtl">
+        <EmptyState compact kind={emptyKind} icon={emptyIcon} title={emptyText} hint="ستظهر هنا عند توفر البيانات" />
       </div>
     ) : content ?? (
       <ReactECharts option={option} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'canvas' }} notMerge lazyUpdate />
@@ -538,7 +546,7 @@ const TabbedChartPanel = ({ tabs }: { tabs: ChartTab[] }) => {
         <CardDescription className="text-xs text-zinc-500">{tab.description}</CardDescription>
       </CardHeader>
       <CardContent className="px-4 pt-0">
-        <ChartBody option={tab.option} content={tab.content} empty={tab.empty} emptyText={tab.emptyText} />
+        <ChartBody option={tab.option} content={tab.content} empty={tab.empty} emptyText={tab.emptyText} emptyKind={tab.emptyKind} emptyIcon={tab.emptyIcon} />
       </CardContent>
     </Card>
   );

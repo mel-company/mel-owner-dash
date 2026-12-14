@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
-import { Clock3, Laptop, Repeat, Smartphone, UserPlus, Users } from 'lucide-react';
+import { Clock3, Laptop, Repeat, Smartphone, UserPlus, Users, BarChart3, MousePointerClick } from 'lucide-react';
 import { TableSkeleton, Pagination, TableShell, EmptyState } from '@/components/dashboard';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -267,7 +267,7 @@ const BreakdownTable = ({ tabs }: { tabs: Array<{ key: string; label: string; ro
           </tbody>
         </table>
       ) : (
-        <p className="py-8 text-center text-sm text-zinc-400">لا توجد زيارات بعد</p>
+        <EmptyState compact kind="ranked" icon={BarChart3} title="لا توجد زيارات بعد" />
       )}
     </Card>
   );
@@ -411,7 +411,7 @@ const RecentVisits = ({ range }: { range: { from: string; to: string } }) => {
             <TableSkeleton />
           </div>
         ) : !visits?.data.length ? (
-          <EmptyState title="لا توجد زيارات في هذه الفترة" />
+          <EmptyState kind="list" icon={MousePointerClick} title="لا توجد زيارات في هذه الفترة" />
         ) : (
           <table className={cn('w-full min-w-[820px] text-sm transition-opacity', loading && 'opacity-60')}>
             <thead>

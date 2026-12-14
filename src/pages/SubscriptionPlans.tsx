@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUp, CheckCircle, Crown, Eye, EyeOff, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle, Crown, Eye, EyeOff, Pencil, Plus, RotateCcw, Trash2, Repeat } from 'lucide-react';
 import {
   CUSTOM_LINE_PREFIX,
   MAX_CUSTOM_LINES,
@@ -391,7 +391,7 @@ const SubscriptionPlans = () => {
             ))}
             {subscriptions.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-0"><EmptyState title="لا توجد اشتراكات" /></td>
+                <td colSpan={4} className="p-0"><EmptyState kind="list" icon={Repeat} title="لا توجد اشتراكات" /></td>
               </tr>
             )}
           </tbody>

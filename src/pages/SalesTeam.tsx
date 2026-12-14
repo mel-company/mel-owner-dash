@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, Pencil, Trash2, Users } from 'lucide-react';
+import { Check, Copy, Pencil, Trash2, Users, UserPlus } from 'lucide-react';
 import {
   AlertMessage,
   ConfirmDeleteModal,
@@ -313,6 +313,7 @@ const SalesTeam = () => {
       <TableShell>
         {members.length === 0 ? (
           <EmptyState
+            kind="people"
             title="لا يوجد أعضاء بعد"
             action={<PrimaryActionButton onClick={() => openForm(null)}>إضافة عضو</PrimaryActionButton>}
           />
@@ -390,7 +391,7 @@ const SalesTeam = () => {
           {accounts === null ? (
             <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
           ) : accounts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-400">لم يسجّل أحد من هذا الرابط بعد</p>
+            <EmptyState compact kind="people" icon={UserPlus} title="لم يسجّل أحد من هذا الرابط بعد" />
           ) : (
             <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-100">
               {accounts.map((account) => {

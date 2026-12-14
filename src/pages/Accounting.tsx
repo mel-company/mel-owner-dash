@@ -476,7 +476,7 @@ const Accounting = () => {
         )}
       >
         {transactions.length === 0 ? (
-          <EmptyState title="لا توجد معاملات مالية" />
+          <EmptyState kind="ledger" title="لا توجد معاملات مالية" />
         ) : (
           <table className="w-full min-w-[1080px]">
             <thead>

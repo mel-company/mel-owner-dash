@@ -12,24 +12,15 @@ import {
   Package,
   PenTool,
   Route as RouteIcon,
-  SearchX,
   ShoppingBag,
   Sparkles,
   Store as StoreIcon,
   TrendingDown,
   UserPlus,
   X,
+  TrendingUp,
 } from 'lucide-react';
-import {
-  AlertMessage,
-  LoadingState, TableSkeleton,
-  PageHeader,
-  Segmented,
-  Pagination,
-  StatusPill,
-  TableShell,
-  type StatTone,
-} from '@/components/dashboard';
+import { AlertMessage, LoadingState, TableSkeleton, PageHeader, Segmented, Pagination, StatusPill, TableShell, type StatTone, EmptyState } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { VisitorInsights } from '@/components/journey/VisitorInsights';
 import { Card, CardContent } from '@/components/ui/card';
@@ -332,8 +323,9 @@ const VisitorJourney = () => {
               <TableSkeleton />
             </div>
           ) : !accounts?.data.length ? (
-            <Illustrated
-              icon={<SearchX />}
+            <EmptyState
+              kind="people"
+              icon={UserPlus}
               title={filterLabel ? 'لا توجد حسابات وصلت إلى هذه المرحلة' : 'لا توجد حسابات جديدة في هذه الفترة'}
               hint={filterLabel ? 'جرّب مرحلة أبكر أو فترة أطول' : 'ستظهر هنا الحسابات فور تسجيلها، مع المراحل التي وصلت إليها'}
             />
@@ -645,7 +637,7 @@ const DailyChart = ({ data }: { data: JourneyFunnel | null }) => {
   if (empty) {
     return (
       <div className="grid h-[300px] place-items-center">
-        <Illustrated icon={<BarChart3 />} title="لا شيء ينمو هنا بعد" hint="سيظهر الرسم عند أول زيارة أو حساب جديد في هذه الفترة" />
+        <EmptyState kind="trend" icon={TrendingUp} title="لا شيء ينمو هنا بعد" hint="سيظهر الرسم عند أول زيارة أو حساب جديد في هذه الفترة" />
       </div>
     );
   }
@@ -665,42 +657,6 @@ const GlossyTile = ({ icon, tone, className }: { icon: ReactNode; tone: StatTone
   >
     {icon}
   </span>
-);
-
-/**
- * Empty state drawn in code: a glass tile floating in rings of light, the
- * same language as the banner, instead of a stock picture.
- */
-const Illustrated = ({
-  icon,
-  title,
-  hint,
-  compact,
-}: {
-  icon: ReactNode;
-  title: string;
-  hint?: string;
-  compact?: boolean;
-}) => (
-  <div className={cn('flex flex-col items-center text-center', compact ? 'py-4' : 'px-6 py-10')}>
-    <span aria-hidden className={cn('relative grid place-items-center', compact ? 'size-24' : 'size-36')}>
-      <span className="absolute inset-0 rounded-full border border-zinc-300/60" />
-      <span className="absolute inset-[14%] rounded-full border border-dashed border-zinc-300/70" />
-      <span className="absolute inset-[26%] rounded-full bg-linear-to-br from-sky-400/40 via-sky-300/30 to-sky-300/30 blur-xl" />
-      <span className="absolute top-[12%] right-[18%] size-2 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(96,165,250,0.9)]" />
-      <span className="absolute bottom-[16%] left-[14%] size-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
-      <span
-        className={cn(
-          'relative grid place-items-center rounded-2xl bg-white/70 text-ink shadow-[0_12px_30px_rgba(42,120,214,0.25)] ring-1 ring-white backdrop-blur-md',
-          compact ? 'size-11 [&_svg]:h-5 [&_svg]:w-5' : 'size-16 [&_svg]:h-7 [&_svg]:w-7',
-        )}
-      >
-        {icon}
-      </span>
-    </span>
-    <p className={cn('mt-4 font-semibold text-zinc-600', compact ? 'text-sm' : 'text-base sm:text-lg')}>{title}</p>
-    {hint && <p className="mt-1 max-w-xs text-xs text-zinc-400">{hint}</p>}
-  </div>
 );
 
 /** Where each spark starts and how fast it runs; fixed so renders stay stable. */
