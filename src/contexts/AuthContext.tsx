@@ -20,6 +20,8 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<User | null>;
+  /** Signs in with tokens the API already issued (the invite page). */
+  signInWithTokens: (token: string, refreshToken?: string) => User | null;
   logout: () => Promise<void>;
   hasAccess: (requiredRole: UserRole[]) => boolean;
   /** Can the signed-in member open this page? */
@@ -128,6 +130,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [userId]);
 
+  const signInWithTokens = (token: string, refreshToken?: string): User | null => {
+    const userData = userFromToken(token);
+    if (!userData) return null;
+    remember(userData);
+    localStorage.setItem('token', token);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+    return userData;
+  };
+
   const login = async (email: string, password: string): Promise<User | null> => {
     try {
       const response = await systemAuthService.login({
@@ -136,16 +147,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.token) return null;
-
-      const userData = userFromToken(response.token);
-      if (!userData) return null;
-
-      remember(userData);
-      localStorage.setItem('token', response.token);
-      if (response.refreshToken) {
-        localStorage.setItem('refreshToken', response.refreshToken);
-      }
-      return userData;
+      return signInWithTokens(response.token, response.refreshToken);
     } catch (error) {
       console.error('Login error:', error);
       return null;
@@ -188,7 +190,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasAccess, can, setAvatar }}>
+    <AuthContext.Provider value={{ user, login, signInWithTokens, logout, hasAccess, can, setAvatar }}>
       {children}
     </AuthContext.Provider>
   );

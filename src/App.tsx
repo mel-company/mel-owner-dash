@@ -24,6 +24,7 @@ import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
 import Inbox from './pages/Inbox';
+import Invite from './pages/Invite';
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/invite/:token" element={<Invite />} />
           <Route
             path="/dashboard"
             element={

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Ban, CircleCheck, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Ban, CircleCheck, Copy, Link2, Pencil, Plus, Send, Trash2, Users } from 'lucide-react';
 import {
   AlertMessage,
   ConfirmDeleteModal,
@@ -9,6 +9,8 @@ import {
   FormField,
   LoadingState,
   MenuItem,
+  ModalCancelButton,
+  ModalOverlay,
   PageHeader,
   Pagination,
   PrimaryActionButton,
@@ -41,8 +43,6 @@ type EmployeeFormState = {
   email: string;
   phone: string;
   role: EmployeeRoleEnum;
-  password: string;
-  confirmPassword: string;
   active: boolean;
   /** Pages for roles without full access. */
   permissions: PageKey[];
@@ -53,8 +53,6 @@ const defaultFormData: EmployeeFormState = {
   email: '',
   phone: '',
   role: EmployeeRoleEnum.EMPLOYEE,
-  password: '',
-  confirmPassword: '',
   active: true,
   permissions: roleDefaults(EmployeeRoleEnum.EMPLOYEE),
 };
@@ -83,6 +81,8 @@ const Employees = () => {
   const [employeeToDelete, setEmployeeToDelete] = useState<SystemEmployee | null>(null);
   const [employeeToDisable, setEmployeeToDisable] = useState<SystemEmployee | null>(null);
   const [formData, setFormData] = useState<EmployeeFormState>(defaultFormData);
+  /** The link just made, shown once so the owner can send it. */
+  const [invite, setInvite] = useState<{ employee: SystemEmployee; token: string; isNew: boolean } | null>(null);
   /** Shown inside the drawer: an error on the page behind it went unseen. */
   const [formError, setFormError] = useState('');
   const [page, setPage] = useState(1);
@@ -163,8 +163,6 @@ const Employees = () => {
       email: employee.email || '',
       phone: toLocalIqPhone(employee.phone),
       role: normalizeRole(employee.role),
-      password: '',
-      confirmPassword: '',
       active: isActive(employee),
       permissions: (employee.permissions as PageKey[] | undefined) ?? roleDefaults(employee.role),
     });
@@ -189,15 +187,10 @@ const Employees = () => {
     const name = formData.name.trim();
     const email = formData.email.trim();
     const phone = toE164IqPhone(formData.phone);
-    const settingPassword = !editingEmployee || formData.password.length > 0;
 
     if (name.length < 2) return setFormError('اكتب اسم الموظف (حرفان على الأقل).');
     if (!email) return setFormError('البريد الإلكتروني مطلوب، فهو ما يسجّل به الموظف دخوله.');
     if (!phone) return setFormError('رقم الهاتف غير صالح. اكتب رقماً عراقياً مثل 771 345 1330');
-    if (settingPassword && formData.password.length < 6) return setFormError('كلمة المرور 6 أحرف على الأقل.');
-    if (settingPassword && formData.password !== formData.confirmPassword) {
-      return setFormError('كلمة المرور وتأكيدها غير متطابقتين.');
-    }
 
     try {
       if (editingEmployee) {
@@ -208,24 +201,36 @@ const Employees = () => {
           payload.role = formData.role;
           if (!hasFullAccess(formData.role)) payload.permissions = formData.permissions;
         }
-        if (formData.password) payload.password = formData.password;
         await systemEmployeesService.updateEmployee(editingEmployee.id, payload);
       } else {
-        await systemEmployeesService.createEmployee({
+        // No password: the member gets a link and picks their own.
+        const created = await systemEmployeesService.createEmployee({
           name,
           email,
           phone,
           role: formData.role,
-          password: formData.password,
           status: formData.active ? 'active' : 'inactive',
           ...(!hasFullAccess(formData.role) && { permissions: formData.permissions }),
         });
+        if (created.inviteToken) setInvite({ employee: created, token: created.inviteToken, isNew: true });
       }
       closeDrawer();
       void fetchEmployees();
     } catch (err: unknown) {
       setFormError(extractApiMessage(err) || (editingEmployee ? 'تعذّر حفظ التغييرات.' : 'تعذّر إضافة الموظف.'));
       console.error('Error saving employee:', err);
+    }
+  };
+
+  const sendNewInvite = async (employee: SystemEmployee) => {
+    try {
+      setError('');
+      const { inviteToken } = await systemEmployeesService.createInvite(employee.id);
+      setInvite({ employee, token: inviteToken, isNew: false });
+      void fetchEmployees();
+    } catch (err) {
+      setError(extractApiMessage(err) || 'تعذّر إنشاء رابط الدعوة.');
+      console.error('Error creating invite:', err);
     }
   };
 
@@ -393,7 +398,13 @@ const Employees = () => {
                     <td className="text-zinc-700">{roleLabel(employee.role)}</td>
                     <td className="whitespace-nowrap text-zinc-600">{accessSummary(employee)}</td>
                     <td>
-                      <StatusDot tone={active ? 'good' : 'idle'}>{active ? 'فعّال' : 'موقوف'}</StatusDot>
+                      {!active ? (
+                        <StatusDot tone="idle">موقوف</StatusDot>
+                      ) : employee.invitePending ? (
+                        <StatusDot tone="warn">بانتظار الدعوة</StatusDot>
+                      ) : (
+                        <StatusDot tone="good">فعّال</StatusDot>
+                      )}
                     </td>
                     <td className="text-zinc-500">{formatDisplayDate(employee.createdAt)}</td>
                     <td>
@@ -402,6 +413,13 @@ const Employees = () => {
                         {(close) => (
                           <>
                             <MenuItem icon={<Pencil className="h-4 w-4" />} label="تعديل" onClick={() => { close(); openEditDrawer(employee); }} />
+                            {!self && active && (
+                              <MenuItem
+                                icon={<Link2 className="h-4 w-4" />}
+                                label={employee.invitePending ? 'رابط دعوة جديد' : 'رابط لتغيير كلمة المرور'}
+                                onClick={() => { close(); void sendNewInvite(employee); }}
+                              />
+                            )}
                             {!self && (active ? (
                               <MenuItem icon={<Ban className="h-4 w-4" />} label="إيقاف الحساب" onClick={() => { close(); setEmployeeToDisable(employee); }} />
                             ) : (
@@ -495,22 +513,6 @@ const Employees = () => {
                   />
                 </div>
               </div>
-              <FormField
-                label={editingEmployee ? 'كلمة مرور جديدة (اتركها فارغة لإبقائها)' : 'كلمة المرور'}
-                type="password"
-                value={formData.password}
-                required={!editingEmployee}
-                onChange={(value) => setFormData((current) => ({ ...current, password: value }))}
-              />
-              {(!editingEmployee || formData.password) && (
-                <FormField
-                  label="تأكيد كلمة المرور"
-                  type="password"
-                  value={formData.confirmPassword}
-                  required
-                  onChange={(value) => setFormData((current) => ({ ...current, confirmPassword: value }))}
-                />
-              )}
               {!editingSelf && (
                 <SwitchField
                   label="الحساب فعّال"
@@ -526,11 +528,22 @@ const Employees = () => {
               onToggle={togglePage}
               onReset={() => setFormData((current) => ({ ...current, permissions: roleDefaults(current.role) }))}
             />
-            {editingEmployee && formData.password && !editingSelf && (
-              <p className="mt-3 text-xs text-zinc-400">سيُسجَّل خروج الموظف من كل أجهزته بعد تغيير كلمة المرور.</p>
+            {!editingEmployee && (
+              <p className="mt-4 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs leading-5 text-zinc-500">
+                بعد الإضافة تحصل على رابط دعوة ترسله للموظف على واتساب، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.
+              </p>
             )}
           </SideDrawer>
         </DrawerForm>
+      )}
+
+      {invite && (
+        <InviteLinkDialog
+          employee={invite.employee}
+          link={`${window.location.origin}/invite/${invite.token}`}
+          isNew={invite.isNew}
+          onClose={() => setInvite(null)}
+        />
       )}
 
       {employeeToDelete && (
@@ -644,6 +657,80 @@ const PagesPicker = ({
         </div>
       )}
     </section>
+  );
+};
+
+/** The invite link, once: open it in the owner's own WhatsApp or copy it. */
+const InviteLinkDialog = ({
+  employee,
+  link,
+  isNew,
+  onClose,
+}: {
+  employee: SystemEmployee;
+  link: string;
+  isNew: boolean;
+  onClose: () => void;
+}) => {
+  const [copied, setCopied] = useState(false);
+  const message = isNew
+    ? `أهلاً ${employee.name}، تمت إضافتك إلى فريق منصة ميل. افتح الرابط لاختيار كلمة المرور والدخول (يعمل 7 أيام):\n${link}`
+    : `أهلاً ${employee.name}، هذا رابط لاختيار كلمة مرور جديدة لحسابك في لوحة ميل (يعمل 7 أيام):\n${link}`;
+  const phoneDigits = toE164IqPhone(employee.phone).replace(/\D/g, '');
+  const whatsappUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <ModalOverlay onClose={onClose} className="grid place-items-end bg-zinc-900/30 p-3 backdrop-blur-[2px] sm:place-items-center sm:p-6">
+      <div role="dialog" aria-modal="true" aria-label="رابط الدعوة" className="modal-panel w-full max-w-md rounded-3xl bg-white p-6 text-right shadow-xl sm:p-8" dir="rtl">
+        <div className="flex items-center gap-3">
+          <UserAvatar team seed={employee.id} src={employee.avatar} className="size-10 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold tracking-tight text-ink">
+              {isNew ? `تمت إضافة ${employee.name}` : `رابط جديد لـ ${employee.name}`}
+            </h2>
+            <p className="text-xs text-zinc-500">
+              {isNew ? 'أرسل له الرابط ليختار كلمة المرور بنفسه.' : 'الرابط السابق لم يعد يعمل.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
+          <span dir="ltr" className="min-w-0 flex-1 truncate text-left text-xs text-zinc-600">{link}</span>
+        </div>
+        <p className="mt-2 text-xs text-zinc-400">يعمل مرة واحدة ولمدة 7 أيام. لا تشاركه مع غيره.</p>
+
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => void copy()}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.97]"
+          >
+            <Copy className="h-4 w-4" strokeWidth={1.75} />
+            {copied ? 'تم النسخ' : 'نسخ الرابط'}
+          </button>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-medium text-white transition hover:bg-ink/90 active:scale-[0.97]"
+          >
+            <Send className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.75} />
+            إرسال على واتساب
+          </a>
+        </div>
+        <ModalCancelButton className="mt-2 h-10 w-full rounded-xl text-sm font-medium text-zinc-500 hover:bg-zinc-50">تم</ModalCancelButton>
+      </div>
+    </ModalOverlay>
   );
 };
 
