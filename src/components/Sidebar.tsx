@@ -31,12 +31,13 @@ import { useSupportUnread } from '../contexts/SupportUnreadContext';
 import BrandLogo from './BrandLogo';
 import { SidebarProvider, useSidebar as useShadcnSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
+import type { PageKey } from '@/lib/permissions';
 
 type AppMenuItem = {
   path: string;
   label: string;
   icon: ComponentType<LucideProps>;
-  roles: Array<'owner' | 'employee' | 'support' | 'developer' | 'accountant'>;
+  page: PageKey;
   section: MenuGroup;
   badge?: string;
   dynamicBadge?: 'support-unread';
@@ -54,24 +55,24 @@ const menuGroups: Array<{ key: MenuGroup; label?: string }> = [
 ];
 
 const menuItems: AppMenuItem[] = [
-  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutGrid, roles: ['owner', 'employee', 'support', 'developer'], section: 'home' },
-  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route, roles: ['owner'], section: 'home' },
-  { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, roles: ['owner', 'employee'], section: 'stores' },
-  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, roles: ['owner'], section: 'stores' },
-  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, roles: ['owner', 'developer'], section: 'stores' },
-  { path: '/dashboard/inbox', label: 'صندوق الرسائل', icon: MessagesSquare, roles: ['owner', 'employee', 'support', 'developer'], section: 'stores' },
-  { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, roles: ['support', 'owner', 'developer'], section: 'stores', dynamicBadge: 'support-unread' },
-  { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, roles: ['developer'], section: 'stores' },
-  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, roles: ['owner'], section: 'money' },
-  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: Crown, roles: ['owner'], section: 'money' },
-  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: ReceiptText, roles: ['owner', 'employee'], section: 'money' },
-  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCard, roles: ['owner'], section: 'money' },
-  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: Sparkles, roles: ['owner', 'developer'], section: 'ai' },
-  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, roles: ['owner'], section: 'ai' },
-  { path: '/dashboard/financial-ai', label: 'مالية الذكاء', icon: Coins, roles: ['owner'], section: 'ai' },
-  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, roles: ['owner', 'accountant'], section: 'team' },
-  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, roles: ['owner'], section: 'team' },
-  { path: '/dashboard/employees', label: 'إدارة الموظفين', icon: Users, roles: ['owner'], section: 'team' },
+  { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutGrid, page: 'home', section: 'home' },
+  { path: '/dashboard/journey', label: 'رحلة الزوار', icon: Route, page: 'journey', section: 'home' },
+  { path: '/dashboard/stores', label: 'إدارة المتاجر', icon: Store, page: 'stores', section: 'stores' },
+  { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, page: 'delivery', section: 'stores' },
+  { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, page: 'domains', section: 'stores' },
+  { path: '/dashboard/inbox', label: 'صندوق الرسائل', icon: MessagesSquare, page: 'inbox', section: 'stores' },
+  { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, page: 'support', section: 'stores', dynamicBadge: 'support-unread' },
+  { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, page: 'developer', section: 'stores' },
+  { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, page: 'subscriptions', section: 'money' },
+  { path: '/dashboard/plans', label: 'باقات الاشتراك', icon: Crown, page: 'plans', section: 'money' },
+  { path: '/dashboard/accounting', label: 'الحسابات المالية', icon: ReceiptText, page: 'accounting', section: 'money' },
+  { path: '/dashboard/payments', label: 'بوابات الدفع', icon: CreditCard, page: 'payments', section: 'money' },
+  { path: '/dashboard/ai-generations', label: 'توليدات الذكاء', icon: Sparkles, page: 'ai-generations', section: 'ai' },
+  { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, page: 'unlimited-ai', section: 'ai' },
+  { path: '/dashboard/financial-ai', label: 'مالية الذكاء', icon: Coins, page: 'financial-ai', section: 'ai' },
+  { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, page: 'partners', section: 'team' },
+  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, page: 'sales-team', section: 'team' },
+  { path: '/dashboard/employees', label: 'إدارة الموظفين', icon: Users, page: 'employees', section: 'team' },
 ];
 
 /**
@@ -80,7 +81,7 @@ const menuItems: AppMenuItem[] = [
  * between items rather than jumping.
  */
 const AppSidebar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { isMobile, setOpenMobile, openMobile } = useShadcnSidebar();
@@ -115,7 +116,7 @@ const AppSidebar = () => {
     }
   };
 
-  const items = menuItems.filter((item) => item.roles.includes(user?.role as AppMenuItem['roles'][number]));
+  const items = menuItems.filter((item) => can(item.page));
   const groups = menuGroups
     .map((group) => ({ ...group, items: items.filter((i) => i.section === group.key) }))
     .filter((group) => group.items.length > 0);
@@ -125,7 +126,7 @@ const AppSidebar = () => {
     return item.badge;
   };
   const roleLabel =
-    ({ owner: 'مدير النظام', employee: 'موظف', support: 'دعم فني', developer: 'مطور النظام', accountant: 'محاسب' } as Record<string, string>)[
+    ({ owner: 'المالك', admin: 'مدير', employee: 'موظف', support: 'دعم فني', developer: 'مطور النظام', accountant: 'محاسب' } as Record<string, string>)[
       user?.role || 'owner'
     ] || 'مدير النظام';
 

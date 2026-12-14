@@ -1,18 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
-import { useAuth, type UserRole } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
+import { firstPath } from '@/lib/permissions';
 import BrandLogo from '../components/BrandLogo';
 
-const homeForRole = (role: UserRole) => {
-  if (role === 'developer') return '/dashboard/developer';
-  if (role === 'support') return '/dashboard/support';
-  if (role === 'accountant') return '/dashboard/partners';
-  return '/dashboard';
-};
-
 const Login = () => {
-  const { user, login } = useAuth();
+  const { user, login, can } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -22,7 +16,7 @@ const Login = () => {
   const [error, setError] = useState('');
 
   if (user) {
-    return <Navigate to={homeForRole(user.role)} replace />;
+    return <Navigate to={firstPath(can)} replace />;
   }
 
   const handleSubmit = async (event: FormEvent) => {
@@ -38,7 +32,7 @@ const Login = () => {
     try {
       const loggedInUser = await login(email, password);
       if (loggedInUser) {
-        navigate(homeForRole(loggedInUser.role), { replace: true });
+        navigate('/dashboard', { replace: true });
       } else {
         setError('بيانات الدخول غير صحيحة');
       }

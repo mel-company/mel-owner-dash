@@ -74,7 +74,7 @@ const InboxFrameSkeleton = () => (
 
 const Inbox = () => {
   const { user } = useAuth();
-  const canSetUp = user?.role === 'owner' || user?.role === 'developer';
+  const canSetUp = user?.role === 'owner' || user?.role === 'admin' || user?.role === 'developer';
 
   const [status, setStatus] = useState<WaridInboxStatus | null>(null);
   const [error, setError] = useState('');

@@ -43,7 +43,7 @@ const LINES: { key: keyof Statement; label: string }[] = [
  */
 export const StatementsTab = () => {
   const { user } = useAuth();
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role === 'owner' || user?.role === 'admin';
   const canPay = user?.role === 'accountant' || isOwner;
   // Statements are for a closed month: default to last month.
   const [month, setMonth] = useState(() => shiftMonth(thisMonth(), -1));

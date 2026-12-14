@@ -23,6 +23,8 @@ import {
   TableShell,
 } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
+import { cn } from '@/lib/utils';
+import { PAGE_GROUPS, PAGES, hasFullAccess, roleDefaults, type PageKey } from '@/lib/permissions';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   EmployeeRoleEnum,
@@ -42,6 +44,8 @@ type EmployeeFormState = {
   password: string;
   confirmPassword: string;
   active: boolean;
+  /** Pages for roles without full access. */
+  permissions: PageKey[];
 };
 
 const defaultFormData: EmployeeFormState = {
@@ -52,10 +56,12 @@ const defaultFormData: EmployeeFormState = {
   password: '',
   confirmPassword: '',
   active: true,
+  permissions: roleDefaults(EmployeeRoleEnum.EMPLOYEE),
 };
 
 const roleOptions = [
   { value: EmployeeRoleEnum.OWNER, label: 'المالك' },
+  { value: EmployeeRoleEnum.ADMIN, label: 'مدير' },
   { value: EmployeeRoleEnum.EMPLOYEE, label: 'موظف' },
   { value: EmployeeRoleEnum.SUPPORT, label: 'دعم فني' },
   { value: EmployeeRoleEnum.DEVELOPER, label: 'مطور' },
@@ -102,6 +108,13 @@ const Employees = () => {
   };
 
   const isSelf = (employee: SystemEmployee) => !!user?.id && employee.id === user.id;
+  const viewerIsOwner = user?.role === 'owner';
+  /** An admin manages everyone except owners. */
+  const canManage = (employee: SystemEmployee) =>
+    viewerIsOwner || normalizeRole(employee.role) !== EmployeeRoleEnum.OWNER;
+  /** Owners' role is fixed; nobody changes their own role or pages. */
+  const roleLocked = (employee: SystemEmployee | null) =>
+    !!employee && (isSelf(employee) || normalizeRole(employee.role) === EmployeeRoleEnum.OWNER);
 
   const filteredEmployees = useMemo(() => employees.filter((employee) => {
     const searchable = [employee.name, employee.email, employee.phone].join(' ').toLowerCase();
@@ -153,6 +166,7 @@ const Employees = () => {
       password: '',
       confirmPassword: '',
       active: isActive(employee),
+      permissions: (employee.permissions as PageKey[] | undefined) ?? roleDefaults(employee.role),
     });
     setFormError('');
     setShowDrawer(true);
@@ -189,9 +203,10 @@ const Employees = () => {
       if (editingEmployee) {
         const payload: UpdateEmployeeRequest = { name, email, phone };
         // Your own role and status can't be changed by you: the server refuses it.
-        if (!isSelf(editingEmployee)) {
+        if (!isSelf(editingEmployee)) payload.status = formData.active ? 'active' : 'inactive';
+        if (!roleLocked(editingEmployee)) {
           payload.role = formData.role;
-          payload.status = formData.active ? 'active' : 'inactive';
+          if (!hasFullAccess(formData.role)) payload.permissions = formData.permissions;
         }
         if (formData.password) payload.password = formData.password;
         await systemEmployeesService.updateEmployee(editingEmployee.id, payload);
@@ -203,6 +218,7 @@ const Employees = () => {
           role: formData.role,
           password: formData.password,
           status: formData.active ? 'active' : 'inactive',
+          ...(!hasFullAccess(formData.role) && { permissions: formData.permissions }),
         });
       }
       closeDrawer();
@@ -247,6 +263,15 @@ const Employees = () => {
   if (loading && employees.length === 0) return <LoadingState />;
 
   const editingSelf = !!editingEmployee && isSelf(editingEmployee);
+  const lockRole = roleLocked(editingEmployee);
+  const pickableRoles = roleOptions.filter((item) => viewerIsOwner || item.value !== EmployeeRoleEnum.OWNER);
+  const togglePage = (key: PageKey) =>
+    setFormData((current) => ({
+      ...current,
+      permissions: current.permissions.includes(key)
+        ? current.permissions.filter((item) => item !== key)
+        : [...current.permissions, key],
+    }));
 
   return (
     <div className="page-shell text-right" dir="rtl">
@@ -338,6 +363,7 @@ const Employees = () => {
                 <th className="text-start">الموظف</th>
                 <th className="w-40 text-start">رقم الهاتف</th>
                 <th className="w-28 text-start">الدور</th>
+                <th className="w-36 text-start">الصلاحيات</th>
                 <th className="w-24 text-start">الحالة</th>
                 <th className="w-32 text-start">أضيف في</th>
                 <th className="w-16 text-start">إجراءات</th>
@@ -365,11 +391,13 @@ const Employees = () => {
                       <span dir="ltr">{formatPhone(employee.phone)}</span>
                     </td>
                     <td className="text-zinc-700">{roleLabel(employee.role)}</td>
+                    <td className="whitespace-nowrap text-zinc-600">{accessSummary(employee)}</td>
                     <td>
                       <StatusDot tone={active ? 'good' : 'idle'}>{active ? 'فعّال' : 'موقوف'}</StatusDot>
                     </td>
                     <td className="text-zinc-500">{formatDisplayDate(employee.createdAt)}</td>
                     <td>
+                      {canManage(employee) && (
                       <RowMenu label={`خيارات ${employee.name}`}>
                         {(close) => (
                           <>
@@ -385,6 +413,7 @@ const Employees = () => {
                           </>
                         )}
                       </RowMenu>
+                      )}
                     </td>
                   </tr>
                 );
@@ -421,7 +450,7 @@ const Employees = () => {
                 required
                 onChange={(value) => setFormData((current) => ({ ...current, name: value }))}
               />
-              {editingSelf ? (
+              {lockRole ? (
                 <div>
                   <p className="mb-1.5 text-xs text-zinc-600">الدور</p>
                   <p className="flex h-10 items-center rounded-xl border border-zinc-100 bg-zinc-50 px-3 text-sm text-zinc-500">
@@ -432,8 +461,12 @@ const Employees = () => {
                 <SelectField
                   label="الدور"
                   value={formData.role}
-                  options={roleOptions.map((item) => ({ value: item.value, label: item.label }))}
-                  onChange={(value) => setFormData((current) => ({ ...current, role: normalizeRole(value) }))}
+                  options={pickableRoles.map((item) => ({ value: item.value, label: item.label }))}
+                  onChange={(value) => {
+                    const role = normalizeRole(value);
+                    // A new role starts from its own pages.
+                    setFormData((current) => ({ ...current, role, permissions: roleDefaults(role) }));
+                  }}
                 />
               )}
               <div>
@@ -486,6 +519,13 @@ const Employees = () => {
                 />
               )}
             </div>
+            <PagesPicker
+              role={formData.role}
+              locked={lockRole}
+              selected={formData.permissions}
+              onToggle={togglePage}
+              onReset={() => setFormData((current) => ({ ...current, permissions: roleDefaults(current.role) }))}
+            />
             {editingEmployee && formData.password && !editingSelf && (
               <p className="mt-3 text-xs text-zinc-400">سيُسجَّل خروج الموظف من كل أجهزته بعد تغيير كلمة المرور.</p>
             )}
@@ -518,6 +558,95 @@ const Employees = () => {
   );
 };
 
+const pagesCount = (count: number) => {
+  if (count === 0) return 'بلا صفحات';
+  if (count === 1) return 'صفحة واحدة';
+  if (count === 2) return 'صفحتان';
+  return count <= 10 ? `${count} صفحات` : `${count} صفحة`;
+};
+
+/** «كل الصفحات» for owners and admins, otherwise how many pages, and whether they were picked by hand. */
+const accessSummary = (employee: SystemEmployee) => {
+  if (hasFullAccess(employee.role)) return 'كل الصفحات';
+  const count = (employee.permissions ?? roleDefaults(employee.role)).length;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {pagesCount(count)}
+      {employee.customPermissions && <span className="rounded-md bg-zinc-100 px-1.5 text-[11px] text-zinc-500">مخصّصة</span>}
+    </span>
+  );
+};
+
+/** Which admin pages the member opens, grouped like the sidebar. */
+const PagesPicker = ({
+  role,
+  locked,
+  selected,
+  onToggle,
+  onReset,
+}: {
+  role: string;
+  locked: boolean;
+  selected: PageKey[];
+  onToggle: (key: PageKey) => void;
+  onReset: () => void;
+}) => {
+  const full = hasFullAccess(role);
+  const defaults = roleDefaults(role);
+  const isDefault = defaults.length === selected.length && defaults.every((key) => selected.includes(key));
+
+  return (
+    <section className="mt-6 border-t border-zinc-100 pt-5">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-medium text-ink">الصفحات المسموحة</h3>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            {full
+              ? normalizeRole(role) === EmployeeRoleEnum.OWNER
+                ? 'المالك يفتح كل الصفحات ويدير الفريق، ولا يمكن تقييده.'
+                : 'المدير يفتح كل الصفحات ويدير الفريق، إلا حسابات المالك.'
+              : locked
+                ? 'لا يمكنك تغيير صلاحياتك بنفسك.'
+                : 'تبدأ بصفحات الدور، ويمكنك إضافة صفحات أو إزالتها لهذا العضو.'}
+          </p>
+        </div>
+        {!full && !locked && !isDefault && (
+          <button type="button" onClick={onReset} className="shrink-0 text-xs font-medium text-zinc-500 underline-offset-2 hover:text-ink hover:underline">
+            صفحات الدور فقط
+          </button>
+        )}
+      </div>
+      {!full && (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          {PAGE_GROUPS.map((group) => (
+            <div key={group.key}>
+              <p className="mb-1 text-[11px] font-medium text-zinc-400">{group.label}</p>
+              {PAGES.filter((page) => page.group === group.key).map((page) => (
+                <label
+                  key={page.key}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-zinc-700',
+                    locked ? 'opacity-60' : 'cursor-pointer hover:bg-zinc-50',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={locked}
+                    checked={selected.includes(page.key)}
+                    onChange={() => onToggle(page.key)}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-ink"
+                  />
+                  {page.label}
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
 const EmployeeCard = ({ employee }: { employee: SystemEmployee }) => (
   <div className="flex w-full max-w-xs items-center gap-3 rounded-xl bg-white p-3 text-right shadow-sm">
     <UserAvatar team seed={employee.id} src={employee.avatar} className="size-10 shrink-0" />
@@ -540,7 +669,6 @@ const isActive = (employee: { status?: string; isActive?: boolean } | string | u
 
 const normalizeRole = (role?: string): EmployeeRoleEnum => {
   const raw = (role || '').trim().toUpperCase();
-  if (raw === 'ADMIN') return EmployeeRoleEnum.OWNER;
   if (VALID_ROLES.has(raw)) return raw as EmployeeRoleEnum;
   return EmployeeRoleEnum.EMPLOYEE;
 };
