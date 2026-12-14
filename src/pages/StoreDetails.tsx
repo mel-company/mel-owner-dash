@@ -167,6 +167,7 @@ const StoreDetails = () => {
               <ManualRenewalHistory
                 subscriptionId={store.subscription.id}
                 refreshKey={store.subscription.end_at}
+                onChanged={() => (id ? fetchStoreDetails(id) : undefined)}
               />
             </>
           ) : (
