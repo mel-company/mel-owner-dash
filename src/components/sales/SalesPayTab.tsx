@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, FileText, Paperclip, Receipt, Undo2, Wallet } from 'lucide-react';
-import {
-  AlertMessage,
-  ConfirmDeleteModal,
-  DrawerFooter,
-  DrawerForm,
-  EmptyState,
-  FormField,
-  MenuItem,
-  RowMenu,
-  SideDrawer,
-  TableShell,
-} from '@/components/dashboard';
+import { AlertMessage, ConfirmDeleteModal, DrawerFooter, DrawerForm, EmptyState, FormField, MenuItem, RowMenu, SideDrawer, TableShell, TableSkeleton } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { cn } from '@/lib/utils';
 import {
@@ -193,7 +182,7 @@ export const SalesPayTab = () => {
 
       <TableShell>
         {rows === null ? (
-          <p className="p-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
+          <TableSkeleton bare />
         ) : rows.length === 0 ? (
           <EmptyState kind="people" title="لا يوجد أعضاء" />
         ) : (
@@ -354,7 +343,7 @@ export const SalesPayTab = () => {
             </p>
           )}
           {lines === null ? (
-            <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
+            <TableSkeleton rows={4} />
           ) : lines.length === 0 ? (
             <EmptyState compact kind="ledger" icon={Wallet} title="لا توجد عمولات هذا الشهر" />
           ) : (

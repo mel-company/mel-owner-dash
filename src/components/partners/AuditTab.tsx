@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertMessage, PrimaryActionButton, TableShell } from '@/components/dashboard';
+import { AlertMessage, PrimaryActionButton, TableShell, TableSkeleton } from '@/components/dashboard';
 import { day, errorMessage, partnersService, type AuditRow } from '@/services/partnersService';
 import { HeadRow, Td, Th } from './shared';
 
@@ -59,7 +59,7 @@ export const AuditTab = () => {
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
+          <TableSkeleton bare />
         ) : (
           <table className="w-full min-w-[720px] text-sm">
             <HeadRow>

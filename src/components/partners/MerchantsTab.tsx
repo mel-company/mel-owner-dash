@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeftRight, CalendarPlus, ListChecks, RefreshCw, Store } from 'lucide-react';
-import { AlertMessage, EmptyState, FormField, MenuItem, RowMenu, SelectField, SideDrawer, SwitchField, TableShell } from '@/components/dashboard';
+import { AlertMessage, EmptyState, FormField, MenuItem, RowMenu, SelectField, SideDrawer, SwitchField, TableShell, TableSkeleton } from '@/components/dashboard';
 import { errorMessage, money, partnersService, day, type Entry, type MerchantRow, type Partner } from '@/services/partnersService';
 import { EntriesTable } from './EntriesTable';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
@@ -59,7 +59,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
+          <TableSkeleton bare />
         ) : rows.length === 0 ? (
           <EmptyState kind="list" icon={Store} title="لا يوجد تجار بعد" />
         ) : (
@@ -125,7 +125,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
       {viewing && (
         <SideDrawer title={viewing.store?.name || viewing.user.name || 'تاجر'} subtitle={`${viewing.owner.name} · ${viewing.policy}`} icon={<Store className="h-6 w-6" />} maxWidth="max-w-3xl" onClose={() => setViewing(null)}>
           {entries === null ? (
-            <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
+            <TableSkeleton rows={4} />
           ) : (
             <EntriesTable entries={entries} canDecide onChanged={() => void openEntries(viewing)} />
           )}

@@ -637,7 +637,7 @@ const Accounting = () => {
                   setShowFilters(false);
                   setPage(1);
                 }}
-                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600"
+                className="h-10 rounded-xl bg-zinc-100 text-sm font-medium text-zinc-600 transition hover:bg-zinc-200"
               >
                 الغاء
               </button>
@@ -716,7 +716,7 @@ const Accounting = () => {
                 type="button"
                 disabled={refunding}
                 onClick={closeRefund}
-                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600 disabled:opacity-60"
+                className="h-10 rounded-xl bg-zinc-100 text-sm font-medium text-zinc-600 transition hover:bg-zinc-200 disabled:opacity-60"
               >
                 إلغاء
               </button>
@@ -724,7 +724,7 @@ const Accounting = () => {
                 type="button"
                 disabled={refunding}
                 onClick={submitRefund}
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-rose-600 to-orange-500 font-semibold text-white shadow-lg shadow-rose-200 disabled:opacity-80"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-medium text-white transition hover:bg-red-700 active:scale-[0.97] disabled:opacity-40"
               >
                 {refunding && <Spinner />}
                 {refunding ? 'جارٍ الاسترجاع…' : 'تأكيد الاسترجاع'}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { BadgeCheck, CircleX, FileText, Paperclip, Receipt, Wallet } from 'lucide-react';
-import { AlertMessage, DrawerFooter, DrawerForm, EmptyState, FormField, MenuItem, PrimaryActionButton, RowMenu, SelectField, SideDrawer, TableShell } from '@/components/dashboard';
+import { AlertMessage, DrawerFooter, DrawerForm, EmptyState, FormField, MenuItem, PrimaryActionButton, RowMenu, SelectField, SideDrawer, TableShell, TableSkeleton } from '@/components/dashboard';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   errorMessage,
@@ -126,7 +126,7 @@ export const StatementsTab = () => {
       )}
       <TableShell>
         {!rows ? (
-          <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
+          <TableSkeleton bare />
         ) : rows.length === 0 ? (
           <EmptyState kind="files" icon={FileText} title="لا توجد كشوف لهذا الشهر" />
         ) : (
