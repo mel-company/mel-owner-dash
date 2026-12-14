@@ -1,45 +1,53 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Pencil, Plus, Trash2, Users, SlidersHorizontal } from 'lucide-react';
+import { Ban, CircleCheck, Copy, Link2, Pencil, Plus, Send, Trash2, Users, X } from 'lucide-react';
+import { useModalClose } from '@/components/dashboard/modal-state';
 import {
   AlertMessage,
+  ConfirmDeleteModal,
   DrawerFooter,
   DrawerForm,
   EmptyState,
   FormField,
   LoadingState,
+  MenuItem,
+  ModalOverlay,
   PageHeader,
   Pagination,
   PrimaryActionButton,
+  RowMenu,
+  SearchFiltersBar,
+  Segmented,
   SelectField,
   SideDrawer,
   StatStrip,
-  StatusPill,
-  StatusToggle,
+  StatusDot,
+  SwitchField,
   TableShell,
-  ModalCancelButton,
-  ModalOverlay,
-  Spinner,
 } from '@/components/dashboard';
-import { usePending } from '@/components/dashboard/modal-state';
-import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/UserAvatar';
+import { cn } from '@/lib/utils';
+import { PAGE_GROUPS, PAGES, hasFullAccess, roleDefaults, type PageKey } from '@/lib/permissions';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   EmployeeRoleEnum,
   systemEmployeesService,
-  type CreateEmployeeRequest,
+  type InviteWhatsApp,
+  type InviteWhatsAppReason,
   type SystemEmployee,
+  type UpdateEmployeeRequest,
 } from '../services/systemEmployeesService';
 
-type FiltersState = {
-  role: string;
-  status: 'all' | 'active' | 'inactive';
-  addedAt: string;
-};
+type RoleTab = 'all' | EmployeeRoleEnum;
+type StatusFilter = 'all' | 'active' | 'inactive';
 
-type EmployeeFormState = CreateEmployeeRequest & {
-  confirmPassword: string;
-  status: 'active' | 'inactive';
-  mustChangePassword: boolean;
+type EmployeeFormState = {
+  name: string;
+  email: string;
+  phone: string;
+  role: EmployeeRoleEnum;
+  active: boolean;
+  /** Pages for roles without full access. */
+  permissions: PageKey[];
 };
 
 const defaultFormData: EmployeeFormState = {
@@ -47,126 +55,137 @@ const defaultFormData: EmployeeFormState = {
   email: '',
   phone: '',
   role: EmployeeRoleEnum.EMPLOYEE,
-  password: '',
-  confirmPassword: '',
-  status: 'active',
-  mustChangePassword: true,
-};
-
-const defaultFilters: FiltersState = {
-  role: '',
-  status: 'all',
-  addedAt: '',
+  active: true,
+  permissions: roleDefaults(EmployeeRoleEnum.EMPLOYEE),
 };
 
 const roleOptions = [
-  { value: EmployeeRoleEnum.EMPLOYEE, label: 'موظف', tone: 'blue' as const },
-  { value: EmployeeRoleEnum.OWNER, label: 'المالك', tone: 'amber' as const },
-  { value: EmployeeRoleEnum.DEVELOPER, label: 'مطور', tone: 'green' as const },
-  { value: EmployeeRoleEnum.SUPPORT, label: 'دعم فني', tone: 'red' as const },
-  { value: EmployeeRoleEnum.ACCOUNTANT, label: 'محاسب', tone: 'blue' as const },
-];
-
-const formRoleOptions = [
-  { value: 'OWNER', label: 'المالك' },
-  { value: 'EMPLOYEE', label: 'موظف' },
-  { value: 'DEVELOPER', label: 'مطور' },
-  { value: 'SUPPORT', label: 'دعم فني' },
-  { value: 'ACCOUNTANT', label: 'محاسب' },
+  { value: EmployeeRoleEnum.OWNER, label: 'المالك' },
+  { value: EmployeeRoleEnum.ADMIN, label: 'مدير' },
+  { value: EmployeeRoleEnum.EMPLOYEE, label: 'موظف' },
+  { value: EmployeeRoleEnum.SUPPORT, label: 'دعم فني' },
+  { value: EmployeeRoleEnum.DEVELOPER, label: 'مطور' },
+  { value: EmployeeRoleEnum.ACCOUNTANT, label: 'محاسب' },
 ] as const;
 
-const VALID_ROLES = new Set<string>(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
+const VALID_ROLES = new Set<string>(roleOptions.map((item) => item.value));
 
 const Employees = () => {
+  const { user } = useAuth();
   const [employees, setEmployees] = useState<SystemEmployee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<FiltersState>(defaultFilters);
-  const [draftFilters, setDraftFilters] = useState<FiltersState>(defaultFilters);
+  const [roleTab, setRoleTab] = useState<RoleTab>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showDrawer, setShowDrawer] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<SystemEmployee | null>(null);
   const [employeeToDelete, setEmployeeToDelete] = useState<SystemEmployee | null>(null);
   const [employeeToDisable, setEmployeeToDisable] = useState<SystemEmployee | null>(null);
-  const [deleteConfirmation, setDeleteConfirmation] = useState('');
-  const [disableConfirmation, setDisableConfirmation] = useState('');
   const [formData, setFormData] = useState<EmployeeFormState>(defaultFormData);
+  /** The link just made, shown once so the owner can send it. */
+  const [invite, setInvite] = useState<{
+    employee: SystemEmployee;
+    token: string;
+    isNew: boolean;
+    whatsapp?: InviteWhatsApp;
+  } | null>(null);
+  /** Shown inside the drawer: an error on the page behind it went unseen. */
+  const [formError, setFormError] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  /**
-   * The server's count, not `employees.length`: the list is fetched with
-   * `limit: 100`, so a larger team would have been reported as 100.
-   */
-  const [total, setTotal] = useState<number | null>(null);
+
+  /** Whether invites go out on WhatsApp by themselves; asking also creates the template early. */
+  const [whatsappReady, setWhatsappReady] = useState(false);
 
   useEffect(() => {
-    fetchEmployees();
+    void fetchEmployees();
   }, []);
+
+  const viewerRole = user?.role;
+  useEffect(() => {
+    if (viewerRole !== 'owner' && viewerRole !== 'admin') return;
+    systemEmployeesService
+      .inviteWhatsAppStatus()
+      .then((status) => setWhatsappReady(Boolean(status?.ready)))
+      .catch(() => setWhatsappReady(false));
+  }, [viewerRole]);
 
   const fetchEmployees = async () => {
     try {
       setLoading(true);
       setError('');
-      const response = await systemEmployeesService.getAllEmployees({ page: 1, limit: 100 });
+      // The whole team in one go: it is small, and search/tabs run on it here.
+      const response = await systemEmployeesService.getAllEmployees({ page: 1, limit: 500 });
       setEmployees(response.data || []);
-      setTotal(typeof response.total === 'number' ? response.total : null);
     } catch (err) {
-      setError('فشل في جلب الموظفين. يرجى المحاولة مرة أخرى.');
+      setError('تعذّر جلب الموظفين. حاول مرة أخرى.');
       console.error('Error fetching employees:', err);
     } finally {
       setLoading(false);
     }
   };
 
+  const isSelf = (employee: SystemEmployee) => !!user?.id && employee.id === user.id;
+  const viewerIsOwner = user?.role === 'owner';
+  /** An admin manages everyone except owners. */
+  const canManage = (employee: SystemEmployee) =>
+    viewerIsOwner || normalizeRole(employee.role) !== EmployeeRoleEnum.OWNER;
+  /** Owners' role is fixed; nobody changes their own role or pages. */
+  const roleLocked = (employee: SystemEmployee | null) =>
+    !!employee && (isSelf(employee) || normalizeRole(employee.role) === EmployeeRoleEnum.OWNER);
+
   const filteredEmployees = useMemo(() => employees.filter((employee) => {
     const searchable = [employee.name, employee.email, employee.phone].join(' ').toLowerCase();
     const matchesSearch = searchable.includes(search.trim().toLowerCase());
-    const matchesRole = !filters.role || employee.role === filters.role;
+    const matchesRole = roleTab === 'all' || normalizeRole(employee.role) === roleTab;
     const active = isActive(employee);
     const matchesStatus =
-      filters.status === 'all'
-      || (filters.status === 'active' && active)
-      || (filters.status === 'inactive' && !active);
-    const matchesDate = !filters.addedAt || formatDateInput(employee.createdAt) === filters.addedAt;
-    return matchesSearch && matchesRole && matchesStatus && matchesDate;
-  }), [employees, filters, search]);
+      statusFilter === 'all'
+      || (statusFilter === 'active' && active)
+      || (statusFilter === 'inactive' && !active);
+    return matchesSearch && matchesRole && matchesStatus;
+  }), [employees, roleTab, search, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const visibleEmployees = filteredEmployees.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const activeCount = employees.filter((employee) => isActive(employee)).length;
-  const filterCount = [
-    filters.role,
-    filters.status !== 'all' ? filters.status : '',
-    filters.addedAt,
-  ].filter(Boolean).length;
+  const filtering = !!search.trim() || roleTab !== 'all' || statusFilter !== 'all';
 
-  const roleCounts = useMemo(() => ({
-    employee: employees.filter((item) => item.role === EmployeeRoleEnum.EMPLOYEE).length,
-    owner: employees.filter((item) => item.role === 'OWNER').length,
-    developer: employees.filter((item) => item.role === EmployeeRoleEnum.DEVELOPER).length,
-    support: employees.filter((item) => item.role === EmployeeRoleEnum.SUPPORT).length,
-  }), [employees]);
+  const roleTabs = useMemo(() => [
+    { key: 'all' as RoleTab, label: <>الكل <span className="text-zinc-400 tabular-nums">{employees.length}</span></> },
+    ...roleOptions.map((role) => ({
+      key: role.value as RoleTab,
+      label: (
+        <>
+          {role.label}{' '}
+          <span className="text-zinc-400 tabular-nums">
+            {employees.filter((item) => normalizeRole(item.role) === role.value).length}
+          </span>
+        </>
+      ),
+    })),
+  ], [employees]);
 
   const openCreateDrawer = () => {
     setEditingEmployee(null);
     setFormData(defaultFormData);
+    setFormError('');
     setShowDrawer(true);
   };
 
   const openEditDrawer = (employee: SystemEmployee) => {
     setEditingEmployee(employee);
     setFormData({
-      name: employee.name,
-      email: employee.email,
+      name: employee.name || '',
+      email: employee.email || '',
       phone: toLocalIqPhone(employee.phone),
       role: normalizeRole(employee.role),
-      password: '',
-      confirmPassword: '',
-      status: isActive(employee) ? 'active' : 'inactive',
-      mustChangePassword: false,
+      active: isActive(employee),
+      permissions: (employee.permissions as PageKey[] | undefined) ?? roleDefaults(employee.role),
     });
+    setFormError('');
     setShowDrawer(true);
   };
 
@@ -174,120 +193,121 @@ const Employees = () => {
     setShowDrawer(false);
     setEditingEmployee(null);
     setFormData(defaultFormData);
+    setFormError('');
   };
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!editingEmployee && formData.password !== formData.confirmPassword) {
-      setError('كلمة المرور وتأكيدها غير متطابقتين.');
-      return;
-    }
+    return save();
+  };
+
+  const save = async () => {
+    setFormError('');
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const phone = toE164IqPhone(formData.phone);
+
+    if (name.length < 2) return setFormError('اكتب اسم الموظف (حرفان على الأقل).');
+    if (!email) return setFormError('البريد الإلكتروني مطلوب، فهو ما يسجّل به الموظف دخوله.');
+    if (!phone) return setFormError('رقم الهاتف غير صالح. اكتب رقماً عراقياً مثل 771 345 1330');
 
     try {
-      setError('');
-      const phone = toE164IqPhone(formData.phone);
-      if (!phone) {
-        setError('رقم الهاتف غير صالح. استخدم رقم عراقي مثل 771 345 1330');
-        return;
-      }
-
-      const role = normalizeRole(formData.role);
-
       if (editingEmployee) {
-        await systemEmployeesService.updateEmployee(editingEmployee.id, {
-          name: formData.name,
-          email: formData.email,
-          phone,
-          role,
-          status: formData.status,
-        });
+        const payload: UpdateEmployeeRequest = { name, email, phone };
+        // Your own role and status can't be changed by you: the server refuses it.
+        if (!isSelf(editingEmployee)) payload.status = formData.active ? 'active' : 'inactive';
+        if (!roleLocked(editingEmployee)) {
+          payload.role = formData.role;
+          if (!hasFullAccess(formData.role)) payload.permissions = formData.permissions;
+        }
+        await systemEmployeesService.updateEmployee(editingEmployee.id, payload);
       } else {
-        await systemEmployeesService.createEmployee({
-          name: formData.name,
-          email: formData.email,
+        // No password: the member gets a link and picks their own.
+        const created = await systemEmployeesService.createEmployee({
+          name,
+          email,
           phone,
-          role,
-          password: formData.password,
+          role: formData.role,
+          status: formData.active ? 'active' : 'inactive',
+          ...(!hasFullAccess(formData.role) && { permissions: formData.permissions }),
         });
+        if (created.inviteToken)
+          setInvite({ employee: created, token: created.inviteToken, isNew: true, whatsapp: created.whatsapp });
       }
       closeDrawer();
-      fetchEmployees();
+      void fetchEmployees();
     } catch (err: unknown) {
-      const apiMessage = extractApiMessage(err);
-      setError(apiMessage || (editingEmployee ? 'فشل في تحديث الموظف.' : 'فشل في إنشاء الموظف.'));
+      setFormError(extractApiMessage(err) || (editingEmployee ? 'تعذّر حفظ التغييرات.' : 'تعذّر إضافة الموظف.'));
       console.error('Error saving employee:', err);
     }
   };
 
+  const sendNewInvite = async (employee: SystemEmployee) => {
+    try {
+      setError('');
+      const { inviteToken, whatsapp } = await systemEmployeesService.createInvite(employee.id);
+      setInvite({ employee, token: inviteToken, isNew: false, whatsapp });
+      void fetchEmployees();
+    } catch (err) {
+      setError(extractApiMessage(err) || 'تعذّر إنشاء رابط الدعوة.');
+      console.error('Error creating invite:', err);
+    }
+  };
+
   const handleDelete = async () => {
-    if (!employeeToDelete || !namesMatch(deleteConfirmation, employeeToDelete.name)) return;
+    if (!employeeToDelete) return;
     try {
       setError('');
       await systemEmployeesService.deleteEmployee(employeeToDelete.id);
       setEmployeeToDelete(null);
-      setDeleteConfirmation('');
-      fetchEmployees();
+      void fetchEmployees();
     } catch (err) {
-      setError('فشل في حذف الموظف. يرجى المحاولة مرة أخرى.');
+      setEmployeeToDelete(null);
+      setError(extractApiMessage(err) || 'تعذّر حذف الموظف. حاول مرة أخرى.');
       console.error('Error deleting employee:', err);
     }
   };
 
-  const handleDisable = async () => {
-    if (!employeeToDisable || !namesMatch(disableConfirmation, employeeToDisable.name)) return;
+  const setStatus = async (employee: SystemEmployee, active: boolean) => {
     try {
       setError('');
-      await systemEmployeesService.updateEmployee(employeeToDisable.id, { status: 'inactive' });
-      setEmployees((current) =>
-        current.map((employee) =>
-          employee.id === employeeToDisable.id
-            ? { ...employee, status: 'inactive', isActive: false }
-            : employee,
-        ),
-      );
-      setEmployeeToDisable(null);
-      setDisableConfirmation('');
-    } catch (err) {
-      setError('فشل في إيقاف حساب الموظف.');
-      console.error('Error disabling employee:', err);
-    }
-  };
-
-  const handleStatusToggle = async (employee: SystemEmployee) => {
-    if (isActive(employee)) {
-      setEmployeeToDisable(employee);
-      setDisableConfirmation('');
-      return;
-    }
-
-    try {
-      setError('');
-      await systemEmployeesService.updateEmployee(employee.id, { status: 'active' });
+      await systemEmployeesService.updateEmployee(employee.id, { status: active ? 'active' : 'inactive' });
       setEmployees((current) =>
         current.map((item) =>
-          item.id === employee.id
-            ? { ...item, status: 'active', isActive: true }
-            : item,
+          item.id === employee.id ? { ...item, status: active ? 'active' : 'inactive', isActive: active } : item,
         ),
       );
     } catch (err) {
-      setError('فشل في تفعيل حساب الموظف.');
-      console.error('Error enabling employee:', err);
+      setError(extractApiMessage(err) || (active ? 'تعذّر تفعيل الحساب.' : 'تعذّر إيقاف الحساب.'));
+      console.error('Error changing employee status:', err);
+    } finally {
+      setEmployeeToDisable(null);
     }
   };
 
   if (loading && employees.length === 0) return <LoadingState />;
 
+  const editingSelf = !!editingEmployee && isSelf(editingEmployee);
+  const lockRole = roleLocked(editingEmployee);
+  const pickableRoles = roleOptions.filter((item) => viewerIsOwner || item.value !== EmployeeRoleEnum.OWNER);
+  const togglePage = (key: PageKey) =>
+    setFormData((current) => ({
+      ...current,
+      permissions: current.permissions.includes(key)
+        ? current.permissions.filter((item) => item !== key)
+        : [...current.permissions, key],
+    }));
+
   return (
     <div className="page-shell text-right" dir="rtl">
       <PageHeader
-        title="ادارة الموظفين"
-        description={<>هناك <span className="font-semibold text-ink">{(total ?? employees.length).toLocaleString()}</span> موظف في قائمة الموظفين</>}
-        icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" />}
+        title="إدارة الموظفين"
+        description="أعضاء فريق ميل الذين يدخلون لوحة الإدارة، وأدوارهم"
+        icon={<Users className="h-5 w-5" />}
         action={(
           <PrimaryActionButton onClick={openCreateDrawer}>
             <Plus className="h-4 w-4" />
-            اضافة موظف جديد
+            إضافة موظف
           </PrimaryActionButton>
         )}
       />
@@ -295,58 +315,47 @@ const Employees = () => {
       {error && <AlertMessage>{error}</AlertMessage>}
 
       <StatStrip
-        cols={5}
+        cols={3}
         items={[
-          { label: 'إجمالي الموظفين', value: (total ?? employees.length).toLocaleString('en-US') },
-          { label: 'الموظفون الفعّالون', value: activeCount.toLocaleString('en-US') },
-          { label: 'موظفون', value: roleCounts.employee.toLocaleString('en-US') },
-          { label: 'دعم فني', value: roleCounts.support.toLocaleString('en-US') },
-          { label: 'مطورون', value: roleCounts.developer.toLocaleString('en-US'), sub: `المالك ${roleCounts.owner}` },
+          { label: 'أعضاء الفريق', value: employees.length.toLocaleString('en-US') },
+          { label: 'حسابات فعّالة', value: activeCount.toLocaleString('en-US') },
+          { label: 'حسابات موقوفة', value: (employees.length - activeCount).toLocaleString('en-US'), sub: 'لا يستطيعون الدخول' },
         ]}
       />
 
-      <div className="toolbar-row">
-        <h2 className="text-sm font-semibold text-ink">
-          {search || filterCount > 0 ? 'نتائج البحث والفلاتر' : 'جميع الموظفين'}
-        </h2>
-
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-          <button
-            type="button"
-            onClick={() => {
-              setDraftFilters(filters);
-              setShowFilters(true);
+      <SearchFiltersBar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        placeholder="ابحث بالاسم أو البريد أو الهاتف"
+        filterCount={statusFilter !== 'all' ? 1 : 0}
+        filterPanel={(
+          <SelectField
+            label="حالة الحساب"
+            value={statusFilter}
+            options={[
+              { value: 'all', label: 'الكل' },
+              { value: 'active', label: 'فعّال' },
+              { value: 'inactive', label: 'موقوف' },
+            ]}
+            onChange={(value) => {
+              setStatusFilter(value as StatusFilter);
+              setPage(1);
             }}
-            className={cn(
-              'view-button h-9 relative inline-flex items-center justify-center gap-2',
-              filterCount > 0 && 'border-zinc-300 bg-zinc-100 text-ink'
-            )}
-          >
-            الفلاتر
-            <SlidersHorizontal className="size-4" strokeWidth={1.75} />
-            {filterCount > 0 && (
-              <span className="rounded-full bg-zinc-700 px-1.5 text-[10px] leading-4 text-white">
-                +{filterCount}
-              </span>
-            )}
-          </button>
-
-          <div className="search-chip" dir="ltr">
-            <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
-              <input
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="ابحث عن الموظفين"
-                className="h-[34px] w-full rounded-xl border-0 bg-transparent px-3 text-right text-sm outline-none placeholder:text-zinc-400"
-                dir="rtl"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+          />
+        )}
+      >
+        <Segmented
+          options={roleTabs}
+          value={roleTab}
+          onChange={(key) => {
+            setRoleTab(key);
+            setPage(1);
+          }}
+        />
+      </SearchFiltersBar>
 
       <TableShell
         footer={(
@@ -363,70 +372,86 @@ const Employees = () => {
         )}
       >
         {visibleEmployees.length === 0 ? (
-          <EmptyState
-            kind="people"
-            title="لا يوجد موظفين"
-            action={<PrimaryActionButton onClick={openCreateDrawer}>اضافة موظف جديد</PrimaryActionButton>}
-          />
+          filtering ? (
+            <EmptyState kind="clear" title="لا يوجد موظف يطابق البحث" hint="غيّر البحث أو الدور أو حالة الحساب" />
+          ) : (
+            <EmptyState
+              kind="people"
+              title="لا يوجد موظفون بعد"
+              action={<PrimaryActionButton onClick={openCreateDrawer}>إضافة موظف</PrimaryActionButton>}
+            />
+          )
         ) : (
-          <table className="w-full min-w-[960px]">
+          <table className="w-full table-fixed">
             <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50/60 text-sm text-zinc-700">
-                <th className="px-5 py-5 text-right">اسم الموظف</th>
-                <th className="px-5 py-5 text-right">رقم الهاتف</th>
-                <th className="px-5 py-5 text-right">تاريخ الاضافة</th>
-                <th className="px-5 py-5 text-right">الدور</th>
-                <th className="px-5 py-5 text-right">الحالة</th>
-                <th className="px-5 py-5 text-right">العمليات</th>
+              <tr>
+                <th className="text-start">الموظف</th>
+                <th className="w-40 text-start">رقم الهاتف</th>
+                <th className="w-28 text-start">الدور</th>
+                <th className="w-36 text-start">الصلاحيات</th>
+                <th className="w-24 text-start">الحالة</th>
+                <th className="w-32 text-start">أضيف في</th>
+                <th className="w-16 text-start">إجراءات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {visibleEmployees.map((employee, index) => {
+              {visibleEmployees.map((employee) => {
                 const active = isActive(employee);
-                const roleMeta = getRoleMeta(employee.role);
+                const self = isSelf(employee);
                 return (
-                  <tr key={employee.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-zinc-500">
-                          {String((currentPage - 1) * pageSize + index + 1).padStart(2, '0')}
-                        </span>
-                        <UserAvatar team seed={employee.id} src={employee.avatar} className="size-9" />
-                        <span className="font-semibold text-zinc-950">{employee.name}</span>
+                  <tr key={employee.id} className="transition hover:bg-zinc-50/70">
+                    <td data-card="title">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar team seed={employee.id} src={employee.avatar} className="size-8 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-2 truncate font-medium text-ink">
+                            <span className="truncate">{employee.name}</span>
+                            {self && <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 text-[11px] font-medium text-zinc-500">أنت</span>}
+                          </p>
+                          <p className="truncate text-xs text-zinc-400" dir="ltr">{employee.email || '—'}</p>
+                        </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4 font-medium text-zinc-600" dir="ltr">
-                      {formatPhone(employee.phone)}
+                    <td className="tabular-nums text-zinc-600">
+                      <span dir="ltr">{formatPhone(employee.phone)}</span>
                     </td>
-                    <td className="px-5 py-4 text-zinc-600">{formatDisplayDate(employee.createdAt)}</td>
-                    <td className="px-5 py-4">
-                      <StatusPill tone={roleMeta.tone}>{roleMeta.label}</StatusPill>
+                    <td className="text-zinc-700">{roleLabel(employee.role)}</td>
+                    <td className="whitespace-nowrap text-zinc-600">{accessSummary(employee)}</td>
+                    <td>
+                      {!active ? (
+                        <StatusDot tone="idle">موقوف</StatusDot>
+                      ) : employee.invitePending ? (
+                        <StatusDot tone="warn">بانتظار الدعوة</StatusDot>
+                      ) : (
+                        <StatusDot tone="good">فعّال</StatusDot>
+                      )}
                     </td>
-                    <td className="px-5 py-4">
-                      <StatusToggle active={active} onClick={() => handleStatusToggle(employee)} />
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => openEditDrawer(employee)}
-                          className="text-zinc-400 transition hover:text-brand-600"
-                          aria-label="تعديل"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEmployeeToDelete(employee);
-                            setDeleteConfirmation('');
-                          }}
-                          className="text-red-400 transition hover:text-red-600"
-                          aria-label="حذف"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
+                    <td className="text-zinc-500">{formatDisplayDate(employee.createdAt)}</td>
+                    <td>
+                      {canManage(employee) && (
+                      <RowMenu label={`خيارات ${employee.name}`}>
+                        {(close) => (
+                          <>
+                            <MenuItem icon={<Pencil className="h-4 w-4" />} label="تعديل" onClick={() => { close(); openEditDrawer(employee); }} />
+                            {!self && active && (
+                              <MenuItem
+                                icon={<Link2 className="h-4 w-4" />}
+                                label={employee.invitePending ? 'رابط دعوة جديد' : 'رابط لتغيير كلمة المرور'}
+                                onClick={() => { close(); void sendNewInvite(employee); }}
+                              />
+                            )}
+                            {!self && (active ? (
+                              <MenuItem icon={<Ban className="h-4 w-4" />} label="إيقاف الحساب" onClick={() => { close(); setEmployeeToDisable(employee); }} />
+                            ) : (
+                              <MenuItem icon={<CircleCheck className="h-4 w-4" />} label="تفعيل الحساب" onClick={() => { close(); void setStatus(employee, true); }} />
+                            ))}
+                            {!self && (
+                              <MenuItem icon={<Trash2 className="h-4 w-4" />} label="حذف" tone="danger" onClick={() => { close(); setEmployeeToDelete(employee); }} />
+                            )}
+                          </>
+                        )}
+                      </RowMenu>
+                      )}
                     </td>
                   </tr>
                 );
@@ -439,300 +464,365 @@ const Employees = () => {
       {showDrawer && (
         <DrawerForm onSubmit={handleSubmit}>
           <SideDrawer
-            title={editingEmployee ? 'تعديل بيانات الموظف' : 'اضافة موظف جديد'}
-            icon={<Users className="h-6 w-6" />}
-            maxWidth="max-w-3xl"
+            title={editingEmployee ? 'تعديل بيانات الموظف' : 'إضافة موظف'}
+            icon={<Users className="h-5 w-5" />}
+            maxWidth="max-w-2xl"
             onClose={closeDrawer}
             footer={(
               <DrawerFooter
                 onCancel={closeDrawer}
-                submitLabel={editingEmployee ? 'حفظ التغييرات' : 'أضافة الموظف'}
+                submitLabel={editingEmployee ? 'حفظ التغييرات' : 'إضافة الموظف'}
               />
             )}
           >
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {formError && (
+                <div className="md:col-span-2">
+                  <AlertMessage>{formError}</AlertMessage>
+                </div>
+              )}
               <FormField
-                label="اسم الموظف"
+                label="الاسم"
                 value={formData.name}
-                placeholder="فيصل نعمان منذر"
+                placeholder="فيصل نعمان"
                 required
                 onChange={(value) => setFormData((current) => ({ ...current, name: value }))}
               />
-              <SelectField
-                label="دور الحساب"
-                value={normalizeRole(formData.role)}
-                options={[...formRoleOptions]}
-                onChange={(value) => setFormData((current) => ({ ...current, role: normalizeRole(value) }))}
-              />
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-medium text-zinc-700">البريد الالكتروني</label>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-500">أختياري</span>
+              {lockRole ? (
+                <div>
+                  <p className="mb-1.5 text-xs text-zinc-600">الدور</p>
+                  <p className="flex h-10 items-center rounded-xl border border-zinc-100 bg-zinc-50 px-3 text-sm text-zinc-500">
+                    {roleLabel(formData.role)}
+                  </p>
                 </div>
+              ) : (
+                <SelectField
+                  label="الدور"
+                  value={formData.role}
+                  options={pickableRoles.map((item) => ({ value: item.value, label: item.label }))}
+                  onChange={(value) => {
+                    const role = normalizeRole(value);
+                    // A new role starts from its own pages.
+                    setFormData((current) => ({ ...current, role, permissions: roleDefaults(role) }));
+                  }}
+                />
+              )}
+              <div>
+                <label className="mb-1.5 block text-xs text-zinc-600">البريد الإلكتروني (للدخول)</label>
                 <input
                   type="email"
+                  dir="ltr"
+                  required
                   value={formData.email}
-                  placeholder="Faisal@alphabet.com"
+                  placeholder="name@mel.iq"
                   onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
-                  className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
+                  className="h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-left text-sm outline-none placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-4 focus:ring-zinc-100"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-700">رقم الهاتف</label>
-                <div className="flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 shadow-sm">
-                  <span className="ml-3 flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-500">
-                    🇮🇶 +964
-                  </span>
+                <label className="mb-1.5 block text-xs text-zinc-600">رقم الهاتف</label>
+                <div dir="ltr" className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 focus-within:border-zinc-300 focus-within:ring-4 focus-within:ring-zinc-100">
+                  <span className="text-sm text-zinc-400 tabular-nums">+964</span>
                   <input
+                    inputMode="tel"
+                    required
                     value={formData.phone}
                     placeholder="771 345 1330"
                     onChange={(event) => setFormData((current) => ({ ...current, phone: event.target.value }))}
-                    className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400"
+                    className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400"
                   />
                 </div>
               </div>
-              {!editingEmployee && (
-                <>
-                  <FormField
-                    label="كلمة المرور"
-                    type="password"
-                    value={formData.password}
-                    required
-                    onChange={(value) => setFormData((current) => ({ ...current, password: value }))}
-                  />
-                  <FormField
-                    label="تأكيد كلمة المرور"
-                    type="password"
-                    value={formData.confirmPassword}
-                    required
-                    onChange={(value) => setFormData((current) => ({ ...current, confirmPassword: value }))}
-                  />
-                </>
-              )}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-zinc-700">حالة الحساب</label>
-                <button
-                  type="button"
-                  onClick={() => setFormData((current) => ({
-                    ...current,
-                    status: current.status === 'active' ? 'inactive' : 'active',
-                  }))}
-                  className={cn(
-                    'flex h-11 w-24 items-center rounded-full p-1 text-xs font-semibold transition',
-                    formData.status === 'active' ? 'justify-start bg-teal-100 text-zinc-700' : 'justify-end bg-zinc-100 text-zinc-500'
-                  )}
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow">
-                    {formData.status === 'active' ? 'نشط' : 'لا'}
-                  </span>
-                </button>
-              </div>
-              {!editingEmployee && (
-                <label className="flex items-center gap-3 text-sm font-medium text-zinc-700">
-                  <input
-                    type="checkbox"
-                    checked={formData.mustChangePassword}
-                    onChange={(event) => setFormData((current) => ({ ...current, mustChangePassword: event.target.checked }))}
-                    className="h-4 w-4 rounded border-zinc-300 text-ink focus:ring-zinc-200"
-                  />
-                  يجب تغيير كلمة المرور
-                </label>
+              {!editingSelf && (
+                <SwitchField
+                  label="الحساب فعّال"
+                  checked={formData.active}
+                  onChange={(checked) => setFormData((current) => ({ ...current, active: checked }))}
+                />
               )}
             </div>
+            <PagesPicker
+              role={formData.role}
+              locked={lockRole}
+              selected={formData.permissions}
+              onToggle={togglePage}
+              onReset={() => setFormData((current) => ({ ...current, permissions: roleDefaults(current.role) }))}
+            />
+            {!editingEmployee && (
+              <p className="mt-4 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs leading-5 text-zinc-500">
+                {whatsappReady
+                  ? 'بعد الإضافة يصل الموظف رابط دعوة على واتساب من رقم ميل، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.'
+                  : 'بعد الإضافة تحصل على رابط دعوة ترسله للموظف على واتساب، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.'}
+              </p>
+            )}
           </SideDrawer>
         </DrawerForm>
       )}
 
-      {showFilters && (
-        <SideDrawer
-          title="الفلاتر"
-          icon={<Users className="h-6 w-6" />}
-          maxWidth="max-w-2xl"
-          onClose={() => setShowFilters(false)}
-          footer={(
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setDraftFilters(defaultFilters);
-                  setFilters(defaultFilters);
-                  setShowFilters(false);
-                  setPage(1);
-                }}
-                className="h-14 rounded-2xl bg-zinc-100 font-medium text-zinc-600"
-              >
-                الغاء
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFilters(draftFilters);
-                  setShowFilters(false);
-                  setPage(1);
-                }}
-                className="h-10 rounded-xl bg-ink px-4 text-sm font-medium text-white hover:bg-ink/90 active:scale-[0.97]"
-              >
-                تطبيق الفلاتر
-              </button>
-            </div>
-          )}
-        >
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <FormField
-              label="تاريخ الاضافة"
-              type="date"
-              value={draftFilters.addedAt}
-              onChange={(value) => setDraftFilters((current) => ({ ...current, addedAt: value }))}
-            />
-            <SelectField
-              label="اختيار الدور"
-              value={draftFilters.role}
-              options={[{ value: '', label: 'الكل' }, ...roleOptions.map((item) => ({ value: item.value, label: item.label }))]}
-              onChange={(value) => setDraftFilters((current) => ({ ...current, role: value }))}
-            />
-            <SelectField
-              label="حالة الحساب"
-              value={draftFilters.status}
-              options={[
-                { value: 'all', label: 'الكل' },
-                { value: 'active', label: 'مفعل' },
-                { value: 'inactive', label: 'معطل' },
-              ]}
-              onChange={(value) => setDraftFilters((current) => ({ ...current, status: value as FiltersState['status'] }))}
-            />
-          </div>
-        </SideDrawer>
+      {invite && (
+        <InviteLinkDialog
+          employee={invite.employee}
+          link={`${window.location.origin}/invite/${invite.token}`}
+          isNew={invite.isNew}
+          whatsapp={invite.whatsapp}
+          onClose={() => setInvite(null)}
+        />
       )}
 
       {employeeToDelete && (
-        <ConfirmNameModal
-          accent="red"
-          title="هل انت متأكد من حذف الموظف"
-          description="سوف تقوم بحذف الموظف من النظام ولن تستطيع إعادته مرة أخرى، لتأكيد العملية يرجى كتابة اسم الموظف الكامل والضغط على حذف الموظف"
+        <ConfirmDeleteModal
+          title={`حذف ${employeeToDelete.name}؟`}
+          description="سيُحذف الموظف من الفريق ويُسجَّل خروجه فوراً، ولا يمكن التراجع. إن كنت تريد منعه من الدخول مؤقتاً فأوقف حسابه بدلاً من ذلك."
           confirmLabel="حذف الموظف"
-          employee={employeeToDelete}
-          value={deleteConfirmation}
-          onChange={setDeleteConfirmation}
-          onClose={() => {
-            setEmployeeToDelete(null);
-            setDeleteConfirmation('');
-          }}
+          preview={<EmployeeCard employee={employeeToDelete} />}
+          onClose={() => setEmployeeToDelete(null)}
           onConfirm={handleDelete}
         />
       )}
 
       {employeeToDisable && (
-        <ConfirmNameModal
-          accent="orange"
-          title="هل انت متأكد من أيقاف الموظف"
-          description="سوف تقوم بإيقاف حساب الموظف بشكل مؤقت ويمكنك إعادة تفعيله لاحقاً، لتأكيد العملية يرجى كتابة اسم الموظف الكامل والضغط على إيقاف الحساب"
+        <ConfirmDeleteModal
+          title={`إيقاف حساب ${employeeToDisable.name}؟`}
+          description="لن يستطيع الدخول إلى لوحة الإدارة ويُسجَّل خروجه فوراً. يمكنك تفعيل الحساب مرة أخرى متى شئت."
           confirmLabel="إيقاف الحساب"
-          employee={employeeToDisable}
-          value={disableConfirmation}
-          onChange={setDisableConfirmation}
-          onClose={() => {
-            setEmployeeToDisable(null);
-            setDisableConfirmation('');
-          }}
-          onConfirm={handleDisable}
+          preview={<EmployeeCard employee={employeeToDisable} />}
+          onClose={() => setEmployeeToDisable(null)}
+          onConfirm={() => setStatus(employeeToDisable, false)}
         />
       )}
     </div>
   );
 };
 
-const ConfirmNameModal = ({
-  accent,
-  title,
-  description,
-  confirmLabel,
-  employee,
-  value,
-  onChange,
-  onClose,
-  onConfirm,
+const pagesCount = (count: number) => {
+  if (count === 0) return 'بلا صفحات';
+  if (count === 1) return 'صفحة واحدة';
+  if (count === 2) return 'صفحتان';
+  return count <= 10 ? `${count} صفحات` : `${count} صفحة`;
+};
+
+/** «كل الصفحات» for owners and admins, otherwise how many pages, and whether they were picked by hand. */
+const accessSummary = (employee: SystemEmployee) => {
+  if (hasFullAccess(employee.role)) return 'كل الصفحات';
+  const count = (employee.permissions ?? roleDefaults(employee.role)).length;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {pagesCount(count)}
+      {employee.customPermissions && <span className="rounded-md bg-zinc-100 px-1.5 text-[11px] text-zinc-500">مخصّصة</span>}
+    </span>
+  );
+};
+
+/** Which admin pages the member opens, grouped like the sidebar. */
+const PagesPicker = ({
+  role,
+  locked,
+  selected,
+  onToggle,
+  onReset,
 }: {
-  accent: 'red' | 'orange';
-  title: string;
-  description: string;
-  confirmLabel: string;
-  employee: SystemEmployee;
-  value: string;
-  onChange: (value: string) => void;
-  onClose: () => void;
-  onConfirm: () => unknown;
+  role: string;
+  locked: boolean;
+  selected: PageKey[];
+  onToggle: (key: PageKey) => void;
+  onReset: () => void;
 }) => {
-  const [busy, run] = usePending();
-  const canConfirm = namesMatch(value, employee.name);
-  const titleColor = accent === 'red' ? 'text-red-600' : 'text-orange-500';
-  const buttonColor = accent === 'red' ? 'bg-red-600' : 'bg-orange-500';
-  const previewBg = accent === 'red' ? 'bg-red-50' : 'bg-orange-50';
-  const showMismatch = value.trim().length > 0 && !canConfirm;
+  const full = hasFullAccess(role);
+  const defaults = roleDefaults(role);
+  const isDefault = defaults.length === selected.length && defaults.every((key) => selected.includes(key));
 
   return (
-    <ModalOverlay onClose={onClose} locked={busy} className="grid place-items-end bg-black/70 p-3 sm:place-items-center sm:p-6">
-      <div role="alertdialog" aria-modal="true" className="modal-panel max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 text-center shadow-2xl sm:rounded-2xl sm:p-8">
-        <div className={cn('mx-auto mb-6 flex min-h-36 max-w-sm items-center justify-center rounded-[1.5rem] p-4 sm:mb-8 sm:min-h-44 sm:rounded-[2rem] sm:p-6', previewBg)}>
-          <div className="w-full rounded-3xl bg-white p-4 text-right shadow-sm sm:p-5">
-            <div className="flex items-center gap-3">
-              <UserAvatar team seed={employee.id} src={employee.avatar} className="size-12" />
-              <div className="min-w-0">
-                <p className="truncate text-base font-semibold text-zinc-950 sm:text-lg">{employee.name}</p>
-                <p className="mt-1 text-sm font-semibold text-ink">{getRoleMeta(employee.role).label}</p>
-                <p className="mt-1 text-xs font-medium text-zinc-400">
-                  تاريخ الانشاء {formatDisplayDate(employee.createdAt)}
-                </p>
-              </div>
+    <section className="mt-6 border-t border-zinc-100 pt-5">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-medium text-ink">الصفحات المسموحة</h3>
+          <p className="mt-0.5 text-xs text-zinc-400">
+            {full
+              ? normalizeRole(role) === EmployeeRoleEnum.OWNER
+                ? 'المالك يفتح كل الصفحات ويدير الفريق، ولا يمكن تقييده.'
+                : 'المدير يفتح كل الصفحات ويدير الفريق، إلا حسابات المالك.'
+              : locked
+                ? 'لا يمكنك تغيير صلاحياتك بنفسك.'
+                : 'تبدأ بصفحات الدور، ويمكنك إضافة صفحات أو إزالتها لهذا العضو.'}
+          </p>
+        </div>
+        {!full && !locked && !isDefault && (
+          <button type="button" onClick={onReset} className="shrink-0 text-xs font-medium text-zinc-500 underline-offset-2 hover:text-ink hover:underline">
+            صفحات الدور فقط
+          </button>
+        )}
+      </div>
+      {!full && (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          {PAGE_GROUPS.map((group) => (
+            <div key={group.key}>
+              <p className="mb-1 text-[11px] font-medium text-zinc-400">{group.label}</p>
+              {PAGES.filter((page) => page.group === group.key).map((page) => (
+                <label
+                  key={page.key}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-zinc-700',
+                    locked ? 'opacity-60' : 'cursor-pointer hover:bg-zinc-50',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={locked}
+                    checked={selected.includes(page.key)}
+                    onChange={() => onToggle(page.key)}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-ink"
+                  />
+                  {page.label}
+                </label>
+              ))}
             </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+/** The dialog's top close (×), with the exit animation. */
+const CloseButton = () => {
+  const close = useModalClose();
+  return (
+    <button
+      type="button"
+      onClick={() => close?.()}
+      aria-label="إغلاق"
+      className="ms-auto grid size-8 shrink-0 place-items-center self-start rounded-xl text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  );
+};
+
+const WHATSAPP_REASONS: Record<InviteWhatsAppReason, string> = {
+  not_set_up: 'الإرسال التلقائي غير مفعّل: أضف مفتاح وارد في «حسابات المتسوقين». أرسل الرابط بنفسك هذه المرة.',
+  no_phone: 'لم يُرسل على واتساب لأن رقم الهاتف غير صالح.',
+  template_pending: 'رسالة الدعوة بانتظار موافقة ميتا، وتُرسل تلقائياً بعدها. أرسل الرابط بنفسك هذه المرة.',
+  template_rejected: 'رفضت ميتا رسالة الدعوة، لذا لم تُرسل. أرسل الرابط بنفسك.',
+  no_credit: 'نفد رصيد وارد، لذا لم تُرسل الرسالة. أرسل الرابط بنفسك.',
+  no_permission: 'مفتاح وارد المحفوظ لا يسمح بالقوالب أو الرسائل. أرسل الرابط بنفسك.',
+  failed: 'تعذّر الإرسال على واتساب الآن. أرسل الرابط بنفسك.',
+};
+
+/**
+ * The invite link, once. The backend already sent it on WhatsApp from Mel's
+ * number when it could; copying it or opening the owner's own WhatsApp stay
+ * as a backup.
+ */
+const InviteLinkDialog = ({
+  employee,
+  link,
+  isNew,
+  whatsapp,
+  onClose,
+}: {
+  employee: SystemEmployee;
+  link: string;
+  isNew: boolean;
+  whatsapp?: InviteWhatsApp;
+  onClose: () => void;
+}) => {
+  const sent = Boolean(whatsapp?.sent);
+  const [copied, setCopied] = useState(false);
+  const message = isNew
+    ? `أهلاً ${employee.name}، تمت إضافتك إلى فريق منصة ميل. افتح الرابط لاختيار كلمة المرور والدخول (يعمل 7 أيام):\n${link}`
+    : `أهلاً ${employee.name}، هذا رابط لاختيار كلمة مرور جديدة لحسابك في لوحة ميل (يعمل 7 أيام):\n${link}`;
+  const phoneDigits = toE164IqPhone(employee.phone).replace(/\D/g, '');
+  const whatsappUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <ModalOverlay onClose={onClose} className="grid place-items-end bg-zinc-900/30 p-3 backdrop-blur-[2px] sm:place-items-center sm:p-6">
+      <div role="dialog" aria-modal="true" aria-label="رابط الدعوة" className="modal-panel w-full max-w-md rounded-3xl bg-white p-6 text-right shadow-xl sm:p-8" dir="rtl">
+        <div className="flex items-center gap-3">
+          <UserAvatar team seed={employee.id} src={employee.avatar} className="size-10 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold tracking-tight text-ink">
+              {isNew ? `تمت إضافة ${employee.name}` : `رابط جديد لـ ${employee.name}`}
+            </h2>
+            <p className="text-xs text-zinc-500">
+              {sent
+                ? 'وصله الرابط على واتساب ليختار كلمة المرور بنفسه.'
+                : isNew
+                  ? 'أرسل له الرابط ليختار كلمة المرور بنفسه.'
+                  : 'الرابط السابق لم يعد يعمل.'}
+            </p>
           </div>
+          <CloseButton />
         </div>
 
-        <h2 className={cn('text-xl font-semibold sm:text-3xl', titleColor)}>{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-7 text-zinc-600 sm:mt-5 sm:text-lg sm:leading-8">{description}</p>
-        <p className="mt-3 text-xs font-medium text-zinc-400">
-          اكتب الاسم بالضبط:{' '}
-          <button
-            type="button"
-            className="font-semibold text-ink underline-offset-2 hover:underline"
-            onClick={() => onChange(employee.name || '')}
-          >
-            {employee.name}
-          </button>
-        </p>
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={employee.name}
-          autoFocus
-          className={cn(
-            'mt-3 h-12 w-full rounded-2xl border px-4 text-sm font-medium outline-none focus:ring-4 sm:mt-4 sm:h-14 sm:px-5',
-            showMismatch
-              ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-              : 'border-zinc-200 focus:border-zinc-300 focus:ring-zinc-200',
-          )}
-        />
-        {showMismatch && (
-          <p className="mt-2 text-xs font-medium text-red-500">الاسم غير مطابق — اضغط الاسم أعلاه لنسخه</p>
+        {whatsapp && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5 text-xs leading-5 text-zinc-600">
+            <span className={cn('mt-[7px] size-1.5 shrink-0 rounded-full', sent ? 'bg-emerald-500' : 'bg-amber-500')} />
+            <span>
+              {sent ? (
+                <>
+                  أُرسل على واتساب من رقم ميل إلى{' '}
+                  <span dir="ltr" className="font-medium text-zinc-800">{toE164IqPhone(employee.phone)}</span>
+                </>
+              ) : (
+                WHATSAPP_REASONS[whatsapp.reason ?? 'failed'] ?? WHATSAPP_REASONS.failed
+              )}
+            </span>
+          </div>
         )}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-[1fr_2fr] sm:gap-5">
-          <ModalCancelButton disabled={busy} className="h-10 rounded-xl bg-zinc-100 text-base font-medium text-zinc-600 disabled:opacity-60 sm:h-14 sm:text-lg" />
+
+        <div className={cn('flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2', whatsapp ? 'mt-3' : 'mt-5')}>
+          <span dir="ltr" className="min-w-0 flex-1 truncate text-left text-xs text-zinc-600">{link}</span>
+        </div>
+        <p className="mt-2 text-xs text-zinc-400">يعمل مرة واحدة ولمدة 7 أيام. لا تشاركه مع غيره.</p>
+
+        <div className="mt-6 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => void run(onConfirm)}
-            disabled={!canConfirm || busy}
-            className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg', busy && 'disabled:opacity-80', buttonColor)}
+            onClick={() => void copy()}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.97]"
           >
-            {busy && <Spinner className="h-5 w-5" />}
-            {confirmLabel}
+            <Copy className="h-4 w-4" strokeWidth={1.75} />
+            {copied ? 'تم النسخ' : 'نسخ الرابط'}
           </button>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              'inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition active:scale-[0.97]',
+              sent
+                ? 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                : 'bg-ink text-white hover:bg-ink/90',
+            )}
+          >
+            <Send className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.75} />
+            إرسال على واتساب
+          </a>
         </div>
       </div>
     </ModalOverlay>
   );
 };
 
-const namesMatch = (typed: string, expected?: string | null) =>
-  typed.trim().localeCompare(expected?.trim() || '', undefined, { sensitivity: 'accent' }) === 0;
+const EmployeeCard = ({ employee }: { employee: SystemEmployee }) => (
+  <div className="flex w-full max-w-xs items-center gap-3 rounded-xl bg-white p-3 text-right shadow-sm">
+    <UserAvatar team seed={employee.id} src={employee.avatar} className="size-10 shrink-0" />
+    <div className="min-w-0">
+      <p className="truncate text-sm font-medium text-ink">{employee.name}</p>
+      <p className="mt-0.5 text-xs text-zinc-500">{roleLabel(employee.role)} · أضيف {formatDisplayDate(employee.createdAt)}</p>
+    </div>
+  </div>
+);
 
 const isActive = (employee: { status?: string; isActive?: boolean } | string | undefined) => {
   if (employee == null) return true;
@@ -746,17 +836,12 @@ const isActive = (employee: { status?: string; isActive?: boolean } | string | u
 
 const normalizeRole = (role?: string): EmployeeRoleEnum => {
   const raw = (role || '').trim().toUpperCase();
-  if (raw === 'ADMIN') return EmployeeRoleEnum.OWNER;
   if (VALID_ROLES.has(raw)) return raw as EmployeeRoleEnum;
   return EmployeeRoleEnum.EMPLOYEE;
 };
 
-const getRoleMeta = (role?: string) => {
-  const found = roleOptions.find((item) => item.value === role);
-  if (found) return found;
-  if (role === 'ADMIN') return roleOptions.find((item) => item.value === EmployeeRoleEnum.OWNER)!;
-  return { value: role || '', label: role || 'غير محدد', tone: 'slate' as const };
-};
+const roleLabel = (role?: string) =>
+  roleOptions.find((item) => item.value === normalizeRole(role))?.label ?? 'غير محدد';
 
 /** Strip +964 / leading 0 so the input matches the +964 badge. */
 const toLocalIqPhone = (phone?: string) => {
@@ -796,19 +881,12 @@ const formatPhone = (phone?: string) => {
 };
 
 const formatDisplayDate = (value?: string) => {
-  if (!value) return 'Dec 17, 2026';
+  if (!value) return '—';
   return new Date(value).toLocaleDateString('en-US', {
     month: 'short',
     day: '2-digit',
     year: 'numeric',
   });
-};
-
-const formatDateInput = (value?: string) => {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toISOString().slice(0, 10);
 };
 
 export default Employees;

@@ -167,6 +167,28 @@ export interface AuditRow {
   createdAt: string;
 }
 
+/** Why an invitation did not go out on WhatsApp by itself. */
+export type PartnerInviteReason =
+  | 'not_set_up'
+  | 'no_phone'
+  | 'template_missing'
+  | 'template_pending'
+  | 'template_rejected'
+  | 'no_credit'
+  | 'no_permission'
+  | 'failed';
+export interface PartnerInviteResult {
+  sent: boolean;
+  reason?: PartnerInviteReason;
+}
+
+/** An Iraqi number as digits with the country code (9647…), or '' when unusable. */
+export const iqPhoneDigits = (phone?: string | null) => {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  const national = digits.startsWith('964') ? digits.slice(3) : digits.startsWith('0') ? digits.slice(1) : digits;
+  return national.length >= 10 ? `964${national}` : '';
+};
+
 export const partnersService = {
   async overview(month?: string) {
     return unwrap<Overview>(await axiosInstance.get(`${BASE}/overview`, { params: { month } }));
@@ -177,8 +199,16 @@ export const partnersService = {
   async updatePartner(id: string, patch: PartnerPatch) {
     return unwrap<Partner>(await axiosInstance.patch(`${BASE}/partners/${id}`, patch));
   },
-  async createPartner(body: PartnerPatch & { name: string; type: PartnerType }) {
-    return unwrap<Partner>(await axiosInstance.post(`${BASE}/partners`, body));
+  async createPartner(body: PartnerPatch & { name: string; type: PartnerType; sendInvite?: boolean }) {
+    return unwrap<Partner & { whatsapp?: PartnerInviteResult }>(await axiosInstance.post(`${BASE}/partners`, body));
+  },
+  /** Sends the partner their link on WhatsApp from Mel's number (Warid). */
+  async invite(id: string) {
+    return unwrap<PartnerInviteResult>(await axiosInstance.post(`${BASE}/partners/${id}/invite`));
+  },
+  /** Whether invites go out on WhatsApp now (template on Warid and approved). */
+  async inviteReadiness() {
+    return unwrap<{ ready: boolean; reason?: PartnerInviteReason }>(await axiosInstance.get(`${BASE}/invite-whatsapp`));
   },
   async createPolicy(name: string, copyFrom?: string) {
     return unwrap<{ id: string; name: string }>(await axiosInstance.post(`${BASE}/policies`, { name, copyFrom }));

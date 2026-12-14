@@ -31,6 +31,8 @@ export interface SystemUserProfile {
   role: string;
   /** `preset:N` or an uploaded photo's url; null means the default avatar. */
   avatar?: string | null;
+  /** Page keys this member opens (src/lib/permissions.ts). */
+  permissions?: string[];
 }
 
 export interface LogoutResponse {
@@ -53,6 +55,18 @@ export const systemAuthService = {
       '/system-user-auth/login',
       credentials
     );
+    return response as unknown as LoginResponse;
+  },
+
+  /** Public: who an invite link is for. GET /system-user-auth/invite/:token */
+  inviteInfo: async (token: string): Promise<{ name: string | null; email: string | null; role: string }> => {
+    const response = await axiosInstance.get(`/system-user-auth/invite/${encodeURIComponent(token)}`);
+    return response as unknown as { name: string | null; email: string | null; role: string };
+  },
+
+  /** Public: set a password from an invite link; signs the member in. */
+  acceptInvite: async (token: string, password: string): Promise<LoginResponse> => {
+    const response = await axiosInstance.post(`/system-user-auth/invite/${encodeURIComponent(token)}`, { password });
     return response as unknown as LoginResponse;
   },
 

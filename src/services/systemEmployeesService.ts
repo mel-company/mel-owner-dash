@@ -3,6 +3,7 @@ import axiosInstance from '../utils/AxiosInstance';
 // Employee Role Enum — must match SystemUserRoleEnum on the API
 export const EmployeeRoleEnum = {
   OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
   EMPLOYEE: 'EMPLOYEE',
   DEVELOPER: 'DEVELOPER',
   SUPPORT: 'SUPPORT',
@@ -21,8 +22,33 @@ export interface SystemEmployee {
   isActive?: boolean;
   /** `preset:N` or an uploaded photo's url; null means the default avatar. */
   avatar?: string | null;
+  /** Page keys they open now (role defaults unless `customPermissions`). */
+  permissions?: string[];
+  customPermissions?: boolean;
+  /** Invited and hasn't set a password yet. */
+  invitePending?: boolean;
+  inviteExpiresAt?: string | null;
+  /** Only on the create answer when no password was given: builds the invite link. */
+  inviteToken?: string;
+  /** With `inviteToken`: whether the link went out on WhatsApp by itself. */
+  whatsapp?: InviteWhatsApp;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Why an invite did not go out on WhatsApp (Warid) by itself. */
+export type InviteWhatsAppReason =
+  | 'not_set_up'
+  | 'no_phone'
+  | 'template_pending'
+  | 'template_rejected'
+  | 'no_credit'
+  | 'no_permission'
+  | 'failed';
+
+export interface InviteWhatsApp {
+  sent: boolean;
+  reason?: InviteWhatsAppReason;
 }
 
 export interface EmployeesListResponse {
@@ -38,6 +64,8 @@ export interface CreateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum;
   password?: string;
+  status?: 'active' | 'inactive';
+  permissions?: string[];
 }
 
 export interface UpdateEmployeeRequest {
@@ -46,22 +74,24 @@ export interface UpdateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum | string;
   status?: string;
+  /** A new password, set by the owner. Leave out to keep the current one. */
+  password?: string;
+  permissions?: string[];
 }
 
 export interface SearchEmployeesParams {
   page?: number;
   limit?: number;
   search?: string;
-  role?: 'OWNER' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT' | 'ACCOUNTANT';
+  role?: 'OWNER' | 'ADMIN' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT' | 'ACCOUNTANT';
   status?: string;
 }
 
-const VALID_ROLES = new Set(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
+const VALID_ROLES = new Set(['OWNER', 'ADMIN', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
 
 const sanitizeRole = (role?: string): EmployeeRoleEnum | undefined => {
   if (role == null || role === '') return undefined;
   const raw = role.trim().toUpperCase();
-  if (raw === 'ADMIN') return EmployeeRoleEnum.OWNER;
   if (VALID_ROLES.has(raw)) return raw as EmployeeRoleEnum;
   return undefined;
 };
@@ -149,6 +179,20 @@ export const systemEmployeesService = {
       payload
     );
     return response as unknown as SystemEmployee;
+  },
+
+  /** Whether invites go out on WhatsApp (Warid). GET /system-employee/invite-whatsapp */
+  inviteWhatsAppStatus: async (): Promise<{ ready: boolean; reason?: InviteWhatsAppReason }> => {
+    const response = await axiosInstance.get('/system-employee/invite-whatsapp');
+    return response as unknown as { ready: boolean; reason?: InviteWhatsAppReason };
+  },
+
+  /** A new invite link (the old one stops working). POST /system-employee/{id}/invite */
+  createInvite: async (
+    id: string,
+  ): Promise<{ inviteToken: string; inviteExpiresAt: string; whatsapp?: InviteWhatsApp }> => {
+    const response = await axiosInstance.post(`/system-employee/${id}/invite`);
+    return response as unknown as { inviteToken: string; inviteExpiresAt: string; whatsapp?: InviteWhatsApp };
   },
 
   /**

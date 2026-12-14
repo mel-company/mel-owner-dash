@@ -22,6 +22,8 @@ import UnlimitedAi from './pages/UnlimitedAi';
 import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
+import Inbox from './pages/Inbox';
+import Invite from './pages/Invite';
 
 function App() {
   return (
@@ -29,6 +31,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/invite/:token" element={<Invite />} />
           <Route
             path="/dashboard"
             element={
@@ -43,7 +46,7 @@ function App() {
             <Route
               path="stores"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'employee']}>
+                <ProtectedRoute page="stores">
                   <Stores />
                 </ProtectedRoute>
               }
@@ -51,7 +54,7 @@ function App() {
             <Route
               path="stores/:id"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'employee']}>
+                <ProtectedRoute page="stores">
                   <StoreDetails />
                 </ProtectedRoute>
               }
@@ -59,7 +62,7 @@ function App() {
             <Route
               path="employees"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="employees">
                   <Employees />
                 </ProtectedRoute>
               }
@@ -67,7 +70,7 @@ function App() {
             <Route
               path="accounting"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'employee']}>
+                <ProtectedRoute page="accounting">
                   <Accounting />
                 </ProtectedRoute>
               }
@@ -75,15 +78,23 @@ function App() {
             <Route
               path="financial-ai"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="financial-ai">
                   <FinancialAi />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="inbox"
+              element={
+                <ProtectedRoute page="inbox">
+                  <Inbox />
                 </ProtectedRoute>
               }
             />
             <Route
               path="journey"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="journey">
                   <VisitorJourney />
                 </ProtectedRoute>
               }
@@ -91,7 +102,7 @@ function App() {
             <Route
               path="ai-generations"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'developer']}>
+                <ProtectedRoute page="ai-generations">
                   <AiGenerations />
                 </ProtectedRoute>
               }
@@ -99,7 +110,7 @@ function App() {
             <Route
               path="partners"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'accountant']}>
+                <ProtectedRoute page="partners">
                   <Partners />
                 </ProtectedRoute>
               }
@@ -109,7 +120,7 @@ function App() {
             <Route
               path="unlimited-ai"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="unlimited-ai">
                   <UnlimitedAi />
                 </ProtectedRoute>
               }
@@ -117,7 +128,7 @@ function App() {
             <Route
               path="plans"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="plans">
                   <SubscriptionPlans />
                 </ProtectedRoute>
               }
@@ -125,7 +136,7 @@ function App() {
             <Route
               path="subscriptions"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="subscriptions">
                   <Subscriptions />
                 </ProtectedRoute>
               }
@@ -133,7 +144,7 @@ function App() {
             <Route
               path="support"
               element={
-                <ProtectedRoute requiredRoles={['support', 'owner', 'developer']}>
+                <ProtectedRoute page="support">
                   <Support />
                 </ProtectedRoute>
               }
@@ -141,7 +152,7 @@ function App() {
             <Route
               path="developer"
               element={
-                <ProtectedRoute requiredRoles={['developer']}>
+                <ProtectedRoute page="developer">
                   <Developer />
                 </ProtectedRoute>
               }
@@ -149,7 +160,7 @@ function App() {
             <Route
               path="domains"
               element={
-                <ProtectedRoute requiredRoles={['owner', 'developer']}>
+                <ProtectedRoute page="domains">
                   <DomainHealth />
                 </ProtectedRoute>
               }
@@ -157,7 +168,7 @@ function App() {
             <Route
               path="delivery"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="delivery">
                   <DeliveryCompanies />
                 </ProtectedRoute>
               }
@@ -165,7 +176,7 @@ function App() {
             <Route
               path="delivery/:deliveryCompanyId/zones"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="delivery">
                   <DeliveryZones />
                 </ProtectedRoute>
               }
@@ -173,7 +184,7 @@ function App() {
             <Route
               path="payments"
               element={
-                <ProtectedRoute requiredRoles={['owner']}>
+                <ProtectedRoute page="payments">
                   <PaymentMethods />
                 </ProtectedRoute>
               }

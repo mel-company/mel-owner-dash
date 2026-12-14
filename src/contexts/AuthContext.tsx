@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { systemAuthService } from '../services/systemAuthService';
+import { hasFullAccess, roleDefaults, type PageKey } from '@/lib/permissions';
 
-export type UserRole = 'owner' | 'employee' | 'support' | 'developer' | 'accountant';
+export type UserRole = 'owner' | 'admin' | 'employee' | 'support' | 'developer' | 'accountant';
 
 export interface User {
   id: string;
@@ -12,19 +13,26 @@ export interface User {
   email?: string;
   /** `preset:N` or an uploaded photo's url; unset means the default avatar. */
   avatar?: string | null;
+  /** Pages this member opens, from the server; until it answers, the role's defaults. */
+  permissions?: PageKey[];
 }
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<User | null>;
+  /** Signs in with tokens the API already issued (the invite page). */
+  signInWithTokens: (token: string, refreshToken?: string) => User | null;
   logout: () => Promise<void>;
   hasAccess: (requiredRole: UserRole[]) => boolean;
+  /** Can the signed-in member open this page? */
+  can: (page: PageKey) => boolean;
   setAvatar: (avatar: string | null) => void;
 }
 
 const roleMap: Record<string, UserRole> = {
   DEVELOPER: 'developer',
   OWNER: 'owner',
+  ADMIN: 'admin',
   EMPLOYEE: 'employee',
   SUPPORT: 'support',
   ACCOUNTANT: 'accountant',
@@ -84,7 +92,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const saved = JSON.parse(stored) as User;
     // Re-read the token: names saved before the UTF-8 fix are mojibake.
     const fromToken = userFromToken(token);
-    return fromToken ? { ...fromToken, avatar: saved.avatar ?? null } : saved;
+    return fromToken ? { ...fromToken, avatar: saved.avatar ?? null, permissions: saved.permissions } : saved;
   });
 
   const remember = useCallback((next: User | null) => {
@@ -104,7 +112,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (cancelled || !me) return;
         setUser((current) => {
           if (!current || current.id !== userId) return current;
-          const next = { ...current, name: me.fullName || current.name, avatar: me.avatar ?? null };
+          const next = {
+            ...current,
+            name: me.fullName || current.name,
+            avatar: me.avatar ?? null,
+            ...(Array.isArray(me.permissions) && { permissions: me.permissions as PageKey[] }),
+          };
           localStorage.setItem('user', JSON.stringify(next));
           return next;
         });
@@ -117,6 +130,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [userId]);
 
+  const signInWithTokens = (token: string, refreshToken?: string): User | null => {
+    const userData = userFromToken(token);
+    if (!userData) return null;
+    remember(userData);
+    localStorage.setItem('token', token);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+    return userData;
+  };
+
   const login = async (email: string, password: string): Promise<User | null> => {
     try {
       const response = await systemAuthService.login({
@@ -125,16 +147,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (!response.token) return null;
-
-      const userData = userFromToken(response.token);
-      if (!userData) return null;
-
-      remember(userData);
-      localStorage.setItem('token', response.token);
-      if (response.refreshToken) {
-        localStorage.setItem('refreshToken', response.refreshToken);
-      }
-      return userData;
+      return signInWithTokens(response.token, response.refreshToken);
     } catch (error) {
       console.error('Login error:', error);
       return null;
@@ -159,6 +172,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return requiredRoles.includes(user.role);
   };
 
+  const can = useCallback(
+    (page: PageKey): boolean => {
+      if (!user) return false;
+      if (hasFullAccess(user.role)) return true;
+      if (page === 'employees') return false;
+      return (user.permissions ?? roleDefaults(user.role)).includes(page);
+    },
+    [user],
+  );
+
   const setAvatar = useCallback(
     (avatar: string | null) => {
       if (user) remember({ ...user, avatar });
@@ -167,7 +190,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasAccess, setAvatar }}>
+    <AuthContext.Provider value={{ user, login, signInWithTokens, logout, hasAccess, can, setAvatar }}>
       {children}
     </AuthContext.Provider>
   );

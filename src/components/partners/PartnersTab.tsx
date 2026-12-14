@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { BadgeCheck, Check, Copy, Gift, Pencil, ShieldCheck, UserCog, UserPlus } from 'lucide-react';
+import { BadgeCheck, Check, Copy, Gift, Pencil, Send, ShieldCheck, UserCog, UserPlus } from 'lucide-react';
 import {
   AlertMessage,
   DrawerFooter,
@@ -14,6 +14,7 @@ import {
   SelectField,
   SideDrawer,
   StatusSwitch,
+  SwitchField,
   TableShell,
   TableSkeleton,
 } from '@/components/dashboard';
@@ -27,12 +28,14 @@ import {
   PARTNER_TYPE_LABEL,
   partnersService,
   type Partner,
+  type PartnerInviteResult,
   type PartnerPatch,
   type PartnerStatus,
   type PartnerType,
   policyLine,
   type Policy,
 } from '@/services/partnersService';
+import { PartnerInviteDialog } from './PartnerInviteDialog';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
 
 const statusTone = (s: PartnerStatus) => (s === 'ACTIVE' ? 'green' : s === 'SUSPENDED' ? 'amber' : s === 'TERMINATED' || s === 'REJECTED' ? 'red' : 'grey');
@@ -145,6 +148,11 @@ export const PartnersTab = () => {
   const [bonus, setBonus] = useState<Partner | null>(null);
   const [bonusAmount, setBonusAmount] = useState('');
   const [bonusKind, setBonusKind] = useState<'BONUS' | 'ADMIN_ADJUSTMENT'>('BONUS');
+  /** Send the invitation on WhatsApp right after adding (needs a phone). */
+  const [sendInvite, setSendInvite] = useState(true);
+  /** Whether Mel's number can send it now (Warid set up, template approved by Meta). */
+  const [inviteReady, setInviteReady] = useState(false);
+  const [invite, setInvite] = useState<{ partner: Partner; isNew: boolean; result: PartnerInviteResult | null } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -161,6 +169,12 @@ export const PartnersTab = () => {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+  useEffect(() => {
+    partnersService
+      .inviteReadiness()
+      .then((r) => setInviteReady(r.ready))
+      .catch(() => setInviteReady(false));
+  }, []);
 
   const standard = policies.find((p) => p.code === 'STANDARD');
   const policyOf = (id: string | null) => policies.find((p) => p.id === id) ?? standard;
@@ -183,6 +197,7 @@ export const PartnersTab = () => {
   const openNew = () => {
     setEditing('new');
     setForm({ ...EMPTY, type: filter === 'ALL' ? 'FIELD_REP' : filter });
+    setSendInvite(true);
     setSection('basic');
     setFormError('');
   };
@@ -232,8 +247,11 @@ export const PartnersTab = () => {
       contractEnd: form.contractEnd || null,
     };
     try {
-      if (editing === 'new') await partnersService.createPartner({ ...body, ...(code ? { code } : {}) });
-      else
+      if (editing === 'new') {
+        const withInvite = sendInvite && Boolean(body.phone);
+        const created = await partnersService.createPartner({ ...body, ...(code ? { code } : {}), ...(withInvite ? { sendInvite: true } : {}) });
+        if (withInvite) setInvite({ partner: created, isNew: true, result: created.whatsapp ?? { sent: false, reason: 'failed' } });
+      } else
         await partnersService.updatePartner(editing.id, {
           ...body,
           ...(code && code !== editing.code ? { code } : {}),
@@ -244,6 +262,17 @@ export const PartnersTab = () => {
     } catch (err) {
       setFormError(errorMessage(err, 'تعذر الحفظ'));
     }
+  };
+
+  const sendInviteTo = async (p: Partner) => {
+    setInvite({ partner: p, isNew: false, result: null });
+    let result: PartnerInviteResult;
+    try {
+      result = await partnersService.invite(p.id);
+    } catch {
+      result = { sent: false, reason: 'failed' };
+    }
+    setInvite((current) => (current?.partner.id === p.id ? { ...current, result } : current));
   };
 
   const toggle = async (p: Partner) => {
@@ -353,6 +382,9 @@ export const PartnersTab = () => {
                         {(closeMenu) => (
                           <>
                             <MenuItem icon={<Pencil className="h-4 w-4" />} label="تعديل" onClick={() => { closeMenu(); openEdit(p); }} />
+                            {p.status === 'ACTIVE' && p.phone && (
+                              <MenuItem icon={<Send className="h-4 w-4 rtl:-scale-x-100" />} label="إرسال دعوة واتساب" onClick={() => { closeMenu(); void sendInviteTo(p); }} />
+                            )}
                             <MenuItem icon={<ShieldCheck className="h-4 w-4" />} label={p.identityVerifiedAt ? 'إلغاء تأكيد الهوية' : 'تأكيد الهوية'} onClick={() => { closeMenu(); setVerifying(p); }} />
                             <MenuItem icon={<Gift className="h-4 w-4" />} label="مكافأة أو تعديل" onClick={() => { closeMenu(); setBonusAmount(''); setBonusKind('BONUS'); setBonus(p); }} />
                           </>
@@ -398,6 +430,18 @@ export const PartnersTab = () => {
                 <p className="-mt-2 text-xs text-zinc-500" dir="ltr">mel.iq/?ref={form.code.trim().toLowerCase() || '…'}</p>
                 <FormField label="ملاحظة" value={form.note} onChange={(v) => set({ note: v })} />
                 <p className="text-xs text-zinc-500">رقم الهاتف هو ما يدخل به الشريك إلى لوحته على mel.iq/partners.</p>
+                {editing === 'new' && form.phone.trim() && (
+                  <>
+                    <SwitchField label="إرسال الدعوة على واتساب" checked={sendInvite} onChange={setSendInvite} />
+                    {sendInvite && (
+                      <p className="-mt-2 text-xs text-zinc-500">
+                        {inviteReady
+                          ? 'تصله رسالة من رقم ميل فيها رابطه الخاص وطريقة دخوله إلى لوحته.'
+                          : 'بعد الإضافة تظهر لك رسالة الدعوة لترسلها من واتساب الخاص بك، إلى أن تجهز رسالة ميل في وارد.'}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             )}
             {section === 'terms' && (
@@ -488,6 +532,9 @@ export const PartnersTab = () => {
           />
           <FormField label="المبلغ (د.ع)" type="number" value={bonusAmount} required onChange={setBonusAmount} />
         </ReasonForm>
+      )}
+      {invite && (
+        <PartnerInviteDialog partner={invite.partner} isNew={invite.isNew} result={invite.result} onClose={() => setInvite(null)} />
       )}
     </div>
   );
