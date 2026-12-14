@@ -41,18 +41,15 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { firstPath } from '@/lib/permissions';
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { can } = useAuth();
 
-  if (user?.role === 'developer') {
-    return <Navigate to="/dashboard/developer" replace />;
-  }
-  if (user?.role === 'support') {
-    return <Navigate to="/dashboard/support" replace />;
-  }
-  if (user?.role === 'accountant') {
-    return <Navigate to="/dashboard/partners" replace />;
+  // Members without the home page land on their first page instead.
+  if (!can('home')) {
+    const target = firstPath(can);
+    return target === '/dashboard' ? null : <Navigate to={target} replace />;
   }
 
   return <OwnerDashboard />;

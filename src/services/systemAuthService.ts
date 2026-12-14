@@ -31,6 +31,8 @@ export interface SystemUserProfile {
   role: string;
   /** `preset:N` or an uploaded photo's url; null means the default avatar. */
   avatar?: string | null;
+  /** Page keys this member opens (src/lib/permissions.ts). */
+  permissions?: string[];
 }
 
 export interface LogoutResponse {

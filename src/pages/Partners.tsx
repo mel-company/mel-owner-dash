@@ -21,7 +21,7 @@ type TabKey = 'overview' | 'partners' | 'merchants' | 'entries' | 'statements' |
  */
 const Partners = () => {
   const { user } = useAuth();
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role === 'owner' || user?.role === 'admin';
   const [tab, setTab] = useState<TabKey>(isOwner ? 'overview' : 'statements');
   const [partners, setPartners] = useState<Partner[]>([]);
   const [openAlerts, setOpenAlerts] = useState(0);

@@ -3,6 +3,7 @@ import axiosInstance from '../utils/AxiosInstance';
 // Employee Role Enum — must match SystemUserRoleEnum on the API
 export const EmployeeRoleEnum = {
   OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
   EMPLOYEE: 'EMPLOYEE',
   DEVELOPER: 'DEVELOPER',
   SUPPORT: 'SUPPORT',
@@ -21,6 +22,9 @@ export interface SystemEmployee {
   isActive?: boolean;
   /** `preset:N` or an uploaded photo's url; null means the default avatar. */
   avatar?: string | null;
+  /** Page keys they open now (role defaults unless `customPermissions`). */
+  permissions?: string[];
+  customPermissions?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -38,6 +42,8 @@ export interface CreateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum;
   password?: string;
+  status?: 'active' | 'inactive';
+  permissions?: string[];
 }
 
 export interface UpdateEmployeeRequest {
@@ -46,22 +52,24 @@ export interface UpdateEmployeeRequest {
   phone?: string;
   role?: EmployeeRoleEnum | string;
   status?: string;
+  /** A new password, set by the owner. Leave out to keep the current one. */
+  password?: string;
+  permissions?: string[];
 }
 
 export interface SearchEmployeesParams {
   page?: number;
   limit?: number;
   search?: string;
-  role?: 'OWNER' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT' | 'ACCOUNTANT';
+  role?: 'OWNER' | 'ADMIN' | 'EMPLOYEE' | 'DEVELOPER' | 'SUPPORT' | 'ACCOUNTANT';
   status?: string;
 }
 
-const VALID_ROLES = new Set(['OWNER', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
+const VALID_ROLES = new Set(['OWNER', 'ADMIN', 'EMPLOYEE', 'DEVELOPER', 'SUPPORT', 'ACCOUNTANT']);
 
 const sanitizeRole = (role?: string): EmployeeRoleEnum | undefined => {
   if (role == null || role === '') return undefined;
   const raw = role.trim().toUpperCase();
-  if (raw === 'ADMIN') return EmployeeRoleEnum.OWNER;
   if (VALID_ROLES.has(raw)) return raw as EmployeeRoleEnum;
   return undefined;
 };
