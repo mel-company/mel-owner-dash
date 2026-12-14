@@ -25,6 +25,11 @@ export interface SystemEmployee {
   /** Page keys they open now (role defaults unless `customPermissions`). */
   permissions?: string[];
   customPermissions?: boolean;
+  /** Invited and hasn't set a password yet. */
+  invitePending?: boolean;
+  inviteExpiresAt?: string | null;
+  /** Only on the create answer when no password was given: builds the invite link. */
+  inviteToken?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -157,6 +162,12 @@ export const systemEmployeesService = {
       payload
     );
     return response as unknown as SystemEmployee;
+  },
+
+  /** A new invite link (the old one stops working). POST /system-employee/{id}/invite */
+  createInvite: async (id: string): Promise<{ inviteToken: string; inviteExpiresAt: string }> => {
+    const response = await axiosInstance.post(`/system-employee/${id}/invite`);
+    return response as unknown as { inviteToken: string; inviteExpiresAt: string };
   },
 
   /**
