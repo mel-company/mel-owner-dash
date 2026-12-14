@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Ban, CircleCheck, Copy, Link2, Pencil, Plus, Send, Trash2, Users } from 'lucide-react';
+import { Ban, CircleCheck, Copy, Link2, Pencil, Plus, Send, Trash2, Users, X } from 'lucide-react';
+import { useModalClose } from '@/components/dashboard/modal-state';
 import {
   AlertMessage,
   ConfirmDeleteModal,
@@ -9,7 +10,6 @@ import {
   FormField,
   LoadingState,
   MenuItem,
-  ModalCancelButton,
   ModalOverlay,
   PageHeader,
   Pagination,
@@ -660,6 +660,21 @@ const PagesPicker = ({
   );
 };
 
+/** The dialog's top close (×), with the exit animation. */
+const CloseButton = () => {
+  const close = useModalClose();
+  return (
+    <button
+      type="button"
+      onClick={() => close?.()}
+      aria-label="إغلاق"
+      className="ms-auto grid size-8 shrink-0 place-items-center self-start rounded-xl text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  );
+};
+
 /** The invite link, once: open it in the owner's own WhatsApp or copy it. */
 const InviteLinkDialog = ({
   employee,
@@ -702,6 +717,7 @@ const InviteLinkDialog = ({
               {isNew ? 'أرسل له الرابط ليختار كلمة المرور بنفسه.' : 'الرابط السابق لم يعد يعمل.'}
             </p>
           </div>
+          <CloseButton />
         </div>
 
         <div className="mt-5 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
@@ -728,7 +744,6 @@ const InviteLinkDialog = ({
             إرسال على واتساب
           </a>
         </div>
-        <ModalCancelButton className="mt-2 h-10 w-full rounded-xl text-sm font-medium text-zinc-500 hover:bg-zinc-50">تم</ModalCancelButton>
       </div>
     </ModalOverlay>
   );
