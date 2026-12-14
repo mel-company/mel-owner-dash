@@ -19,7 +19,6 @@ import PaymentMethods from './pages/PaymentMethods';
 import Developer from './pages/Developer';
 import DomainHealth from './pages/DomainHealth';
 import UnlimitedAi from './pages/UnlimitedAi';
-import SalesTeam from './pages/SalesTeam';
 import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
@@ -105,14 +104,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="sales-team"
-              element={
-                <ProtectedRoute requiredRoles={['owner']}>
-                  <SalesTeam />
-                </ProtectedRoute>
-              }
-            />
+            {/* The sales team now lives in «شركاء ميل» › الشركاء (type «مندوب مبيعات»). */}
+            <Route path="sales-team" element={<Navigate to="/dashboard/partners" replace />} />
             <Route
               path="unlimited-ai"
               element={

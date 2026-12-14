@@ -1,7 +1,24 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { BadgeCheck, Gift, Pencil, ShieldCheck, UserCog } from 'lucide-react';
-import { AlertMessage, DrawerFooter, DrawerForm, EmptyState, FormField, MenuItem, RowMenu, SelectField, SideDrawer, TableShell, TableSkeleton } from '@/components/dashboard';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { BadgeCheck, Check, Copy, Gift, Pencil, ShieldCheck, UserCog, UserPlus } from 'lucide-react';
+import {
+  AlertMessage,
+  DrawerFooter,
+  DrawerForm,
+  EmptyState,
+  Figure,
+  FormField,
+  MenuItem,
+  PrimaryActionButton,
+  RowMenu,
+  Segmented,
+  SelectField,
+  SideDrawer,
+  StatusSwitch,
+  TableShell,
+  TableSkeleton,
+} from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
+import { cn } from '@/lib/utils';
 import {
   errorMessage,
   fmt,
@@ -10,25 +27,18 @@ import {
   PARTNER_TYPE_LABEL,
   partnersService,
   type Partner,
+  type PartnerPatch,
   type PartnerStatus,
   type PartnerType,
+  policyLine,
+  type Policy,
 } from '@/services/partnersService';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
 
 const statusTone = (s: PartnerStatus) => (s === 'ACTIVE' ? 'green' : s === 'SUSPENDED' ? 'amber' : s === 'TERMINATED' || s === 'REJECTED' ? 'red' : 'grey');
 
-type Form = {
-  type: PartnerType;
-  status: PartnerStatus;
-  homeGovernorate: string;
-  workArea: string;
-  payoutMethod: string;
-  payoutAccount: string;
-  monthlySalary: string;
-  contractStart: string;
-  contractEnd: string;
-  trialDays: string;
-};
+/** The kinds of partner offered when adding one; regional managers come with teams (phase 4). */
+const TYPES: PartnerType[] = ['FIELD_REP', 'INFLUENCER', 'AFFILIATE', 'BUSINESS_PARTNER', 'AGENCY'];
 
 const PAYOUT_METHODS = [
   { value: '', label: '—' },
@@ -39,12 +49,97 @@ const PAYOUT_METHODS = [
   { value: 'OTHER', label: 'أخرى' },
 ];
 
-/** Partner details the ledger needs: type, status, payout, salary, contract and trial days. */
+type Section = 'basic' | 'terms' | 'payout';
+type Form = {
+  name: string;
+  phone: string;
+  type: PartnerType;
+  status: PartnerStatus;
+  code: string;
+  note: string;
+  policyId: string;
+  monthlySalary: string;
+  trialDays: string;
+  payoutMethod: string;
+  payoutAccount: string;
+  homeGovernorate: string;
+  workArea: string;
+  contractStart: string;
+  contractEnd: string;
+};
+
+const EMPTY: Form = {
+  name: '',
+  phone: '',
+  type: 'FIELD_REP',
+  status: 'ACTIVE',
+  code: '',
+  note: '',
+  policyId: '',
+  monthlySalary: '',
+  trialDays: '',
+  payoutMethod: '',
+  payoutAccount: '',
+  homeGovernorate: '',
+  workArea: '',
+  contractStart: '',
+  contractEnd: '',
+};
+
+const formOf = (p: Partner): Form => ({
+  name: p.name,
+  phone: p.phone ?? '',
+  type: p.type,
+  status: p.status,
+  code: p.code,
+  note: p.note ?? '',
+  policyId: p.policyId ?? '',
+  monthlySalary: p.monthlySalary ? String(p.monthlySalary) : '',
+  trialDays: p.trialDays == null ? '' : String(p.trialDays),
+  payoutMethod: p.payoutMethod ?? '',
+  payoutAccount: p.payoutAccount ?? '',
+  homeGovernorate: p.homeGovernorate ?? '',
+  workArea: p.workArea ?? '',
+  contractStart: p.contractStart?.slice(0, 10) ?? '',
+  contractEnd: p.contractEnd?.slice(0, 10) ?? '',
+});
+
+const CopyLink = ({ link, code }: { link: string; code: string }) => {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(link).catch(() => undefined);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      }}
+      className={cn(
+        'inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition',
+        copied ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:bg-white',
+      )}
+      aria-label="نسخ الرابط"
+    >
+      {copied ? <Check className="size-3.5 shrink-0" /> : <Copy className="size-3.5 shrink-0" />}
+      {copied ? 'تم النسخ' : <span dir="ltr" className="truncate">?ref={code}</span>}
+    </button>
+  );
+};
+
+/**
+ * Everyone who brings merchants to Mel, in one list: sales reps, influencers,
+ * business partners… Each has a type and its own terms (commission policy,
+ * salary, trial days), so the sales team is simply partners of type
+ * «مندوب مبيعات» on whichever policy the owner picks for them.
+ */
 export const PartnersTab = () => {
   const [rows, setRows] = useState<Partner[] | null>(null);
+  const [policies, setPolicies] = useState<Policy[]>([]);
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState<Partner | null>(null);
-  const [form, setForm] = useState<Form | null>(null);
+  const [filter, setFilter] = useState<'ALL' | PartnerType>('ALL');
+  const [editing, setEditing] = useState<Partner | 'new' | null>(null);
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [section, setSection] = useState<Section>('basic');
   const [formError, setFormError] = useState('');
   const [verifying, setVerifying] = useState<Partner | null>(null);
   const [bonus, setBonus] = useState<Partner | null>(null);
@@ -53,152 +148,293 @@ export const PartnersTab = () => {
 
   const load = useCallback(async () => {
     try {
-      const data = await partnersService.partners();
+      const [data, list] = await Promise.all([partnersService.partners(), partnersService.policies()]);
       setRows(data);
+      setPolicies(list);
     } catch (err) {
       setError(errorMessage(err, 'تعذر تحميل الشركاء'));
       setRows([]);
     }
   }, []);
   useEffect(() => {
-    // Fetch after paint (and again whenever the filter changes).
+    // Fetch after paint.
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const open = (p: Partner) => {
-    setEditing(p);
+  const standard = policies.find((p) => p.code === 'STANDARD');
+  const policyOf = (id: string | null) => policies.find((p) => p.id === id) ?? standard;
+  const policyOptions = useMemo(
+    () => policies.map((p) => ({ value: p.code === 'STANDARD' ? '' : p.id, label: policyLine(p) })),
+    [policies],
+  );
+
+  const counts = useMemo(() => {
+    const c: Partial<Record<PartnerType, number>> = {};
+    for (const r of rows ?? []) c[r.type] = (c[r.type] ?? 0) + 1;
+    return c;
+  }, [rows]);
+  const filters = [
+    { key: 'ALL' as const, label: `الكل ${fmt(rows?.length ?? 0)}` },
+    ...(Object.keys(counts) as PartnerType[]).map((t) => ({ key: t, label: `${PARTNER_TYPE_LABEL[t]} ${fmt(counts[t] ?? 0)}` })),
+  ];
+  const shown = (rows ?? []).filter((r) => filter === 'ALL' || r.type === filter);
+
+  const openNew = () => {
+    setEditing('new');
+    setForm({ ...EMPTY, type: filter === 'ALL' ? 'FIELD_REP' : filter });
+    setSection('basic');
     setFormError('');
-    setForm({
-      type: p.type,
-      status: p.status,
-      homeGovernorate: p.homeGovernorate ?? '',
-      workArea: p.workArea ?? '',
-      payoutMethod: p.payoutMethod ?? '',
-      payoutAccount: p.payoutAccount ?? '',
-      monthlySalary: p.monthlySalary ? String(p.monthlySalary) : '',
-      contractStart: p.contractStart?.slice(0, 10) ?? '',
-      contractEnd: p.contractEnd?.slice(0, 10) ?? '',
-      trialDays: p.trialDays == null ? '' : String(p.trialDays),
-    });
   };
+  const openEdit = (p: Partner) => {
+    setEditing(p);
+    setForm(formOf(p));
+    setSection('basic');
+    setFormError('');
+  };
+  const close = () => setEditing(null);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (!editing || !form) return;
+    if (!editing) return;
     const salary = Number(form.monthlySalary || 0);
     const trial = form.trialDays.trim() === '' ? null : Number(form.trialDays);
-    if (!Number.isInteger(salary) || salary < 0) return setFormError('الراتب رقم صحيح');
-    if (trial !== null && (!Number.isInteger(trial) || trial < 0 || trial > 365)) return setFormError('أيام التجربة بين 0 و 365');
+    const code = form.code.trim().toLowerCase();
+    if (!form.name.trim()) {
+      setSection('basic');
+      return setFormError('اكتب الاسم');
+    }
+    if (code && !/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/.test(code)) {
+      setSection('basic');
+      return setFormError('رمز الرابط: 3 إلى 32 حرفاً إنجليزياً صغيراً أو أرقاماً أو شرطة');
+    }
+    if (!Number.isInteger(salary) || salary < 0) {
+      setSection('terms');
+      return setFormError('الراتب رقم صحيح');
+    }
+    if (trial !== null && (!Number.isInteger(trial) || trial < 0 || trial > 365)) {
+      setSection('terms');
+      return setFormError('أيام التجربة بين 0 و 365');
+    }
+    const body: PartnerPatch & { name: string; type: PartnerType } = {
+      name: form.name.trim(),
+      phone: form.phone.trim() || null,
+      note: form.note.trim() || null,
+      type: form.type,
+      policyId: form.policyId || null,
+      monthlySalary: salary,
+      trialDays: trial,
+      payoutMethod: form.payoutMethod || null,
+      payoutAccount: form.payoutAccount.trim() || null,
+      homeGovernorate: form.homeGovernorate.trim() || null,
+      workArea: form.workArea.trim() || null,
+      contractStart: form.contractStart || null,
+      contractEnd: form.contractEnd || null,
+    };
     try {
-      await partnersService.updatePartner(editing.id, {
-        type: form.type,
-        status: form.status,
-        homeGovernorate: form.homeGovernorate.trim() || null,
-        workArea: form.workArea.trim() || null,
-        payoutMethod: form.payoutMethod || null,
-        payoutAccount: form.payoutAccount.trim() || null,
-        monthlySalary: salary,
-        contractStart: form.contractStart || null,
-        contractEnd: form.contractEnd || null,
-        trialDays: trial,
-      });
-      setEditing(null);
+      if (editing === 'new') await partnersService.createPartner({ ...body, ...(code ? { code } : {}) });
+      else
+        await partnersService.updatePartner(editing.id, {
+          ...body,
+          ...(code && code !== editing.code ? { code } : {}),
+          ...(form.status !== editing.status ? { status: form.status } : {}),
+        });
+      close();
       await load();
     } catch (err) {
       setFormError(errorMessage(err, 'تعذر الحفظ'));
     }
   };
 
+  const toggle = async (p: Partner) => {
+    try {
+      await partnersService.updatePartner(p.id, { status: p.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' });
+      await load();
+    } catch (err) {
+      setError(errorMessage(err, 'تعذر الحفظ'));
+    }
+  };
+
   if (!rows) return <TableSkeleton />;
+
+  const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
+  const chosenPolicy = policyOf(form.policyId || null);
 
   return (
     <div className="space-y-4">
       {error && <AlertMessage>{error}</AlertMessage>}
-      <p className="text-xs text-zinc-500">لإضافة شريك جديد أو تغيير رمز رابطه استخدم صفحة «فريق المبيعات».</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Segmented options={filters} value={filter} onChange={setFilter} />
+        <PrimaryActionButton onClick={openNew}>
+          <UserPlus className="size-4" />
+          إضافة شريك
+        </PrimaryActionButton>
+      </div>
+
       <TableShell>
-        {rows.length === 0 ? (
-          <EmptyState kind="people" title="لا يوجد شركاء بعد" />
+        {shown.length === 0 ? (
+          <EmptyState kind="people" title="لا يوجد شركاء بعد" hint="أضف مندوب مبيعات أو مؤثراً، وكل واحد يأخذ رابط دعوة خاصاً به." />
         ) : (
-          <table className="w-full min-w-[1000px] text-sm">
+          <table className="w-full table-fixed text-[13px]">
+            <colgroup>
+              <col />
+              <col className="w-[120px]" />
+              <col className="w-[150px]" />
+              <col className="w-[200px]" />
+              <col className="w-[70px]" />
+              <col className="w-[130px]" />
+              <col className="w-[130px]" />
+              <col className="w-[110px]" />
+              <col className="w-[52px]" />
+            </colgroup>
             <HeadRow>
               <Th>الشريك</Th>
               <Th>النوع</Th>
-              <Th>الحالة</Th>
+              <Th>الرابط</Th>
+              <Th>الشروط</Th>
               <Th>التجار</Th>
-              <Th>معلّقة</Th>
-              <Th>معتمدة</Th>
-              <Th>مدفوعة</Th>
-              <Th>الراتب</Th>
-              <Th>الهوية</Th>
+              <Th>الرصيد</Th>
+              <Th>المدفوع</Th>
+              <Th>نشط</Th>
               <Th />
             </HeadRow>
             <tbody className="divide-y divide-zinc-100">
-              {rows.map((p) => (
-                <tr key={p.id} className="text-zinc-700 hover:bg-zinc-50/70">
-                  <Td>
-                    <div className="flex items-center gap-3">
-                      <UserAvatar team seed={p.id} className="size-8" />
-                      <span>
-                        <span className="block font-semibold text-zinc-950">{p.name}</span>
-                        <span className="block text-xs text-zinc-500" dir="ltr">{p.publicId ?? '—'}</span>
+              {shown.map((p) => {
+                const policy = policyOf(p.policyId);
+                const balance = p.pending + p.approved;
+                return (
+                  <tr key={p.id} className="text-zinc-700 hover:bg-zinc-50/70">
+                    <Td>
+                      <button type="button" onClick={() => openEdit(p)} className="flex min-w-0 items-center gap-3 text-start" data-card="title">
+                        <UserAvatar team seed={p.id} className="size-8 shrink-0" />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-zinc-950">{p.name}</span>
+                          <span className="flex items-center gap-2 text-xs text-zinc-500">
+                            <span dir="ltr">{p.publicId ?? '—'}</span>
+                            {p.identityVerifiedAt ? <Pill tone="green">هوية مؤكدة</Pill> : null}
+                          </span>
+                        </span>
+                      </button>
+                    </Td>
+                    <Td>
+                      <Pill tone={statusTone(p.status)}>{PARTNER_TYPE_LABEL[p.type]}</Pill>
+                    </Td>
+                    <Td>
+                      <CopyLink link={p.link} code={p.code} />
+                    </Td>
+                    <Td>
+                      <span className="block truncate text-zinc-800">{policy?.name ?? 'القياسية'}</span>
+                      <span className="block truncate text-xs text-zinc-500">
+                        {p.monthlySalary ? `راتب ${money(p.monthlySalary)}` : 'بدون راتب'}
+                        {p.trialDays != null ? ` · تجربة ${p.trialDays} يوم` : ''}
                       </span>
-                    </div>
-                  </Td>
-                  <Td>{PARTNER_TYPE_LABEL[p.type]}</Td>
-                  <Td><Pill tone={statusTone(p.status)}>{PARTNER_STATUS_LABEL[p.status]}</Pill></Td>
-                  <Td className="font-medium tabular-nums">{fmt(p.merchants)}</Td>
-                  <Td className="tabular-nums text-zinc-500">{p.pending ? money(p.pending) : '—'}</Td>
-                  <Td className="font-medium tabular-nums">{p.approved ? money(p.approved) : '—'}</Td>
-                  <Td className="font-medium tabular-nums text-emerald-600">{p.paid ? money(p.paid) : '—'}</Td>
-                  <Td className="tabular-nums">{p.monthlySalary ? money(p.monthlySalary) : '—'}</Td>
-                  <Td>{p.identityVerifiedAt ? <Pill tone="green">تم التحقق</Pill> : <Pill tone="grey">لم يتحقق</Pill>}</Td>
-                  <Td>
-                    <RowMenu label={`خيارات ${p.name}`}>
-                      {(close) => (
-                        <>
-                          <MenuItem icon={<Pencil className="h-4 w-4" />} label="تعديل" onClick={() => { close(); open(p); }} />
-                          <MenuItem icon={<ShieldCheck className="h-4 w-4" />} label={p.identityVerifiedAt ? 'إلغاء التحقق' : 'تحقق الهوية'} onClick={() => { close(); setVerifying(p); }} />
-                          <MenuItem icon={<Gift className="h-4 w-4" />} label="مكافأة أو تعديل" onClick={() => { close(); setBonusAmount(''); setBonusKind('BONUS'); setBonus(p); }} />
-                        </>
+                    </Td>
+                    <Td className="tabular-nums">{fmt(p.merchants)}</Td>
+                    <Td>{balance ? <Figure value={money(balance)} tone="amber" /> : <span className="text-zinc-400">—</span>}</Td>
+                    <Td>{p.paid ? <Figure value={money(p.paid)} tone="green" /> : <span className="text-zinc-400">—</span>}</Td>
+                    <Td>
+                      {p.status === 'TERMINATED' || p.status === 'REJECTED' ? (
+                        <Pill tone="red">{PARTNER_STATUS_LABEL[p.status]}</Pill>
+                      ) : (
+                        <StatusSwitch active={p.status === 'ACTIVE'} label={`تشغيل ${p.name}`} onClick={() => void toggle(p)} />
                       )}
-                    </RowMenu>
-                  </Td>
-                </tr>
-              ))}
+                    </Td>
+                    <Td>
+                      <RowMenu label={`خيارات ${p.name}`}>
+                        {(closeMenu) => (
+                          <>
+                            <MenuItem icon={<Pencil className="h-4 w-4" />} label="تعديل" onClick={() => { closeMenu(); openEdit(p); }} />
+                            <MenuItem icon={<ShieldCheck className="h-4 w-4" />} label={p.identityVerifiedAt ? 'إلغاء تأكيد الهوية' : 'تأكيد الهوية'} onClick={() => { closeMenu(); setVerifying(p); }} />
+                            <MenuItem icon={<Gift className="h-4 w-4" />} label="مكافأة أو تعديل" onClick={() => { closeMenu(); setBonusAmount(''); setBonusKind('BONUS'); setBonus(p); }} />
+                          </>
+                        )}
+                      </RowMenu>
+                    </Td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
       </TableShell>
 
-      {editing && form && (
+      {editing && (
         <DrawerForm onSubmit={save}>
           <SideDrawer
-            title={editing.name}
-            subtitle={editing.publicId ?? undefined}
-            icon={<UserCog className="h-6 w-6" />}
+            title={editing === 'new' ? 'إضافة شريك' : editing.name}
+            subtitle={editing === 'new' ? 'يأخذ رابط دعوة خاصاً به' : (editing.publicId ?? undefined)}
+            icon={editing === 'new' ? <UserPlus className="h-6 w-6" /> : <UserCog className="h-6 w-6" />}
             maxWidth="max-w-md"
-            onClose={() => setEditing(null)}
-            footer={<DrawerFooter onCancel={() => setEditing(null)} submitLabel="حفظ" />}
+            onClose={close}
+            footer={<DrawerFooter onCancel={close} submitLabel={editing === 'new' ? 'إضافة' : 'حفظ'} />}
           >
-            <div className="grid grid-cols-2 gap-4">
-              <SelectField label="النوع" value={form.type} options={Object.entries(PARTNER_TYPE_LABEL).map(([value, label]) => ({ value, label }))} onChange={(v) => setForm({ ...form, type: v as PartnerType })} />
-              <SelectField
-                label="الحالة"
-                value={form.status}
-                options={(['ACTIVE', 'SUSPENDED', 'TERMINATED'] as PartnerStatus[]).map((value) => ({ value, label: PARTNER_STATUS_LABEL[value] }))}
-                onChange={(v) => setForm({ ...form, status: v as PartnerStatus })}
-              />
-              <FormField label="المحافظة" value={form.homeGovernorate} onChange={(v) => setForm({ ...form, homeGovernorate: v })} />
-              <FormField label="منطقة العمل" value={form.workArea} onChange={(v) => setForm({ ...form, workArea: v })} />
-              <SelectField label="طريقة الدفع" value={form.payoutMethod} options={PAYOUT_METHODS} onChange={(v) => setForm({ ...form, payoutMethod: v })} />
-              <FormField label="حساب التحويل" value={form.payoutAccount} onChange={(v) => setForm({ ...form, payoutAccount: v })} />
-              <FormField label="الراتب الشهري (د.ع)" type="number" placeholder="0" value={form.monthlySalary} onChange={(v) => setForm({ ...form, monthlySalary: v })} />
-              <FormField label="أيام التجربة" type="number" placeholder="حسب السياسة" value={form.trialDays} onChange={(v) => setForm({ ...form, trialDays: v })} />
-              <FormField label="بداية العقد" type="date" value={form.contractStart} onChange={(v) => setForm({ ...form, contractStart: v })} />
-              <FormField label="نهاية العقد" type="date" value={form.contractEnd} onChange={(v) => setForm({ ...form, contractEnd: v })} />
-            </div>
-            <p className="mt-3 text-xs text-zinc-500">إنهاء العقد يدفع كامل الرصيد في كشف أخير حتى لو أقل من الحد الأدنى.</p>
+            <Segmented
+              className="mb-5 w-full"
+              value={section}
+              onChange={setSection}
+              options={[
+                { key: 'basic', label: 'الأساس' },
+                { key: 'terms', label: 'الشروط' },
+                { key: 'payout', label: 'الدفع والعقد' },
+              ]}
+            />
+            {section === 'basic' && (
+              <div className="grid grid-cols-1 gap-4">
+                <FormField label="الاسم" value={form.name} required onChange={(v) => set({ name: v })} />
+                <div className="grid grid-cols-2 gap-4">
+                  <SelectField label="النوع" value={form.type} options={TYPES.map((t) => ({ value: t, label: PARTNER_TYPE_LABEL[t] }))} onChange={(v) => set({ type: v as PartnerType })} />
+                  <FormField label="رقم الهاتف" value={form.phone} placeholder="07xxxxxxxxx" onChange={(v) => set({ phone: v })} />
+                </div>
+                <FormField label="رمز الرابط" value={form.code} placeholder={editing === 'new' ? 'يُنشأ تلقائياً' : ''} onChange={(v) => set({ code: v })} />
+                <p className="-mt-2 text-xs text-zinc-500" dir="ltr">mel.iq/?ref={form.code.trim().toLowerCase() || '…'}</p>
+                <FormField label="ملاحظة" value={form.note} onChange={(v) => set({ note: v })} />
+                <p className="text-xs text-zinc-500">رقم الهاتف هو ما يدخل به الشريك إلى لوحته على mel.iq/partners.</p>
+              </div>
+            )}
+            {section === 'terms' && (
+              <div className="grid grid-cols-1 gap-4">
+                <SelectField label="سياسة العمولة" value={form.policyId} options={policyOptions} onChange={(v) => set({ policyId: v })} />
+                {chosenPolicy?.current?.values && (
+                  <p className="-mt-2 text-xs text-zinc-500">
+                    {chosenPolicy.current.values.legacy
+                      ? `${chosenPolicy.current.values.signupPercent}% من سعر الباقة عند فتح المتجر + ${chosenPolicy.current.values.legacySubscriptionPercent}% من أول اشتراك.`
+                      : `${chosenPolicy.current.values.signupPercent}% عند التسجيل، ثم ${chosenPolicy.current.values.monthlyPercent}% / ${chosenPolicy.current.values.quarterlyPercent}% / ${chosenPolicy.current.values.yearlyPercent}% من أول اشتراك (شهري / 3 أشهر / سنوي). تُعدّل النسب من تبويب «السياسة».`}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField label="الراتب الشهري (د.ع)" type="number" placeholder="0" value={form.monthlySalary} onChange={(v) => set({ monthlySalary: v })} />
+                  <FormField
+                    label="أيام التجربة"
+                    type="number"
+                    placeholder={`${chosenPolicy?.current?.values.trialDays ?? 15} (من السياسة)`}
+                    value={form.trialDays}
+                    onChange={(v) => set({ trialDays: v })}
+                  />
+                </div>
+                <p className="text-xs text-zinc-500">أيام التجربة تخص التجار الذين يجلبهم هذا الشريك. اتركها فارغة لتتبع السياسة.</p>
+              </div>
+            )}
+            {section === 'payout' && (
+              <div className="grid grid-cols-2 gap-4">
+                <SelectField label="طريقة الدفع" value={form.payoutMethod} options={PAYOUT_METHODS} onChange={(v) => set({ payoutMethod: v })} />
+                <FormField label="حساب التحويل" value={form.payoutAccount} onChange={(v) => set({ payoutAccount: v })} />
+                <FormField label="المحافظة" value={form.homeGovernorate} onChange={(v) => set({ homeGovernorate: v })} />
+                <FormField label="منطقة العمل" value={form.workArea} onChange={(v) => set({ workArea: v })} />
+                <FormField label="بداية العقد" type="date" value={form.contractStart} onChange={(v) => set({ contractStart: v })} />
+                <FormField label="نهاية العقد" type="date" value={form.contractEnd} onChange={(v) => set({ contractEnd: v })} />
+                <p className="col-span-2 text-xs text-zinc-500">نهاية العقد تدفع كامل الرصيد في كشف أخير حتى لو أقل من الحد الأدنى.</p>
+              </div>
+            )}
+            {editing !== 'new' && section === 'payout' && (
+              <div className="mt-4">
+                <SelectField
+                  label="الحالة"
+                  value={form.status}
+                  options={(['ACTIVE', 'SUSPENDED', 'TERMINATED'] as PartnerStatus[]).map((value) => ({ value, label: PARTNER_STATUS_LABEL[value] }))}
+                  onChange={(v) => set({ status: v as PartnerStatus })}
+                />
+              </div>
+            )}
             {formError && <div className="mt-4"><AlertMessage>{formError}</AlertMessage></div>}
           </SideDrawer>
         </DrawerForm>
@@ -206,8 +442,8 @@ export const PartnersTab = () => {
 
       {verifying && (
         <ReasonForm
-          title={verifying.identityVerifiedAt ? 'إلغاء التحقق من الهوية' : 'تحقق الهوية وحساب الدفع'}
-          submitLabel={verifying.identityVerifiedAt ? 'إلغاء التحقق' : 'تم التحقق'}
+          title={verifying.identityVerifiedAt ? 'إلغاء تأكيد الهوية' : 'تأكيد الهوية وحساب الدفع'}
+          submitLabel={verifying.identityVerifiedAt ? 'إلغاء التأكيد' : 'تم التحقق'}
           reasonLabel="ما الذي تم فحصه"
           onClose={() => setVerifying(null)}
           onSubmit={async (note) => {

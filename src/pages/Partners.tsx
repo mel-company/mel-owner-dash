@@ -22,7 +22,7 @@ type TabKey = 'overview' | 'partners' | 'merchants' | 'entries' | 'statements' |
 const Partners = () => {
   const { user } = useAuth();
   const isOwner = user?.role === 'owner';
-  const [tab, setTab] = useState<TabKey>(isOwner ? 'overview' : 'statements');
+  const [tab, setTab] = useState<TabKey>(isOwner ? 'partners' : 'statements');
   const [partners, setPartners] = useState<Partner[]>([]);
   const [openAlerts, setOpenAlerts] = useState(0);
 
@@ -37,8 +37,8 @@ const Partners = () => {
 
   const tabs = isOwner
     ? ([
-        { key: 'overview', label: 'نظرة عامة' },
         { key: 'partners', label: 'الشركاء' },
+        { key: 'overview', label: 'نظرة عامة' },
         { key: 'merchants', label: 'التجار' },
         { key: 'entries', label: 'الحركات' },
         { key: 'statements', label: 'الكشوف' },
@@ -50,7 +50,7 @@ const Partners = () => {
 
   return (
     <div className="page-shell text-right" dir="rtl">
-      <PageHeader title="شركاء ميل" description="عمولات المندوبين، كشوف الشهر والدفع." icon={<Handshake />} />
+      <PageHeader title="شركاء ميل" description="مندوبو المبيعات والمؤثرون وكل من يجلب تجاراً: روابطهم، شروطهم، عمولاتهم والدفع." icon={<Handshake />} />
       <Tabs tabs={tabs} value={tab} onChange={(k) => setTab(k as TabKey)} />
       {tab === 'overview' && <OverviewTab partners={partners} onOpen={(k) => setTab(k)} />}
       {tab === 'partners' && <PartnersTab />}

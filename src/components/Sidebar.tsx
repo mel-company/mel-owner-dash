@@ -20,7 +20,6 @@ import {
   Store,
   Truck,
   Users,
-  UsersRound,
   type LucideProps,
 } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -68,7 +67,6 @@ const menuItems: AppMenuItem[] = [
   { path: '/dashboard/unlimited-ai', label: 'الذكاء غير المحدود', icon: InfinityIcon, roles: ['owner'], section: 'ai' },
   { path: '/dashboard/financial-ai', label: 'مالية الذكاء', icon: Coins, roles: ['owner'], section: 'ai' },
   { path: '/dashboard/partners', label: 'شركاء ميل', icon: Handshake, roles: ['owner', 'accountant'], section: 'team' },
-  { path: '/dashboard/sales-team', label: 'فريق المبيعات', icon: UsersRound, roles: ['owner'], section: 'team' },
   { path: '/dashboard/employees', label: 'إدارة الموظفين', icon: Users, roles: ['owner'], section: 'team' },
 ];
 

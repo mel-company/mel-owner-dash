@@ -30,6 +30,8 @@ export interface Partner {
   name: string;
   phone: string | null;
   code: string;
+  link: string;
+  note: string | null;
   type: PartnerType;
   status: PartnerStatus;
   homeGovernorate: string | null;
@@ -48,7 +50,7 @@ export interface Partner {
   paid: number;
 }
 
-export type PartnerPatch = Partial<Pick<Partner, 'type' | 'status' | 'homeGovernorate' | 'workArea' | 'payoutMethod' | 'payoutAccount' | 'monthlySalary' | 'contractStart' | 'contractEnd' | 'trialDays' | 'policyId'>>;
+export type PartnerPatch = Partial<Pick<Partner, 'name' | 'phone' | 'note' | 'code' | 'type' | 'status' | 'homeGovernorate' | 'workArea' | 'payoutMethod' | 'payoutAccount' | 'monthlySalary' | 'contractStart' | 'contractEnd' | 'trialDays' | 'policyId'>>;
 
 export interface MerchantRow {
   id: string;
@@ -175,6 +177,12 @@ export const partnersService = {
   async updatePartner(id: string, patch: PartnerPatch) {
     return unwrap<Partner>(await axiosInstance.patch(`${BASE}/partners/${id}`, patch));
   },
+  async createPartner(body: PartnerPatch & { name: string; type: PartnerType }) {
+    return unwrap<Partner>(await axiosInstance.post(`${BASE}/partners`, body));
+  },
+  async createPolicy(name: string, copyFrom?: string) {
+    return unwrap<{ id: string; name: string }>(await axiosInstance.post(`${BASE}/policies`, { name, copyFrom }));
+  },
   async verifyIdentity(id: string, verified: boolean, note: string) {
     await axiosInstance.post(`${BASE}/partners/${id}/identity`, { verified, note });
   },
@@ -293,7 +301,7 @@ export const PARTNER_STATUS_LABEL: Record<PartnerStatus, string> = {
 };
 
 export const PARTNER_TYPE_LABEL: Record<PartnerType, string> = {
-  FIELD_REP: 'مندوب ميداني',
+  FIELD_REP: 'مندوب مبيعات',
   AFFILIATE: 'مسوّق',
   INFLUENCER: 'مؤثر',
   BUSINESS_PARTNER: 'شريك أعمال',
@@ -329,3 +337,12 @@ export const monthLabel = (month: string) => {
 };
 export const day = (iso: string | null | undefined) =>
   iso ? new Date(new Date(iso).getTime() + 3 * 3600_000).toISOString().slice(0, 10) : '—';
+
+/** A policy in one short line: its name and the rates new merchants earn under it. */
+export const policyLine = (p: Policy | undefined) => {
+  if (!p) return 'القياسية';
+  const v = p.current?.values;
+  if (!v) return p.name;
+  if (v.legacy) return `${p.name} · ${v.signupPercent}% + ${v.legacySubscriptionPercent}%`;
+  return `${p.name} · ${v.signupPercent}% + ${v.monthlyPercent}/${v.quarterlyPercent}/${v.yearlyPercent}%`;
+};
