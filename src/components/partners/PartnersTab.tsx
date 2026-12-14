@@ -121,7 +121,7 @@ const CopyLink = ({ link, code }: { link: string; code: string }) => {
       aria-label="نسخ الرابط"
     >
       {copied ? <Check className="size-3.5 shrink-0" /> : <Copy className="size-3.5 shrink-0" />}
-      {copied ? 'تم النسخ' : <span dir="ltr" className="truncate">?ref={code}</span>}
+      {copied ? 'تم النسخ' : <span dir="ltr" className="truncate">{code}</span>}
     </button>
   );
 };
@@ -175,8 +175,8 @@ export const PartnersTab = () => {
     return c;
   }, [rows]);
   const filters = [
-    { key: 'ALL' as const, label: `الكل ${fmt(rows?.length ?? 0)}` },
-    ...(Object.keys(counts) as PartnerType[]).map((t) => ({ key: t, label: `${PARTNER_TYPE_LABEL[t]} ${fmt(counts[t] ?? 0)}` })),
+    { key: 'ALL' as const, label: `كل الأنواع (${fmt(rows?.length ?? 0)})` },
+    ...(Object.keys(counts) as PartnerType[]).map((t) => ({ key: t, label: `${PARTNER_TYPE_LABEL[t]} (${fmt(counts[t] ?? 0)})` })),
   ];
   const shown = (rows ?? []).filter((r) => filter === 'ALL' || r.type === filter);
 
@@ -263,8 +263,17 @@ export const PartnersTab = () => {
   return (
     <div className="space-y-4">
       {error && <AlertMessage>{error}</AlertMessage>}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented options={filters} value={filter} onChange={setFilter} />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <select
+          aria-label="نوع الشريك"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as 'ALL' | PartnerType)}
+          className="h-9 rounded-xl border border-zinc-200 bg-white pe-8 ps-3 text-[13px] font-medium text-zinc-700 outline-none hover:border-zinc-300 focus:border-zinc-300"
+        >
+          {filters.map((f) => (
+            <option key={f.key} value={f.key}>{f.label}</option>
+          ))}
+        </select>
         <PrimaryActionButton onClick={openNew}>
           <UserPlus className="size-4" />
           إضافة شريك
