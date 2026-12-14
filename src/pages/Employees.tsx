@@ -31,6 +31,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   EmployeeRoleEnum,
   systemEmployeesService,
+  type InviteWhatsApp,
+  type InviteWhatsAppReason,
   type SystemEmployee,
   type UpdateEmployeeRequest,
 } from '../services/systemEmployeesService';
@@ -82,15 +84,32 @@ const Employees = () => {
   const [employeeToDisable, setEmployeeToDisable] = useState<SystemEmployee | null>(null);
   const [formData, setFormData] = useState<EmployeeFormState>(defaultFormData);
   /** The link just made, shown once so the owner can send it. */
-  const [invite, setInvite] = useState<{ employee: SystemEmployee; token: string; isNew: boolean } | null>(null);
+  const [invite, setInvite] = useState<{
+    employee: SystemEmployee;
+    token: string;
+    isNew: boolean;
+    whatsapp?: InviteWhatsApp;
+  } | null>(null);
   /** Shown inside the drawer: an error on the page behind it went unseen. */
   const [formError, setFormError] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
+  /** Whether invites go out on WhatsApp by themselves; asking also creates the template early. */
+  const [whatsappReady, setWhatsappReady] = useState(false);
+
   useEffect(() => {
     void fetchEmployees();
   }, []);
+
+  const viewerRole = user?.role;
+  useEffect(() => {
+    if (viewerRole !== 'owner' && viewerRole !== 'admin') return;
+    systemEmployeesService
+      .inviteWhatsAppStatus()
+      .then((status) => setWhatsappReady(Boolean(status?.ready)))
+      .catch(() => setWhatsappReady(false));
+  }, [viewerRole]);
 
   const fetchEmployees = async () => {
     try {
@@ -212,7 +231,8 @@ const Employees = () => {
           status: formData.active ? 'active' : 'inactive',
           ...(!hasFullAccess(formData.role) && { permissions: formData.permissions }),
         });
-        if (created.inviteToken) setInvite({ employee: created, token: created.inviteToken, isNew: true });
+        if (created.inviteToken)
+          setInvite({ employee: created, token: created.inviteToken, isNew: true, whatsapp: created.whatsapp });
       }
       closeDrawer();
       void fetchEmployees();
@@ -225,8 +245,8 @@ const Employees = () => {
   const sendNewInvite = async (employee: SystemEmployee) => {
     try {
       setError('');
-      const { inviteToken } = await systemEmployeesService.createInvite(employee.id);
-      setInvite({ employee, token: inviteToken, isNew: false });
+      const { inviteToken, whatsapp } = await systemEmployeesService.createInvite(employee.id);
+      setInvite({ employee, token: inviteToken, isNew: false, whatsapp });
       void fetchEmployees();
     } catch (err) {
       setError(extractApiMessage(err) || 'تعذّر إنشاء رابط الدعوة.');
@@ -530,7 +550,9 @@ const Employees = () => {
             />
             {!editingEmployee && (
               <p className="mt-4 rounded-xl bg-zinc-50 px-3 py-2.5 text-xs leading-5 text-zinc-500">
-                بعد الإضافة تحصل على رابط دعوة ترسله للموظف على واتساب، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.
+                {whatsappReady
+                  ? 'بعد الإضافة يصل الموظف رابط دعوة على واتساب من رقم ميل، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.'
+                  : 'بعد الإضافة تحصل على رابط دعوة ترسله للموظف على واتساب، فيختار كلمة المرور بنفسه. الرابط يعمل مرة واحدة ولمدة 7 أيام.'}
               </p>
             )}
           </SideDrawer>
@@ -542,6 +564,7 @@ const Employees = () => {
           employee={invite.employee}
           link={`${window.location.origin}/invite/${invite.token}`}
           isNew={invite.isNew}
+          whatsapp={invite.whatsapp}
           onClose={() => setInvite(null)}
         />
       )}
@@ -675,18 +698,35 @@ const CloseButton = () => {
   );
 };
 
-/** The invite link, once: open it in the owner's own WhatsApp or copy it. */
+const WHATSAPP_REASONS: Record<InviteWhatsAppReason, string> = {
+  not_set_up: 'الإرسال التلقائي غير مفعّل: أضف مفتاح وارد في «حسابات المتسوقين». أرسل الرابط بنفسك هذه المرة.',
+  no_phone: 'لم يُرسل على واتساب لأن رقم الهاتف غير صالح.',
+  template_pending: 'رسالة الدعوة بانتظار موافقة ميتا، وتُرسل تلقائياً بعدها. أرسل الرابط بنفسك هذه المرة.',
+  template_rejected: 'رفضت ميتا رسالة الدعوة، لذا لم تُرسل. أرسل الرابط بنفسك.',
+  no_credit: 'نفد رصيد وارد، لذا لم تُرسل الرسالة. أرسل الرابط بنفسك.',
+  no_permission: 'مفتاح وارد المحفوظ لا يسمح بالقوالب أو الرسائل. أرسل الرابط بنفسك.',
+  failed: 'تعذّر الإرسال على واتساب الآن. أرسل الرابط بنفسك.',
+};
+
+/**
+ * The invite link, once. The backend already sent it on WhatsApp from Mel's
+ * number when it could; copying it or opening the owner's own WhatsApp stay
+ * as a backup.
+ */
 const InviteLinkDialog = ({
   employee,
   link,
   isNew,
+  whatsapp,
   onClose,
 }: {
   employee: SystemEmployee;
   link: string;
   isNew: boolean;
+  whatsapp?: InviteWhatsApp;
   onClose: () => void;
 }) => {
+  const sent = Boolean(whatsapp?.sent);
   const [copied, setCopied] = useState(false);
   const message = isNew
     ? `أهلاً ${employee.name}، تمت إضافتك إلى فريق منصة ميل. افتح الرابط لاختيار كلمة المرور والدخول (يعمل 7 أيام):\n${link}`
@@ -714,13 +754,33 @@ const InviteLinkDialog = ({
               {isNew ? `تمت إضافة ${employee.name}` : `رابط جديد لـ ${employee.name}`}
             </h2>
             <p className="text-xs text-zinc-500">
-              {isNew ? 'أرسل له الرابط ليختار كلمة المرور بنفسه.' : 'الرابط السابق لم يعد يعمل.'}
+              {sent
+                ? 'وصله الرابط على واتساب ليختار كلمة المرور بنفسه.'
+                : isNew
+                  ? 'أرسل له الرابط ليختار كلمة المرور بنفسه.'
+                  : 'الرابط السابق لم يعد يعمل.'}
             </p>
           </div>
           <CloseButton />
         </div>
 
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
+        {whatsapp && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 px-3 py-2.5 text-xs leading-5 text-zinc-600">
+            <span className={cn('mt-[7px] size-1.5 shrink-0 rounded-full', sent ? 'bg-emerald-500' : 'bg-amber-500')} />
+            <span>
+              {sent ? (
+                <>
+                  أُرسل على واتساب من رقم ميل إلى{' '}
+                  <span dir="ltr" className="font-medium text-zinc-800">{toE164IqPhone(employee.phone)}</span>
+                </>
+              ) : (
+                WHATSAPP_REASONS[whatsapp.reason ?? 'failed'] ?? WHATSAPP_REASONS.failed
+              )}
+            </span>
+          </div>
+        )}
+
+        <div className={cn('flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2', whatsapp ? 'mt-3' : 'mt-5')}>
           <span dir="ltr" className="min-w-0 flex-1 truncate text-left text-xs text-zinc-600">{link}</span>
         </div>
         <p className="mt-2 text-xs text-zinc-400">يعمل مرة واحدة ولمدة 7 أيام. لا تشاركه مع غيره.</p>
@@ -738,7 +798,12 @@ const InviteLinkDialog = ({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-medium text-white transition hover:bg-ink/90 active:scale-[0.97]"
+            className={cn(
+              'inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition active:scale-[0.97]',
+              sent
+                ? 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                : 'bg-ink text-white hover:bg-ink/90',
+            )}
           >
             <Send className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.75} />
             إرسال على واتساب
