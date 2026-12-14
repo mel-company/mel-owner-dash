@@ -61,7 +61,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
         {!rows ? (
           <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
-          <EmptyState title="لا يوجد تجار بعد" />
+          <EmptyState kind="list" icon={Store} title="لا يوجد تجار بعد" />
         ) : (
           <table className="w-full min-w-[1000px] text-sm">
             <HeadRow>

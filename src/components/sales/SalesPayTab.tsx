@@ -195,7 +195,7 @@ export const SalesPayTab = () => {
         {rows === null ? (
           <p className="p-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
         ) : rows.length === 0 ? (
-          <EmptyState title="لا يوجد أعضاء" />
+          <EmptyState kind="people" title="لا يوجد أعضاء" />
         ) : (
           <table className="w-full min-w-[860px]">
             <thead>
@@ -356,7 +356,7 @@ export const SalesPayTab = () => {
           {lines === null ? (
             <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
           ) : lines.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-400">لا توجد عمولات هذا الشهر</p>
+            <EmptyState compact kind="ledger" icon={Wallet} title="لا توجد عمولات هذا الشهر" />
           ) : (
             <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-100">
               {lines.map((line) => (

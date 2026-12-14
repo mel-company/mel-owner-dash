@@ -6,22 +6,11 @@ import {
   BrainCircuit,
   CreditCard,
   Store as StoreIcon,
+  Coins,
+  Sparkles,
+  type LucideIcon,
 } from 'lucide-react';
-import {
-  AlertMessage,
-  EmptyState,
-  LoadingState, TableSkeleton,
-  PageHeader,
-  Pagination,
-  SearchFiltersBar,
-  Segmented,
-  SideDrawer,
-  StatusPill,
-  TableShell,
-  Spinner,
-  Figure,
-  type MoneyTone,
-} from '@/components/dashboard';
+import { AlertMessage, EmptyState, LoadingState, TableSkeleton, PageHeader, Pagination, SearchFiltersBar, Segmented, SideDrawer, StatusPill, TableShell, Spinner, Figure, type MoneyTone, type EmptyKind } from '@/components/dashboard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -574,6 +563,8 @@ const FinancialAi = () => {
           description="مقارنة شهرية"
           empty={!summary?.monthly.length}
           emptyText="لا توجد بيانات شهرية بعد"
+          emptyKind="trend"
+          emptyIcon={Coins}
           option={revenueCostOption}
         />
         <ChartPanel
@@ -581,6 +572,8 @@ const FinancialAi = () => {
           description="أين يذهب المال"
           empty={!summary?.byModel.length}
           emptyText="لا توجد تشغيلات مسجلة"
+          emptyKind="ranked"
+          emptyIcon={BrainCircuit}
           option={modelOption}
         />
       </div>
@@ -728,7 +721,7 @@ const FinancialAi = () => {
             {!stores.length && (
               <tr>
                 <td colSpan={7}>
-                  <EmptyState title="لا توجد متاجر بنشاط ذكاء اصطناعي" />
+                  <EmptyState kind="list" icon={StoreIcon} title="لا توجد متاجر بنشاط ذكاء اصطناعي" />
                 </td>
               </tr>
             )}
@@ -835,7 +828,7 @@ const FinancialAi = () => {
             {!purchases.length && (
               <tr>
                 <td colSpan={8}>
-                  <EmptyState title="لا توجد عمليات شراء رصيد" />
+                  <EmptyState kind="ledger" icon={CreditCard} title="لا توجد عمليات شراء رصيد" />
                 </td>
               </tr>
             )}
@@ -988,7 +981,7 @@ const FinancialAi = () => {
                       {!detail.runs.length && (
                         <tr>
                           <td colSpan={4}>
-                            <EmptyState title="لا توجد تشغيلات" />
+                            <EmptyState compact kind="list" icon={Sparkles} title="لا توجد تشغيلات" />
                           </td>
                         </tr>
                       )}
@@ -1029,7 +1022,7 @@ const FinancialAi = () => {
                       {!detail.purchases.length && (
                         <tr>
                           <td colSpan={4}>
-                            <EmptyState title="لا توجد مشتريات" />
+                            <EmptyState compact kind="ledger" icon={CreditCard} title="لا توجد مشتريات" />
                           </td>
                         </tr>
                       )}
@@ -1086,12 +1079,16 @@ const ChartPanel = ({
   option,
   empty = false,
   emptyText = 'لا توجد بيانات',
+  emptyKind = 'bars',
+  emptyIcon,
 }: {
   title: string;
   description: string;
   option: EChartsOption;
   empty?: boolean;
   emptyText?: string;
+  emptyKind?: EmptyKind;
+  emptyIcon?: LucideIcon;
 }) => (
   <Card className="gap-4 overflow-hidden rounded-2xl border-zinc-200/80 py-5 shadow-none">
     <CardHeader className="gap-0.5 px-5">
@@ -1101,8 +1098,8 @@ const ChartPanel = ({
     <CardContent className="px-5 pt-0">
       <div className="relative h-72 w-full" dir="ltr">
         {empty ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/80 text-center">
-            <p className="text-sm font-medium text-zinc-500">{emptyText}</p>
+          <div className="grid h-full place-items-center" dir="rtl">
+            <EmptyState compact kind={emptyKind} icon={emptyIcon} title={emptyText} hint="ستظهر هنا عند توفر البيانات" />
           </div>
         ) : (
           <ReactECharts

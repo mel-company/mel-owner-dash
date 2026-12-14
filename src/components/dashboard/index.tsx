@@ -17,7 +17,8 @@ import { Card, CardContent} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { EmptyArt } from './EmptyArt';
+import { EmptyArt, type EmptyKind } from './EmptyArt';
+export type { EmptyKind } from './EmptyArt';
 import { FormPendingContext, ModalCloseContext, useModalClose, useModalExit, usePending } from './modal-state';
 
 export type StatTone = 'blue' | 'cyan' | 'teal' | 'amber' | 'rose' | 'violet' | 'emerald' | 'slate';
@@ -1417,10 +1418,29 @@ export const LoadingState = () => (
   </div>
 );
 
-export const EmptyState = ({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) => (
-  <div className="px-6 py-10 text-center sm:py-12">
-    <EmptyArt />
-    <p className="mt-4 text-[13px] font-medium text-zinc-700">{title}</p>
+/**
+ * Empty section: a drawing for what the section holds (`kind`: list, bars,
+ * trend, ranked, people, ledger, chat, files, clear) plus its title. `compact`
+ * fits it inside a panel or chart box on a page with several sections.
+ */
+export const EmptyState = ({
+  title,
+  hint,
+  action,
+  kind,
+  icon,
+  compact,
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  kind?: EmptyKind;
+  icon?: ComponentType<{ className?: string; strokeWidth?: number }>;
+  compact?: boolean;
+}) => (
+  <div className={compact ? 'px-4 py-5 text-center' : 'px-6 py-10 text-center sm:py-12'}>
+    <EmptyArt kind={kind} icon={icon} size={compact ? 'sm' : 'md'} />
+    <p className={cn('font-medium text-zinc-700', compact ? 'mt-3 text-xs' : 'mt-4 text-[13px]')}>{title}</p>
     {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>

@@ -1088,7 +1088,7 @@ const TicketDetailsDrawer = ({
               })}
               {messages.length === 0 && (
                 <div className="grid h-full place-items-center">
-                  <p className="text-[13px] text-zinc-400">لا توجد رسائل بعد</p>
+                  <EmptyState compact kind="chat" icon={MessageCircle} title="لا توجد رسائل بعد" />
                 </div>
               )}
             </div>
@@ -1235,7 +1235,7 @@ const TicketDetailsDrawer = ({
                     </div>
                   );
                 })}
-                {attachments.length === 0 && <p className="py-2 text-xs text-zinc-400">لا توجد مرفقات</p>}
+                {attachments.length === 0 && <EmptyState compact kind="files" icon={Paperclip} title="لا توجد مرفقات" />}
                 <label className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-xs font-medium text-zinc-500 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-700">
                   <Paperclip className="size-3.5" strokeWidth={1.75} />
                   رفع مرفق

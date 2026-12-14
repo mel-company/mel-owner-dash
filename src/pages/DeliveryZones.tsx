@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, MapPin, RefreshCw, Search } from 'lucide-react';
-import { AlertMessage, LoadingState, PageHeader } from '@/components/dashboard';
+import { ArrowRight, MapPin, RefreshCw, Search, SearchX } from 'lucide-react';
+import { AlertMessage, LoadingState, PageHeader, EmptyState } from '@/components/dashboard';
 import {
   deliveryCompanyService,
   type DeliveryZone,
@@ -237,7 +237,7 @@ const DeliveryZonesPage = () => {
               </div>
             ))}
             {!visibleStates.length && (
-              <p className="py-6 text-center text-sm text-zinc-400">لا توجد نتائج</p>
+              <EmptyState compact kind="list" icon={SearchX} title="لا توجد نتائج" />
             )}
           </div>
         </section>
@@ -275,7 +275,7 @@ const DeliveryZonesPage = () => {
               </div>
             ))}
             {!visibleRegions.length && (
-              <p className="py-6 text-center text-sm text-zinc-400">لا توجد نتائج</p>
+              <EmptyState compact kind="list" icon={SearchX} title="لا توجد نتائج" />
             )}
           </div>
         </section>
