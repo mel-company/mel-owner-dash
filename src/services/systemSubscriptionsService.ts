@@ -116,6 +116,17 @@ export const manualRenewalReasonLabel = (reason?: string | null) =>
   reason ??
   '';
 
+/** A ZainCash / Qi Card payment of the last 3 days, paid or still pending. */
+export interface RecentGatewayPayment {
+  id: string;
+  provider: 'ZAIN_CASH' | 'QI_CARD';
+  status: 'PAID' | 'PENDING';
+  amount: number;
+  durationMonths: number;
+  paidAt: string | null;
+  createdAt: string;
+}
+
 /** One admin renewal, as `GET /subscription/system/:id/manual-renewals` answers. */
 export interface ManualRenewal {
   id: string;
@@ -323,6 +334,19 @@ export const systemSubscriptionsService = {
       `/subscription/system/${id}/manual-renewals`,
     );
     return (response as unknown as ManualRenewal[]) || [];
+  },
+
+  /** Paid or pending gateway payments of the last 3 days (warns before a manual renewal). */
+  getRecentGatewayPayments: async (id: string): Promise<RecentGatewayPayment[]> => {
+    const response = await axiosInstance.get<RecentGatewayPayment[]>(
+      `/subscription/system/${id}/recent-gateway-payments`,
+    );
+    return (response as unknown as RecentGatewayPayment[]) || [];
+  },
+
+  /** Undo an admin renewal: removes it and its payment, gives the months back. */
+  undoManualRenewal: async (renewalId: string) => {
+    await axiosInstance.delete(`/subscription/system/manual-renewals/${renewalId}`);
   },
 
   /** A short-lived link to an admin renewal's invoice. */

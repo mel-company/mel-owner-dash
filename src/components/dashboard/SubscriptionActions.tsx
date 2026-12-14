@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   RotateCcw,
+  Undo2,
   XCircle,
 } from 'lucide-react';
 import {
@@ -26,6 +27,7 @@ import {
   systemSubscriptionsService,
   type ManualRenewal,
   type ManualRenewalReason,
+  type RecentGatewayPayment,
   type Subscription,
 } from '@/services/systemSubscriptionsService';
 import { plansService, type Plan } from '@/services/plansService';
@@ -90,6 +92,8 @@ export const SubscriptionActions = ({
   /** Whether the operator typed the amount; until then it follows the months. */
   const [amountTouched, setAmountTouched] = useState(false);
   const [invoice, setInvoice] = useState<File | null>(null);
+  /** Gateway payments that may already cover this term; warned about in the renew drawer. */
+  const [recentPayments, setRecentPayments] = useState<RecentGatewayPayment[]>([]);
   const invoiceInput = useRef<HTMLInputElement>(null);
   const [editForm, setEditForm] = useState({
     planId: '',
@@ -180,7 +184,13 @@ export const SubscriptionActions = ({
     setInvoice(null);
     setRenewAmount(suggestedAmount('1'));
     setError('');
+    setRecentPayments([]);
     setShowRenew(true);
+
+    systemSubscriptionsService
+      .getRecentGatewayPayments(subscription.id)
+      .then(setRecentPayments)
+      .catch(() => setRecentPayments([]));
 
     // The price for the suggested amount, when the caller did not pass it.
     if (subscription.plan?.monthly_price == null && plans.length === 0) {
@@ -433,6 +443,7 @@ export const SubscriptionActions = ({
             }
           >
             {error && <AlertMessage>{error}</AlertMessage>}
+            {recentPayments.length > 0 && <RecentPaymentsWarning payments={recentPayments} />}
             <div className="grid grid-cols-1 gap-5">
               <SelectField
                 label="السبب"
@@ -844,11 +855,16 @@ const addMonths = (from: Date, months: number): Date => {
 export const ManualRenewalHistory = ({
   subscriptionId,
   refreshKey,
+  onChanged,
 }: {
   subscriptionId: string;
   refreshKey?: string;
+  /** Called after an undo, so the page reloads the term. */
+  onChanged?: () => void | Promise<void>;
 }) => {
   const [rows, setRows] = useState<ManualRenewal[] | null>(null);
+  const [undoing, setUndoing] = useState<ManualRenewal | null>(null);
+  const [undoError, setUndoError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -872,6 +888,7 @@ export const ManualRenewalHistory = ({
   return (
     <div className="pt-2">
       <p className="mb-2 text-sm font-medium text-zinc-400">سجل التجديد اليدوي</p>
+      {undoError && <AlertMessage>{undoError}</AlertMessage>}
       <div className="overflow-x-auto rounded-2xl border border-zinc-200">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
@@ -881,6 +898,7 @@ export const ManualRenewalHistory = ({
               <th className="px-3 py-2 text-right font-medium">المدة</th>
               <th className="px-3 py-2 text-left font-medium">المبلغ</th>
               <th className="px-3 py-2 text-right font-medium">الفاتورة</th>
+              <th className="px-3 py-2 text-right font-medium">إجراء</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
@@ -924,11 +942,78 @@ export const ManualRenewalHistory = ({
                     <span className="text-zinc-300">—</span>
                   )}
                 </td>
+                <td className="px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUndoError('');
+                      setUndoing(row);
+                    }}
+                    className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                  >
+                    <Undo2 className="size-3.5" strokeWidth={1.75} />
+                    إلغاء التجديد
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {undoing && (
+        <ConfirmDeleteModal
+          title="إلغاء هذا التجديد؟"
+          description={`يُحذف التجديد${undoing.paid ? ` ودفعته (${undoing.amount.toLocaleString('en-US')} د.ع) من الحسابات المالية` : ''}، ويرجع تاريخ انتهاء الاشتراك ${undoing.durationMonths} شهر إلى الوراء.`}
+          confirmLabel="إلغاء التجديد"
+          onClose={() => setUndoing(null)}
+          onConfirm={async () => {
+            try {
+              await systemSubscriptionsService.undoManualRenewal(undoing.id);
+              setUndoing(null);
+              setRows((current) => current?.filter((r) => r.id !== undoing.id) ?? null);
+              await onChanged?.();
+            } catch (err) {
+              setUndoing(null);
+              setUndoError(apiErrorMessage(err, 'تعذر إلغاء التجديد.'));
+            }
+          }}
+        />
+      )}
     </div>
   );
 };
+
+const PROVIDER_LABEL: Record<RecentGatewayPayment['provider'], string> = {
+  ZAIN_CASH: 'زين كاش',
+  QI_CARD: 'كي كارد',
+};
+
+/**
+ * Shown at the top of the renew drawer when the merchant already paid (or is
+ * paying) through a gateway in the last 3 days: that payment renews the store
+ * by itself, so a manual renewal on top would give a second term.
+ */
+const RecentPaymentsWarning = ({ payments }: { payments: RecentGatewayPayment[] }) => (
+  <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+    <p className="text-sm font-medium">التاجر دفع أو يدفع عبر بوابة الدفع</p>
+    <p className="mt-1 text-xs text-amber-800">
+      هذه الدفعة تجدّد الاشتراك تلقائياً. تأكد أنك لا تجدّد نفس المدة مرتين.
+    </p>
+    <ul className="mt-3 space-y-1.5 text-xs">
+      {payments.map((p) => (
+        <li key={p.id} className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className={p.status === 'PAID' ? 'size-1.5 rounded-full bg-emerald-500' : 'size-1.5 rounded-full bg-amber-500'} />
+            {PROVIDER_LABEL[p.provider] ?? p.provider} · {p.status === 'PAID' ? 'مدفوع' : 'قيد الانتظار'} · {p.durationMonths} شهر
+          </span>
+          <span className="shrink-0 tabular-nums">
+            {p.amount.toLocaleString('en-US')} د.ع
+            <span className="text-amber-700"> · </span>
+            <bdi>{new Date(p.paidAt ?? p.createdAt).toLocaleDateString('en-GB')}</bdi>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
