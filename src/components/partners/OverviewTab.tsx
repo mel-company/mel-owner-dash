@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, Handshake } from 'lucide-react';
-import { AlertMessage, Panel, ShareRow, EmptyState } from '@/components/dashboard';
+import { AlertMessage, Panel, ShareRow, EmptyState, SectionSkeleton } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { errorMessage, fmt, money, partnersService, thisMonth, PARTNER_TYPE_LABEL, type Overview, type Partner } from '@/services/partnersService';
 import { MonthPicker, SummaryStrip } from './shared';
@@ -42,6 +42,7 @@ export const OverviewTab = ({ partners = [], onOpen }: { partners?: Partner[]; o
     <div className="space-y-4">
       <MonthPicker month={month} onChange={setMonth} />
       {error && <AlertMessage>{error}</AlertMessage>}
+      {!data && !error && <SectionSkeleton stats={5} panels={2} />}
       {data && (
         <>
           <SummaryStrip

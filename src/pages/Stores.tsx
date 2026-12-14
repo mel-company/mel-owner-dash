@@ -492,7 +492,7 @@ const Stores = () => {
 
           <div className="search-chip" dir="ltr">
             <div className="relative min-w-0 flex-1 sm:min-w-[200px]">
-              <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}

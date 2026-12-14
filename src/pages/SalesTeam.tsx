@@ -1,22 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Pencil, Trash2, Users, UserPlus } from 'lucide-react';
-import {
-  AlertMessage,
-  ConfirmDeleteModal,
-  DrawerFooter,
-  DrawerForm,
-  EmptyState,
-  FormField,
-  LoadingState,
-  MenuItem,
-  PageHeader,
-  PrimaryActionButton,
-  RowMenu,
-  SideDrawer,
-  StatusSwitch,
-  TableShell,
-} from '@/components/dashboard';
+import { AlertMessage, ConfirmDeleteModal, DrawerFooter, DrawerForm, EmptyState, FormField, LoadingState, MenuItem, PageHeader, PrimaryActionButton, RowMenu, SideDrawer, StatusSwitch, TableShell, TableSkeleton } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { SalesPayTab } from '@/components/sales/SalesPayTab';
 import { cn } from '@/lib/utils';
@@ -389,7 +374,7 @@ const SalesTeam = () => {
             <CopyLink code={viewing.code} />
           </div>
           {accounts === null ? (
-            <p className="py-8 text-center text-sm text-zinc-400">جاري التحميل…</p>
+            <TableSkeleton rows={4} />
           ) : accounts.length === 0 ? (
             <EmptyState compact kind="people" icon={UserPlus} title="لم يسجّل أحد من هذا الرابط بعد" />
           ) : (

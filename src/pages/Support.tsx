@@ -522,7 +522,7 @@ const Support = () => {
             <SlidersHorizontal className="h-4 w-4" />
           </button>
           <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
-            <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               value={filters.search}
               onChange={(event) => {

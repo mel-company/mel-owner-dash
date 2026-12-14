@@ -659,16 +659,6 @@ const GlossyTile = ({ icon, tone, className }: { icon: ReactNode; tone: StatTone
   </span>
 );
 
-/** Where each spark starts and how fast it runs; fixed so renders stay stable. */
-const PARTICLES = [
-  { y: -4, duration: 4.2, delay: 0 },
-  { y: 3, duration: 5.1, delay: 1.1 },
-  { y: 0, duration: 3.7, delay: 2.3 },
-  { y: -2, duration: 4.8, delay: 3.2 },
-  { y: 5, duration: 5.6, delay: 0.6 },
-  { y: -6, duration: 4.4, delay: 2.8 },
-];
-
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -738,43 +728,8 @@ const FunnelRibbon = ({ values }: { values: number[] }) => {
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id="journey-ribbon" x1="1" x2="0" y1="0" y2="0">
-          <stop offset="0" stopColor="#60a5fa" />
-          <stop offset="0.5" stopColor="#2a78d6" />
-          <stop offset="1" stopColor="#22d3ee" />
-        </linearGradient>
-        <linearGradient id="journey-sheen" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
-          <stop offset="0.45" stopColor="#fff" stopOpacity="0.06" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <filter id="journey-glow" x="-10%" y="-40%" width="120%" height="180%">
-          <feGaussianBlur stdDeviation="18" />
-        </filter>
-        {/* A band of light that keeps flowing through the ribbon, right to left. */}
-        <linearGradient id="journey-flow" gradientUnits="userSpaceOnUse" x1="0" x2="260" y1="0" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          <animateTransform
-            attributeName="gradientTransform"
-            type="translate"
-            from={`${W} 0`}
-            to="-260 0"
-            dur="3.6s"
-            repeatCount="indefinite"
-          />
-        </linearGradient>
-        <clipPath id="journey-clip">
-          <path d={path} />
-        </clipPath>
-      </defs>
-      <path d={path} fill="url(#journey-ribbon)" opacity="0.55" filter="url(#journey-glow)" className="journey-breathe" />
-      <path d={path} fill="url(#journey-ribbon)" opacity="0.85" />
-      <path d={path} fill="url(#journey-sheen)" />
-      <rect width={W} height={H} fill="url(#journey-flow)" clipPath="url(#journey-clip)" className="journey-motion" />
-      <path d={path} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <path d={path} fill="#2a78d6" fillOpacity="0.1" />
+      <path d={path} fill="none" stroke="#2a78d6" strokeOpacity="0.55" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       {xs.slice(0, -1).map((x) => (
         <line
           key={x}
@@ -782,7 +737,7 @@ const FunnelRibbon = ({ values }: { values: number[] }) => {
           x2={x - step / 2}
           y1={0}
           y2={H}
-          stroke="rgba(255,255,255,0.14)"
+          stroke="#e4e4e7"
           strokeDasharray="4 6"
           vectorEffect="non-scaling-stroke"
         />
@@ -792,8 +747,8 @@ const FunnelRibbon = ({ values }: { values: number[] }) => {
 };
 
 /**
- * The page's opening picture: a dark glass panel with the funnel from a visit
- * to a payment drawn as a glowing ribbon, each milestone's figure on it.
+ * The page's opening panel: the funnel from a visit to a payment drawn as one
+ * flat blue band, each milestone's figure on it (Warid ops: no glow, no dark fill).
  */
 const JourneyBanner = ({
   count,
@@ -820,37 +775,20 @@ const JourneyBanner = ({
       : 'الطريق جاهز، بانتظار أول زائر';
 
   return (
-    <section
-      className={cn(
-        'relative isolate overflow-hidden rounded-2xl bg-[#0b1220] p-5 text-white sm:p-7',
-        className,
-      )}
-    >
-      {/* Mesh light and a faint grid that fades toward the edges. */}
-      <span aria-hidden className="absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-sky-500/25 blur-3xl" />
-      <span aria-hidden className="absolute -bottom-40 left-1/4 -z-10 size-96 rounded-full bg-sky-500/25 blur-3xl" />
-      <span aria-hidden className="absolute -top-20 -left-24 -z-10 size-72 rounded-full bg-sky-400/20 blur-3xl" />
-      <span
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black_35%,transparent_80%)] bg-size-[32px_32px]"
-      />
-
+    <section className={cn('rounded-2xl border border-zinc-200/80 bg-white p-5 sm:p-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-zinc-300 ring-1 ring-white/15">
-            <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+          <p className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
             من أول زيارة إلى أول دفعة
           </p>
-          <h2 className="mt-3 text-lg leading-snug font-semibold sm:text-2xl">{headline}</h2>
+          <h2 className="mt-2 text-base leading-snug font-semibold text-ink sm:text-lg">{headline}</h2>
         </div>
-        <div className="rounded-2xl bg-white/10 px-4 py-2.5 text-center ring-1 ring-white/15 backdrop-blur-md">
-          <p
-            className="bg-linear-to-l from-sky-300 to-sky-300 bg-clip-text text-2xl leading-none font-semibold text-transparent"
-            dir="ltr"
-          >
+        <div className="rounded-xl border border-zinc-200/80 px-4 py-2.5 text-center">
+          <p className="text-2xl leading-none font-semibold tracking-tight text-ink tabular-nums" dir="ltr">
             {signupRate == null ? '—' : `${signupRate}%`}
           </p>
-          <p className="mt-1 text-[10px] font-medium text-white/60">نسبة التسجيل</p>
+          <p className="mt-1 text-[11px] text-zinc-500">نسبة التسجيل</p>
         </div>
       </div>
 
@@ -858,21 +796,12 @@ const JourneyBanner = ({
       <div key={values.join('-')} className="relative mt-6 h-32 sm:mt-8 sm:h-44">
         <div className="journey-reveal absolute inset-0">
           <FunnelRibbon values={values} />
-          {/* Sparks travelling along the ribbon, from the first step to the last. */}
-          {PARTICLES.map((p, i) => (
-            <span
-              key={i}
-              aria-hidden
-              className="journey-particle absolute top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_3px_rgba(255,255,255,0.7)]"
-              style={{ marginTop: p.y, animationDuration: `${p.duration}s`, animationDelay: `${p.delay}s` }}
-            />
-          ))}
         </div>
         <ol className="relative grid h-full grid-cols-5">
           {HERO_STEPS.map((key, i) => (
             <li key={key} className="grid min-w-0 place-items-center">
               <span
-                className="journey-pop text-lg leading-none font-semibold drop-shadow-[0_2px_6px_rgba(12,10,31,0.6)] sm:text-3xl"
+                className="journey-pop text-lg leading-none font-semibold tracking-tight text-ink tabular-nums sm:text-2xl"
                 style={{ animationDelay: `${0.15 + i * 0.18}s` }}
                 dir="ltr"
               >
@@ -885,10 +814,10 @@ const JourneyBanner = ({
       <ol className="mt-4 grid grid-cols-5 gap-1">
         {HERO_STEPS.map((key) => (
           <li key={key} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-            <span className="grid size-7 place-items-center rounded-lg bg-white/10 text-white/90 ring-1 ring-white/15 [&_svg]:h-3.5 [&_svg]:w-3.5">
+            <span className="grid size-7 place-items-center rounded-lg bg-zinc-100 text-zinc-500 [&_svg]:h-3.5 [&_svg]:w-3.5">
               {lookOf(key).icon}
             </span>
-            <span className="line-clamp-2 text-[10px] leading-tight font-medium text-white/70 sm:text-xs">
+            <span className="line-clamp-2 text-[10px] leading-tight font-medium text-zinc-500 sm:text-xs">
               {labels.get(key)?.label ?? ''}
             </span>
           </li>

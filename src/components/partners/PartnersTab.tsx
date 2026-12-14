@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { BadgeCheck, Gift, Pencil, ShieldCheck, UserCog } from 'lucide-react';
-import {
-  AlertMessage,
-  DrawerFooter,
-  DrawerForm,
-  EmptyState,
-  FormField,
-  MenuItem,
-  RowMenu,
-  SelectField,
-  SideDrawer,
-  TableShell,
-} from '@/components/dashboard';
+import { AlertMessage, DrawerFooter, DrawerForm, EmptyState, FormField, MenuItem, RowMenu, SelectField, SideDrawer, TableShell, TableSkeleton } from '@/components/dashboard';
 import { UserAvatar } from '@/components/UserAvatar';
 import {
   errorMessage,
@@ -121,7 +110,7 @@ export const PartnersTab = () => {
     }
   };
 
-  if (!rows) return <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>;
+  if (!rows) return <TableSkeleton />;
 
   return (
     <div className="space-y-4">

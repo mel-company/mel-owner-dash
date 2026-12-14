@@ -1364,8 +1364,8 @@ export const MenuItem = ({
 );
 
 /** Skeleton rows for a list that is loading inside an already drawn page. */
-export const TableSkeleton = ({ rows = 6 }: { rows?: number }) => (
-  <div className="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white" aria-busy="true">
+export const TableSkeleton = ({ rows = 6, bare = false }: { rows?: number; bare?: boolean }) => (
+  <div className={cn('overflow-hidden bg-white', !bare && 'rounded-2xl border border-zinc-200/80')} aria-busy="true">
     <div className="flex items-center gap-6 border-b border-zinc-100 bg-zinc-50/60 px-4 py-3">
       {[16, 24, 14, 20, 12].map((w, i) => <Skeleton key={i} className="h-2.5" style={{ width: `${w * 4}px` }} />)}
     </div>
@@ -1380,6 +1380,44 @@ export const TableSkeleton = ({ rows = 6 }: { rows?: number }) => (
           <Skeleton className="hidden h-3 w-24 md:block" />
           <Skeleton className="hidden h-3 w-16 md:block" />
           <Skeleton className="h-3 w-14" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/**
+ * Skeleton for a section that is not a table: panels with a title and a few
+ * label + bar rows, in the shape of `Panel` / `ShareRow` sections.
+ */
+export const SectionSkeleton = ({ panels = 1, rows = 4, stats = 0 }: { panels?: number; rows?: number; stats?: number }) => (
+  <div className="space-y-4" aria-busy="true">
+    {stats > 0 && (
+      <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ ['--n' as string]: stats }}>
+        {Array.from({ length: stats }).map((_, index) => (
+          <div key={index} className="space-y-3 border-zinc-100 px-5 py-4 [&:not(:last-child)]:border-l">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-6 w-14" />
+          </div>
+        ))}
+      </div>
+    )}
+    <div className={cn('grid gap-4', panels > 1 && 'lg:grid-cols-2')}>
+      {Array.from({ length: panels }).map((_, panel) => (
+        <div key={panel} className="rounded-2xl border border-zinc-200/80 bg-white p-5">
+          <Skeleton className="h-3.5 w-36" />
+          <Skeleton className="mt-2 h-2.5 w-52 max-w-full" />
+          <div className="mt-5 space-y-4">
+            {Array.from({ length: rows }).map((_, row) => (
+              <div key={row} className="space-y-2">
+                <div className="flex justify-between gap-4">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-14" />
+                </div>
+                <Skeleton className="h-1.5 w-full rounded-full" />
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </div>

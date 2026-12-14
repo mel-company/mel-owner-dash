@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertMessage, FormField, PrimaryActionButton, SwitchField } from '@/components/dashboard';
+import { AlertMessage, FormField, PrimaryActionButton, SwitchField, SectionSkeleton } from '@/components/dashboard';
 import { day, errorMessage, partnersService, type Policy, type PolicyValues } from '@/services/partnersService';
 import { ReasonForm } from './shared';
 
@@ -79,7 +79,7 @@ export const PolicyTab = ({ canEdit }: { canEdit: boolean }) => {
   }, [load]);
 
   const std = policies?.find((p) => p.code === 'STANDARD');
-  if (!values || !std) return error ? <AlertMessage>{error}</AlertMessage> : <p className="py-10 text-center text-sm text-zinc-400">جاري التحميل…</p>;
+  if (!values || !std) return error ? <AlertMessage>{error}</AlertMessage> : <SectionSkeleton panels={2} rows={3} />;
 
   return (
     <div className="space-y-6">
