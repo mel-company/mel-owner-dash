@@ -3,18 +3,28 @@ import axiosInstance from '../utils/AxiosInstance';
 /**
  * The Warid inbox (warid.chat) shown inside the admin.
  *
- * Mel's Warid workspace is connected once as a Warid app ("Connect with
- * Warid"). The app's client id and secret and the tokens stay on the server;
- * this page only ever gets a one-time embed link, good for two minutes, that
- * opens a 12-hour inbox session in an iframe.
+ * The owner saves Mel's Warid app once ("Connect with Warid"); then each team
+ * member connects their own Warid seat, so their replies carry their name.
+ * The app's secret and everyone's tokens stay on the server; this page only
+ * ever gets a one-time embed link, good for two minutes, that opens a 12-hour
+ * inbox session in an iframe.
  */
 export interface WaridInboxStatus {
   hasApp: boolean;
   clientId: string;
   connected: boolean;
   workspaceName: string | null;
+  /** The Warid account this member signed in with. */
+  waridName: string | null;
   connectedAt: string | null;
-  connectedBy: string | null;
+}
+
+export interface WaridSeat {
+  memberId: string;
+  memberName: string | null;
+  waridName: string | null;
+  waridEmail: string | null;
+  connectedAt: string | null;
 }
 
 const BASE = '/warid-inbox/admin';
@@ -46,6 +56,15 @@ export const waridInboxService = {
 
   async disconnect() {
     return unwrap<WaridInboxStatus>(await axiosInstance.delete(`${BASE}/connection`));
+  },
+
+  /** Everyone's seats (owner and developers). */
+  async seats() {
+    return unwrap<WaridSeat[]>(await axiosInstance.get(`${BASE}/seats`));
+  },
+
+  async removeSeat(memberId: string) {
+    return unwrap<WaridSeat[]>(await axiosInstance.delete(`${BASE}/seats/${memberId}`));
   },
 
   /** A one-time embed link; load it straight away. */
