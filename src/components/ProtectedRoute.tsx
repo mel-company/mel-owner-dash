@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { firstPath, type PageKey } from '@/lib/permissions';
+import { LoadingState } from '@/components/dashboard';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -9,11 +10,13 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, page }: ProtectedRouteProps) => {
-  const { user, can } = useAuth();
+  const { user, can, permissionsReady } = useAuth();
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
+
+  if (page && !permissionsReady) return <LoadingState />;
 
   if (page && !can(page)) {
     const fallback = firstPath(can);

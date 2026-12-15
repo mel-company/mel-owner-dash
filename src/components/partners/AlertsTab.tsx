@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertMessage, EmptyState, TableShell, TableSkeleton } from '@/components/dashboard';
 import { ALERT_LABEL, day, errorMessage, partnersService, type Alert } from '@/services/partnersService';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
+import { useCanManagePartners } from './useCanManagePartners';
 
 /**
  * Signals only. An open alert on a merchant holds that merchant's money in
@@ -10,6 +11,7 @@ import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
  * was paid. Nothing is rejected automatically.
  */
 export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
+  const canManage = useCanManagePartners();
   const [rows, setRows] = useState<Alert[] | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +67,7 @@ export const AlertsTab = ({ onChanged }: { onChanged: () => void }) => {
                     </Pill>
                   </Td>
                   <Td>
-                    {a.status === 'OPEN' && (
+                    {canManage && a.status === 'OPEN' && (
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setDeciding({ alert: a, confirm: false })} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                           سليم
