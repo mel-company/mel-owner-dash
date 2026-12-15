@@ -12,6 +12,7 @@ import {
   StatusPill,
   TableShell,
 } from '@/components/dashboard';
+import { useAuth } from '@/contexts/AuthContext';
 import { StoreCourierAccounts } from '@/components/dashboard/StoreCourierAccounts';
 import {
   CreateSubscriptionPanel,
@@ -29,6 +30,9 @@ const publicAssetBaseUrl = import.meta.env.VITE_PUBLIC_URL || 'https://pub-fe6c3
 const StoreDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  /** Renewing, pausing or creating a subscription needs the subscriptions page too. */
+  const { can } = useAuth();
+  const canManageSubscription = can('subscriptions');
   const [store, setStore] = useState<Store | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -155,6 +159,8 @@ const StoreDetails = () => {
 
               {/* This card was read-only, while all five operator routes
                   existed on the server with no caller at all. */}
+              {canManageSubscription && (
+              <>
               <div className="pt-2">
                 <SubscriptionActions
                   subscription={{
@@ -169,6 +175,8 @@ const StoreDetails = () => {
                 refreshKey={store.subscription.end_at}
                 onChanged={() => (id ? fetchStoreDetails(id) : undefined)}
               />
+              </>
+              )}
             </>
           ) : (
             /* An operator-created store arrives here: `createSystem` makes no
@@ -178,7 +186,7 @@ const StoreDetails = () => {
               <p className="py-4 text-sm text-zinc-400">
                 لا يوجد اشتراك مرتبط بهذا المتجر
               </p>
-              {id && (
+              {id && canManageSubscription && (
                 <CreateSubscriptionPanel
                   storeId={id}
                   storeName={store.name}
