@@ -37,6 +37,7 @@ import {
 } from '@/services/partnersService';
 import { PartnerInviteDialog } from './PartnerInviteDialog';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
+import { useCanManagePartners } from './useCanManagePartners';
 
 const statusTone = (s: PartnerStatus) => (s === 'ACTIVE' ? 'green' : s === 'SUSPENDED' ? 'amber' : s === 'TERMINATED' || s === 'REJECTED' ? 'red' : 'grey');
 
@@ -136,6 +137,7 @@ const CopyLink = ({ link, code }: { link: string; code: string }) => {
  * «مندوب مبيعات» on whichever policy the owner picks for them.
  */
 export const PartnersTab = () => {
+  const canManage = useCanManagePartners();
   const [rows, setRows] = useState<Partner[] | null>(null);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [error, setError] = useState('');
@@ -303,10 +305,12 @@ export const PartnersTab = () => {
             <option key={f.key} value={f.key}>{f.label}</option>
           ))}
         </select>
-        <PrimaryActionButton onClick={openNew}>
-          <UserPlus className="size-4" />
-          إضافة شريك
-        </PrimaryActionButton>
+        {canManage && (
+          <PrimaryActionButton onClick={openNew}>
+            <UserPlus className="size-4" />
+            إضافة شريك
+          </PrimaryActionButton>
+        )}
       </div>
 
       <TableShell>
@@ -343,7 +347,7 @@ export const PartnersTab = () => {
                 return (
                   <tr key={p.id} className="text-zinc-700 hover:bg-zinc-50/70">
                     <Td>
-                      <button type="button" onClick={() => openEdit(p)} className="flex min-w-0 items-center gap-3 text-start" data-card="title">
+                      <button type="button" onClick={canManage ? () => openEdit(p) : undefined} disabled={!canManage} className="flex min-w-0 items-center gap-3 text-start disabled:cursor-default" data-card="title">
                         <UserAvatar team seed={p.id} className="size-8 shrink-0" />
                         <span className="min-w-0">
                           <span className="flex min-w-0 items-center gap-1 font-medium text-zinc-950">
@@ -373,11 +377,14 @@ export const PartnersTab = () => {
                     <Td>
                       {p.status === 'TERMINATED' || p.status === 'REJECTED' ? (
                         <Pill tone="red">{PARTNER_STATUS_LABEL[p.status]}</Pill>
-                      ) : (
+                      ) : canManage ? (
                         <StatusSwitch active={p.status === 'ACTIVE'} label={`تشغيل ${p.name}`} onClick={() => void toggle(p)} />
+                      ) : (
+                        <Pill tone={statusTone(p.status)}>{PARTNER_STATUS_LABEL[p.status]}</Pill>
                       )}
                     </Td>
                     <Td>
+                      {canManage && (
                       <RowMenu label={`خيارات ${p.name}`}>
                         {(closeMenu) => (
                           <>
@@ -390,6 +397,7 @@ export const PartnersTab = () => {
                           </>
                         )}
                       </RowMenu>
+                      )}
                     </Td>
                   </tr>
                 );

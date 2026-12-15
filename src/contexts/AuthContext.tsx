@@ -26,6 +26,12 @@ interface AuthContextType {
   hasAccess: (requiredRole: UserRole[]) => boolean;
   /** Can the signed-in member open this page? */
   can: (page: PageKey) => boolean;
+  /**
+   * False until the server said which pages this member opens. Until then
+   * `can` only knows the role's defaults, so a member given extra pages was
+   * sent away from them (and landed on the wrong first page).
+   */
+  permissionsReady: boolean;
   setAvatar: (avatar: string | null) => void;
 }
 
@@ -95,6 +101,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return fromToken ? { ...fromToken, avatar: saved.avatar ?? null, permissions: saved.permissions } : saved;
   });
 
+  const [meLoaded, setMeLoaded] = useState(false);
+
   const remember = useCallback((next: User | null) => {
     setUser(next);
     if (next) localStorage.setItem('user', JSON.stringify(next));
@@ -106,6 +114,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
+    setMeLoaded(false);
     systemAuthService
       .me()
       .then((me) => {
@@ -124,6 +133,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       })
       .catch(() => {
         // Keep what the token says; the avatar falls back to the default.
+      })
+      .finally(() => {
+        if (!cancelled) setMeLoaded(true);
       });
     return () => {
       cancelled = true;
@@ -190,7 +202,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <AuthContext.Provider value={{ user, login, signInWithTokens, logout, hasAccess, can, setAvatar }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        signInWithTokens,
+        logout,
+        hasAccess,
+        can,
+        permissionsReady: !user || hasFullAccess(user.role) || meLoaded,
+        setAvatar,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

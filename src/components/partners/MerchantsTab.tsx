@@ -4,6 +4,7 @@ import { AlertMessage, EmptyState, FormField, MenuItem, RowMenu, SelectField, Si
 import { errorMessage, money, partnersService, day, type Entry, type MerchantRow, type Partner } from '@/services/partnersService';
 import { EntriesTable } from './EntriesTable';
 import { HeadRow, Pill, ReasonForm, Td, Th } from './shared';
+import { useCanManagePartners } from './useCanManagePartners';
 
 const stateOf = (m: MerchantRow) =>
   m.fraudConfirmedAt
@@ -20,6 +21,7 @@ const sumOf = (m: MerchantRow) => Object.entries(m.commission).filter(([s]) => s
 
 /** Merchants each partner brought, where they stand, and the owner's corrections. */
 export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
+  const canManage = useCanManagePartners();
   const [partnerId, setPartnerId] = useState('');
   const [rows, setRows] = useState<MerchantRow[] | null>(null);
   const [error, setError] = useState('');
@@ -98,6 +100,8 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
                         {(close) => (
                           <>
                             <MenuItem icon={<ListChecks className="h-4 w-4" />} label="الحركات" onClick={() => { close(); void openEntries(m); }} />
+                            {canManage && (
+                            <>
                             <MenuItem icon={<ArrowLeftRight className="h-4 w-4" />} label="نقل لشريك آخر" onClick={() => { close(); setMoveTo(''); setAction({ kind: 'move', m }); }} />
                             <MenuItem icon={<CalendarPlus className="h-4 w-4" />} label="تمديد فترة 90 يوم" onClick={() => { close(); setUntil(''); setAction({ kind: 'extend', m }); }} />
                             <MenuItem icon={<Store className="h-4 w-4" />} label="استثناء التفعيل" onClick={() => { close(); setExceptionOn(!m.activationException); setAction({ kind: 'exception', m }); }} />
@@ -110,6 +114,8 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
                                 await load();
                               }}
                             />
+                            </>
+                            )}
                           </>
                         )}
                       </RowMenu>
@@ -127,7 +133,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
           {entries === null ? (
             <TableSkeleton rows={4} />
           ) : (
-            <EntriesTable entries={entries} canDecide onChanged={() => void openEntries(viewing)} />
+            <EntriesTable entries={entries} canDecide={canManage} onChanged={() => void openEntries(viewing)} />
           )}
         </SideDrawer>
       )}

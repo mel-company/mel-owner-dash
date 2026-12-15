@@ -9,6 +9,7 @@ import { OverviewTab } from '@/components/partners/OverviewTab';
 import { PartnersTab } from '@/components/partners/PartnersTab';
 import { PolicyTab } from '@/components/partners/PolicyTab';
 import { Tabs } from '@/components/partners/shared';
+import { useCanManagePartners } from '@/components/partners/useCanManagePartners';
 import { StatementsTab } from '@/components/partners/StatementsTab';
 import { useAuth } from '../contexts/AuthContext';
 import { partnersService, type Partner } from '../services/partnersService';
@@ -16,27 +17,25 @@ import { partnersService, type Partner } from '../services/partnersService';
 type TabKey = 'overview' | 'partners' | 'merchants' | 'entries' | 'statements' | 'alerts' | 'policy' | 'audit';
 
 /**
- * شركاء ميل: the commission ledger. The owner sees everything; an accountant
- * sees the statements to pay.
+ * شركاء ميل: the commission ledger. Everyone given the page sees every tab;
+ * owners and admins change things, an accountant records payouts.
  */
 const Partners = () => {
   const { user } = useAuth();
-  const isOwner = user?.role === 'owner' || user?.role === 'admin';
-  const [tab, setTab] = useState<TabKey>(isOwner ? 'partners' : 'statements');
+  const canManage = useCanManagePartners();
+  const [tab, setTab] = useState<TabKey>(user?.role === 'accountant' ? 'statements' : 'partners');
   const [partners, setPartners] = useState<Partner[]>([]);
   const [openAlerts, setOpenAlerts] = useState(0);
 
   const refresh = useCallback(() => {
-    if (!isOwner) return;
     partnersService.partners().then(setPartners).catch(() => undefined);
     partnersService.alerts('OPEN').then((a) => setOpenAlerts(a.length)).catch(() => undefined);
-  }, [isOwner]);
+  }, []);
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  const tabs = isOwner
-    ? ([
+  const tabs = [
         { key: 'partners', label: 'الشركاء' },
         { key: 'overview', label: 'نظرة عامة' },
         { key: 'merchants', label: 'التجار' },
@@ -45,8 +44,7 @@ const Partners = () => {
         { key: 'alerts', label: 'التنبيهات', badge: openAlerts },
         { key: 'policy', label: 'السياسة' },
         { key: 'audit', label: 'السجل' },
-      ] as const)
-    : ([{ key: 'statements', label: 'الكشوف' }] as const);
+  ] as const;
 
   return (
     <div className="page-shell text-right" dir="rtl">
@@ -58,7 +56,7 @@ const Partners = () => {
       {tab === 'entries' && <EntriesTab />}
       {tab === 'statements' && <StatementsTab />}
       {tab === 'alerts' && <AlertsTab onChanged={refresh} />}
-      {tab === 'policy' && <PolicyTab canEdit={isOwner} />}
+      {tab === 'policy' && <PolicyTab canEdit={canManage} />}
       {tab === 'audit' && <AuditTab />}
     </div>
   );

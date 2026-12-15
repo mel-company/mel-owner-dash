@@ -2,11 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { firstPath } from '@/lib/permissions';
 import BrandLogo from '../components/BrandLogo';
 
 const Login = () => {
-  const { user, login, can } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -16,7 +15,7 @@ const Login = () => {
   const [error, setError] = useState('');
 
   if (user) {
-    return <Navigate to={firstPath(can)} replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleSubmit = async (event: FormEvent) => {

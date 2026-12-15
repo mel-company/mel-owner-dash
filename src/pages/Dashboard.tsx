@@ -31,7 +31,7 @@ import {
   type StoreMetrics,
 } from '../services/ownerStatsService';
 import { useAuth } from '../contexts/AuthContext';
-import { PageHeader, SecondaryActionButton, Segmented, StatStrip, StatusPill, TableShell, EmptyState, type EmptyKind } from '@/components/dashboard';
+import { PageHeader, SecondaryActionButton, Segmented, StatStrip, StatusPill, TableShell, EmptyState, LoadingState, type EmptyKind } from '@/components/dashboard';
 import type { StatusTone } from '@/components/dashboard';
 import {
   Card,
@@ -44,7 +44,9 @@ import { cn } from '@/lib/utils';
 import { firstPath } from '@/lib/permissions';
 
 const Dashboard = () => {
-  const { can } = useAuth();
+  const { can, permissionsReady } = useAuth();
+
+  if (!permissionsReady) return <LoadingState />;
 
   // Members without the home page land on their first page instead.
   if (!can('home')) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertMessage, PrimaryActionButton, TableShell, TableSkeleton } from '@/components/dashboard';
 import { day, errorMessage, partnersService, type AuditRow } from '@/services/partnersService';
 import { HeadRow, Td, Th } from './shared';
+import { useCanManagePartners } from './useCanManagePartners';
 
 const ACTION_LABEL: Record<string, string> = {
   POLICY_VERSION: 'نسخة سياسة',
@@ -25,6 +26,7 @@ const ACTION_LABEL: Record<string, string> = {
 
 /** Every admin action on partner money (insert-only), and the one-time move of the old sales team data. */
 export const AuditTab = () => {
+  const canManage = useCanManagePartners();
   const [rows, setRows] = useState<AuditRow[] | null>(null);
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState('');
@@ -45,6 +47,7 @@ export const AuditTab = () => {
 
   return (
     <div className="space-y-4">
+      {canManage && (
       <div className="rounded-2xl border border-zinc-200 bg-white p-5">
         <p className="text-sm font-semibold text-zinc-900">نقل بيانات فريق المبيعات القديمة</p>
         <p className="mt-1 text-xs text-zinc-500">مرة واحدة: الحسابات القديمة تبقى على نظام 5% + 15%، ورواتب الأشهر المدفوعة تصبح كشوفاً مدفوعة. التجربة لا تحفظ شيئاً، والتشغيل مرة ثانية لا يكرر.</p>
@@ -56,6 +59,7 @@ export const AuditTab = () => {
         </div>
         {report && <pre dir="ltr" className="mt-3 max-h-64 overflow-auto rounded-xl bg-zinc-50 p-3 text-xs text-zinc-700">{JSON.stringify(report, null, 2)}</pre>}
       </div>
+      )}
       {error && <AlertMessage>{error}</AlertMessage>}
       <TableShell>
         {!rows ? (
