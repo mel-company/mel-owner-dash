@@ -34,6 +34,8 @@ import {
 import { usePending } from '@/components/dashboard/modal-state';
 import { plansService } from '../services/plansService';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { hasFullAccess } from '@/lib/permissions';
 import {
   systemStoresService,
   type CreateStoreRequest,
@@ -201,6 +203,9 @@ const Stores = () => {
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { user } = useAuth();
+  /** Adding, editing and deleting stores is for owners and admins only. */
+  const canManageStores = hasFullAccess(user?.role);
   const [showModal, setShowModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -450,12 +455,12 @@ const Stores = () => {
         title="إدارة المتاجر"
         description={<>هناك <span className="font-medium text-zinc-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
         icon={<StoreIcon />}
-        action={(
+        action={canManageStores ? (
           <PrimaryActionButton onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
             اضافة متجر
           </PrimaryActionButton>
-        )}
+        ) : undefined}
       />
 
       {error && <AlertMessage>{error}</AlertMessage>}
@@ -522,7 +527,7 @@ const Stores = () => {
         {visibleStores.length === 0 ? (
           <EmptyState
             title="لا يوجد متاجر"
-            action={<PrimaryActionButton onClick={openCreateModal}>اضافة متجر جديد</PrimaryActionButton>}
+            action={canManageStores ? <PrimaryActionButton onClick={openCreateModal}>اضافة متجر جديد</PrimaryActionButton> : undefined}
           />
         ) : (
           /*
@@ -544,7 +549,7 @@ const Stores = () => {
                 <th className="w-28 text-right max-xl:hidden">نوع الاشتراك</th>
                 <th className="w-28 text-right">الانتهاء</th>
                 <th className="w-28 text-right max-2xl:hidden">الإنشاء</th>
-                <th className="w-20 text-right">العمليات</th>
+                {canManageStores && <th className="w-20 text-right">العمليات</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
@@ -578,6 +583,7 @@ const Stores = () => {
                     </td>
                     <td className="whitespace-nowrap tabular-nums text-zinc-600">{row.endDate}</td>
                     <td data-card="hide" className="whitespace-nowrap tabular-nums text-zinc-400 max-2xl:hidden">{row.createdAt}</td>
+                    {canManageStores && (
                     <td>
                       <div className="flex items-center gap-1">
                         <button type="button" onClick={() => openEditModal(store)} className="grid size-7 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700" aria-label="تعديل">
@@ -588,6 +594,7 @@ const Stores = () => {
                         </button>
                       </div>
                     </td>
+                    )}
                   </tr>
                 );
               })}
