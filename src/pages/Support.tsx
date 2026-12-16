@@ -471,7 +471,7 @@ const Support = () => {
         title={pageTitle}
         description={
           <>
-            هناك <span className="font-semibold text-ink">{total.toLocaleString('en-US')} بطاقة</span> في {pageDescriptionLabel}
+            عدد التذاكر <span className="font-semibold text-ink">{total.toLocaleString('en-US')}</span> في {pageDescriptionLabel}
           </>
         }
         icon={<PageTitleIcon className="h-5 w-5 sm:h-6 sm:w-6" />}

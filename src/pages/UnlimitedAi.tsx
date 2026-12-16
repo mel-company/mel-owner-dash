@@ -131,7 +131,7 @@ const UnlimitedAi = () => {
     <div className="page-shell space-y-6 text-right" dir="rtl">
       <PageHeader
         title="الذكاء الاصطناعي غير المحدود"
-        description={`أرقام لا يُخصم منها رصيد الذكاء الاصطناعي، بحد يومي لإنشاء المتاجر (${DEFAULT_DAILY_LIMIT} افتراضياً). يبدأ اليوم من منتصف الليل بتوقيت بغداد. يمكن لهذه الأرقام الدخول بالرمز 1212 أو بالرمز المرسل.`}
+        description={`أرقام لا يُخصم منها رصيد الذكاء الاصطناعي، بحد يومي لإنشاء المتاجر (${DEFAULT_DAILY_LIMIT} افتراضياً). يبدأ اليوم من منتصف الليل بتوقيت بغداد.`}
         icon={<InfinityIcon className="h-5 w-5" />}
         action={<PrimaryActionButton onClick={openCreate}>إضافة رقم</PrimaryActionButton>}
       />

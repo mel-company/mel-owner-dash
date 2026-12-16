@@ -181,8 +181,13 @@ export const PartnersTab = () => {
   const standard = policies.find((p) => p.code === 'STANDARD');
   const policyOf = (id: string | null) => policies.find((p) => p.id === id) ?? standard;
   const policyOptions = useMemo(
-    () => policies.map((p) => ({ value: p.code === 'STANDARD' ? '' : p.id, label: policyLine(p) })),
-    [policies],
+    // The old sales team's 5% + 15% is only for merchants the legacy import
+    // moved; a partner already on it keeps it, nobody new is put on it.
+    () =>
+      policies
+        .filter((p) => p.code !== 'LEGACY' || p.id === form.policyId)
+        .map((p) => ({ value: p.code === 'STANDARD' ? '' : p.id, label: policyLine(p) })),
+    [policies, form.policyId],
   );
 
   const counts = useMemo(() => {
@@ -347,7 +352,7 @@ export const PartnersTab = () => {
                 return (
                   <tr key={p.id} className="text-zinc-700 hover:bg-zinc-50/70">
                     <Td>
-                      <button type="button" onClick={canManage ? () => openEdit(p) : undefined} disabled={!canManage} className="flex min-w-0 items-center gap-3 text-start disabled:cursor-default" data-card="title">
+                      <button type="button" onClick={canManage ? () => openEdit(p) : undefined} disabled={!canManage} title={canManage ? undefined : 'التعديل للمالك ومن يملك صلاحية إدارة الشركاء'} className="flex min-w-0 items-center gap-3 text-start disabled:cursor-default" data-card="title">
                         <UserAvatar team seed={p.id} className="size-8 shrink-0" />
                         <span className="min-w-0">
                           <span className="flex min-w-0 items-center gap-1 font-medium text-zinc-950">
@@ -372,8 +377,9 @@ export const PartnersTab = () => {
                       </span>
                     </Td>
                     <Td className="tabular-nums">{fmt(p.merchants)}</Td>
-                    <Td>{balance ? <Figure value={money(balance)} tone="amber" /> : <span className="text-zinc-400">—</span>}</Td>
-                    <Td>{p.paid ? <Figure value={money(p.paid)} tone="green" /> : <span className="text-zinc-400">—</span>}</Td>
+                    <Td>{balance ? <Figure value={money(balance)} tone="amber" /> : <span className="text-zinc-400 tabular-nums">0</span>}</Td>
+                    {/* 0, like the summary above: «—» read as "unknown". */}
+                    <Td>{p.paid ? <Figure value={money(p.paid)} tone="green" /> : <span className="text-zinc-400 tabular-nums">0</span>}</Td>
                     <Td>
                       {p.status === 'TERMINATED' || p.status === 'REJECTED' ? (
                         <Pill tone="red">{PARTNER_STATUS_LABEL[p.status]}</Pill>

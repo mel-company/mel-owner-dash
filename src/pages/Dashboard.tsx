@@ -174,6 +174,8 @@ const OwnerDashboard = () => {
         name: 'الطلبات',
         type: 'bar',
         barMaxWidth: 32,
+        // The count on each bar, so the five add up to the total on a phone too.
+        label: { show: true, position: 'top', color: '#52525b', fontSize: 11, fontFamily: 'Inter, sans-serif' },
         data: rows.map((row) => ({
           value: row.value,
           itemStyle: { color: '#2a78d6', borderRadius: [4, 4, 0, 0] },
@@ -197,13 +199,13 @@ const OwnerDashboard = () => {
     if (empty == null) {
       // Older server: can't separate "no products" from "no orders" yet.
       return [
-        { name: 'نشطة', value: active },
+        { name: 'طلب خلال 30 يوماً', value: active },
         { name: 'لها طلبات سابقة فقط', value: dormant },
         { name: 'بدون طلبات', value: withoutOrders },
       ];
     }
     return [
-      { name: 'نشطة', value: active },
+      { name: 'طلب خلال 30 يوماً', value: active },
       { name: 'لها طلبات سابقة فقط', value: dormant },
       { name: 'لديها منتجات بلا طلبات', value: Math.max(0, withoutOrders - empty) },
       { name: 'بلا منتجات ولا طلبات', value: empty },
@@ -215,9 +217,19 @@ const OwnerDashboard = () => {
   const storesEmpty = !storeMetrics.totalStores;
 
   const expiredSubscriptions = riskData.storesWithExpiredSubscriptions?.length || 0;
-  const riskCount = expiredSubscriptions
-    + (riskData.storesWithHighRefunds?.length || 0)
-    + (riskData.abusedCoupons?.length || 0);
+  /**
+   * Stores, not alerts: a store with two reasons counts once. The order-drop
+   * list is a reason too. The note lists how many alerts of each kind.
+   */
+  const riskStores = new Set<string>([
+    ...(riskData.storesWithExpiredSubscriptions ?? []).map((row) => row.storeId),
+    ...(riskData.storesWithHighRefunds ?? []).map((row) => row.storeId),
+    ...(riskData.abusedCoupons ?? []).map((row) => row.storeId ?? row.couponId),
+    ...(riskData.storesWithDropInOrders ?? []).map((row) => row.storeId),
+  ]).size;
+  const riskCount = riskStores;
+  const dropCount = riskData.storesWithDropInOrders?.length ?? 0;
+  const dropEligible = riskData.dropEligibleStores;
 
   const activeShare = storeMetrics.totalStores
     ? Math.round(((storeMetrics.activeStores || 0) / storeMetrics.totalStores) * 100)
@@ -225,6 +237,7 @@ const OwnerDashboard = () => {
 
   const openTickets = adminData.ticketsOpen ?? adminData.ticketsOpened;
   const settledOrders = (byStatus?.delivered ?? 0) + (byStatus?.cancelled ?? 0);
+  const openOrders = (byStatus?.pending ?? 0) + (byStatus?.processing ?? 0) + (byStatus?.shipped ?? 0);
   const successRate = ordersData.orderSuccessRate ?? 0;
   const totalStores = storeMetrics.totalStores || 0;
   const withoutProducts = storeMetrics.storesWithoutProducts || 0;
@@ -242,27 +255,27 @@ const OwnerDashboard = () => {
   }> = [
     settledOrders === 0
       ? {
-          label: 'معدل نجاح الطلبات',
+          label: 'نسبة التسليم من الطلبات المحسومة',
           value: '—',
           tone: 'slate',
           status: 'لا بيانات',
-          note: 'لا توجد طلبات مسلّمة أو ملغاة بعد',
+          note: 'لا توجد طلبات محسومة (مسلّمة أو ملغاة) بعد',
           icon: CheckmarkCircle02Icon,
         }
       : {
-          label: 'معدل نجاح الطلبات',
+          label: 'نسبة التسليم من الطلبات المحسومة',
           value: `${successRate.toFixed(1)}%`,
           tone: successRate >= 80 ? 'green' : successRate >= 60 ? 'amber' : 'red',
           status: successRate >= 80 ? 'جيد' : successRate >= 60 ? 'متوسط' : 'ضعيف',
-          note: `${(byStatus?.delivered ?? 0).toLocaleString('en-US')} مسلّمة مقابل ${(byStatus?.cancelled ?? 0).toLocaleString('en-US')} ملغاة`,
+          note: `${(byStatus?.delivered ?? 0).toLocaleString('en-US')} مسلّمة من ${settledOrders.toLocaleString('en-US')} محسومة · ${openOrders.toLocaleString('en-US')} قيد التنفيذ لا تدخل`,
           icon: CheckmarkCircle02Icon,
         },
     {
-      label: 'مبيعات المتاجر',
+      label: 'قيمة طلبات المتاجر المسلّمة',
       value: formatMoney(kpis.store_sales_total),
       tone: 'blue',
       status: 'للمتابعة',
-      note: `الطلبات المسلّمة بعد الخصم · هذا الشهر ${formatMoney(kpis.store_sales_this_month)}`,
+      note: `مال التجار لا ميل · كل الفترات، بعد الخصم وبدون أجور التوصيل · هذا الشهر ${formatMoney(kpis.store_sales_this_month)}`,
       icon: Invoice03Icon,
     },
     {
@@ -282,29 +295,30 @@ const OwnerDashboard = () => {
       icon: Alert02Icon,
     },
     {
-      label: 'المتاجر بدون منتجات',
+      label: 'متاجر بلا منتجات حالياً',
       value: withoutProducts.toLocaleString('en-US'),
       tone: withoutProducts > 0 ? 'amber' : 'green',
       status: withoutProducts > 0 ? 'متابعة' : 'مستقر',
       note: totalStores
-        ? `${Math.round((withoutProducts / totalStores) * 100)}% من المتاجر`
+        ? `${Math.round((withoutProducts / totalStores) * 100)}% من المتاجر · يشمل متاجر لها طلبات سابقة`
         : 'لا توجد متاجر',
       icon: Package01Icon,
     },
     {
-      label: 'المحافظات التي فيها طلبات',
+      label: 'محافظات التسليم',
       value: statesWithOrders.toLocaleString('en-US'),
       tone: 'blue',
       status: statesWithOrders > 0 ? 'نشط' : 'لا بيانات',
-      note: topState ? `الأكثر طلباً: ${topState.stateName} (${topState.orderCount.toLocaleString('en-US')})` : 'لا توجد طلبات بعنوان محافظة',
+      note: topState ? `من عنوان التسليم في الطلب · الأكثر: ${topState.stateName} (${topState.orderCount.toLocaleString('en-US')})` : 'لا توجد طلبات بعنوان محافظة',
       icon: Globe02Icon,
     },
     {
       label: 'تبني الميزات',
-      value: `${Math.round(featuresData.storesUsingOnlinePaymentsPercent ?? 0)}% دفع إلكتروني`,
+      value: `${formatCount(featuresData.storesUsingOnlinePayments ?? 0)} من ${formatCount(totalStores)} دفع إلكتروني`,
       tone: 'violet',
       status: 'للمتابعة',
-      note: `كوبونات ${Math.round(featuresData.storesUsingCouponsPercent ?? 0)}% · شركة توصيل ${Math.round(featuresData.storesUsingDeliveryIntegrationPercent ?? 0)}% من المتاجر`,
+      // Set up, not used: a payment method switched on, a coupon made, a courier linked.
+      note: `متاجر فعّلت الميزة لا استخدمتها · كوبونات ${formatCount(featuresData.storesUsingCoupons ?? 0)} · شركة توصيل ${formatCount(featuresData.storesUsingDeliveryIntegration ?? 0)}`,
       icon: AnalyticsUpIcon,
     },
     {
@@ -312,7 +326,9 @@ const OwnerDashboard = () => {
       value: avgReply ? formatHours(avgReply) : '—',
       tone: !avgReply ? 'slate' : avgReply <= 4 ? 'green' : avgReply <= 24 ? 'amber' : 'red',
       status: !avgReply ? 'لا بيانات' : avgReply <= 4 ? 'جيد' : avgReply <= 24 ? 'متوسط' : 'بطيء',
-      note: 'من فتح التذكرة حتى أول رد من الفريق',
+      note: adminData.ticketsWithFirstReply != null
+        ? `من فتح التذكرة حتى أول رد · من ${formatCount(adminData.ticketsWithFirstReply)} تذكرة لها رد، كل الفترات`
+        : 'من فتح التذكرة حتى أول رد من الفريق',
       icon: CustomerSupportIcon,
     },
   ];
@@ -354,13 +370,13 @@ const OwnerDashboard = () => {
             icon: <HugeiconsIcon icon={StoreManagement01Icon} />,
           },
           {
-            label: 'المتاجر النشطة',
+            label: 'متاجر تلقت طلباً',
             value: formatCount(storeMetrics.activeStores),
-            sub: activeShare != null ? `${activeShare}% · طلب خلال 30 يوماً` : 'طلب خلال 30 يوماً',
+            sub: activeShare != null ? `${activeShare}% من المتاجر · خلال 30 يوماً` : 'خلال 30 يوماً',
             icon: <HugeiconsIcon icon={UserGroupIcon} />,
           },
           {
-            label: 'إيرادات المنصة',
+            label: 'صافي تحصيلات ميل',
             value: formatMoney(kpis.total_revenue),
             sub: `اليوم ${formatMoney(kpis.revenue_today)} · الشهر ${formatMoney(kpis.revenue_this_month)}`,
             icon: <HugeiconsIcon icon={Wallet02Icon} />,
@@ -369,7 +385,7 @@ const OwnerDashboard = () => {
           {
             label: 'إجمالي الطلبات',
             value: formatCount(ordersData.totalOrders),
-            sub: `اليوم ${formatCount(ordersData.ordersToday)} · 7 أيام ${formatCount(ordersData.ordersLast7Days)}`,
+            sub: `كل المتاجر · اليوم ${formatCount(ordersData.ordersToday)} · آخر 7 أيام ${formatCount(ordersData.ordersLast7Days)}`,
             icon: <HugeiconsIcon icon={Invoice03Icon} />,
           },
           {
@@ -381,7 +397,11 @@ const OwnerDashboard = () => {
           },
           {
             label: 'متاجر بهبوط طلبات',
-            value: formatCount(riskData.storesWithDropInOrders?.length),
+            value: dropEligible === 0 ? '—' : formatCount(riskData.storesWithDropInOrders?.length),
+            // 50%+ fewer orders than the 30 days before, among stores with 10+ orders then.
+            sub: dropEligible === 0
+              ? 'لا بيانات كافية: لا متجر بـ 10 طلبات في الشهر السابق'
+              : `هبوط 50%+ عن الـ 30 يوماً السابقة${dropEligible != null ? ` · من ${formatCount(dropEligible)} متجراً يمكن قياسه` : ''}`,
             icon: <HugeiconsIcon icon={Package01Icon} />,
             tone: riskData.storesWithDropInOrders?.length ? 'amber' : undefined,
           },
@@ -392,8 +412,11 @@ const OwnerDashboard = () => {
             tone: expiredSubscriptions ? 'red' : undefined,
           },
           {
-            label: 'مخاطر تحتاج متابعة',
+            label: 'متاجر تحتاج متابعة',
             value: riskData.storesWithExpiredSubscriptions ? riskCount.toLocaleString('en-US') : '—',
+            sub: riskData.storesWithExpiredSubscriptions
+              ? `منتهية ${formatCount(expiredSubscriptions)} · إلغاء مرتفع ${formatCount(riskData.storesWithHighRefunds?.length ?? 0)} · كوبونات ${formatCount(riskData.abusedCoupons?.length ?? 0)} · هبوط ${formatCount(dropCount)}`
+              : undefined,
             icon: <HugeiconsIcon icon={Alert02Icon} />,
             tone: riskCount ? 'red' : undefined,
           },
@@ -416,7 +439,7 @@ const OwnerDashboard = () => {
             {
               key: 'orders',
               label: 'الطلبات',
-              description: 'كل طلبات المتاجر القائمة حسب الحالة',
+              description: `كل المتاجر، كل الفترات: ${formatCount(ordersData.totalOrders)} طلب حسب الحالة`,
               empty: ordersEmpty,
               emptyText: byStatus ? 'لا توجد طلبات للعرض' : 'الرسم يحتاج تحديث الخادم',
               emptyKind: 'bars',
@@ -426,7 +449,7 @@ const OwnerDashboard = () => {
             {
               key: 'stores',
               label: 'حالة المتاجر',
-              description: `${formatCount(storeMetrics.activeStores)} نشطة من أصل ${formatCount(storeMetrics.totalStores)}`,
+              description: `كل متجر في شريحة واحدة · ${formatCount(storeMetrics.activeStores)} تلقت طلباً خلال 30 يوماً من أصل ${formatCount(storeMetrics.totalStores)}`,
               empty: storesEmpty,
               emptyText: 'لا توجد بيانات متاجر للعرض',
               emptyKind: 'ranked',

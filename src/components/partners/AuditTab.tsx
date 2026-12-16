@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertMessage, PrimaryActionButton, TableShell, TableSkeleton } from '@/components/dashboard';
-import { day, errorMessage, partnersService, type AuditRow } from '@/services/partnersService';
+import { errorMessage, partnersService, type AuditRow } from '@/services/partnersService';
 import { HeadRow, Td, Th } from './shared';
 import { useCanManagePartners } from './useCanManagePartners';
 
@@ -22,7 +22,32 @@ const ACTION_LABEL: Record<string, string> = {
   ALERT_CLEARED: 'تنبيه سليم',
   ALERT_CONFIRMED: 'احتيال مؤكد',
   LEGACY_IMPORT: 'نقل البيانات القديمة',
+  CREATE_PARTNER: 'إنشاء شريك',
+  CREATE_POLICY: 'إنشاء سياسة',
+  SEND_INVITE: 'إرسال دعوة',
 };
+
+/** What an action was done to. */
+const ENTITY_LABEL: Record<string, string> = {
+  sales_member: 'شريك',
+  partner_policy: 'سياسة',
+  payout_statement: 'كشف',
+  commission_entry: 'حركة',
+  merchant_attribution: 'تاجر',
+  fraud_alert: 'تنبيه',
+};
+
+/** Day and time in Baghdad, so a resend can be told apart from a double entry. */
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', {
+    timeZone: 'Asia/Baghdad',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 
 /** Every admin action on partner money (insert-only), and the one-time move of the old sales team data. */
 export const AuditTab = () => {
@@ -70,15 +95,23 @@ export const AuditTab = () => {
               <Th>التاريخ</Th>
               <Th>من</Th>
               <Th>الإجراء</Th>
+              <Th>على</Th>
               <Th>السبب</Th>
             </HeadRow>
             <tbody className="divide-y divide-zinc-100">
               {rows.map((r) => (
                 <tr key={r.id} className="text-zinc-700">
-                  <Td className="tabular-nums text-zinc-500">{day(r.createdAt)}</Td>
+                  <Td className="tabular-nums text-zinc-500"><span dir="ltr">{when(r.createdAt)}</span></Td>
                   <Td>{r.adminName ?? (r.adminId ? r.adminId.slice(0, 8) : 'النظام')}</Td>
-                  <Td className="font-medium">{ACTION_LABEL[r.action] ?? r.action}</Td>
-                  <Td className="max-w-[360px] truncate text-xs text-zinc-500">{r.reason ?? ''}</Td>
+                  <Td className="font-medium">
+                    {ACTION_LABEL[r.action] ?? r.action}
+                    <span className="block font-mono text-[10px] font-normal text-zinc-400" dir="ltr">{r.action}</span>
+                  </Td>
+                  <Td className="text-xs text-zinc-500">
+                    {ENTITY_LABEL[r.entity] ?? r.entity}
+                    {r.entityId && <span className="ms-1 font-mono text-[10px] text-zinc-400" dir="ltr">{r.entityId.slice(0, 8)}</span>}
+                  </Td>
+                  <Td className="max-w-[360px] truncate text-xs text-zinc-500">{r.reason || <span className="text-zinc-300">بلا سبب</span>}</Td>
                 </tr>
               ))}
             </tbody>

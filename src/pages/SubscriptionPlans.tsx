@@ -38,6 +38,7 @@ import {
   type PlanPayload,
 } from '../services/plansService';
 import { systemSubscriptionsService, type Subscription } from '../services/systemSubscriptionsService';
+import { partnersService } from '../services/partnersService';
 import { renderText } from '@/utils/renderText';
 import {
   subscriptionStatusLabel,
@@ -143,6 +144,18 @@ const SubscriptionPlans = () => {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  /** The trial's length, which «شركاء ميل» › السياسة owns; null when unreadable. */
+  const [trialDays, setTrialDays] = useState<number | null>(null);
+  useEffect(() => {
+    partnersService
+      .policies()
+      .then((list) => {
+        const standard = list.find((p) => p.code === 'STANDARD');
+        setTrialDays(standard?.current?.values.trialDays ?? null);
+      })
+      .catch(() => undefined);
   }, []);
 
   /**
@@ -318,7 +331,7 @@ const SubscriptionPlans = () => {
     <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="باقات الاشتراك"
-        description={<>هناك <span className="font-semibold text-ink">{plans.length} باقة</span> و <span className="font-semibold text-ink">{subscriptionTotal} اشتراك</span></>}
+        description={<>عدد الباقات <span className="font-semibold text-ink">{plans.length}</span> · عدد الاشتراكات <span className="font-semibold text-ink">{subscriptionTotal}</span></>}
         icon={<Crown className="h-6 w-6" />}
         action={<PrimaryActionButton onClick={openCreateDrawer}>إضافة باقة<Plus className="h-4 w-4" /></PrimaryActionButton>}
       />
@@ -505,7 +518,7 @@ const SubscriptionPlans = () => {
                 {/* The trial's length in days is set in «شركاء ميل» › السياسة
                     (15 by default); this switch only turns it on per plan. */}
                 <SwitchField
-                  label="تجربة مجانية"
+                  label={trialDays != null ? `تجربة مجانية (${trialDays} يوماً، من سياسة الشركاء)` : 'تجربة مجانية (مدتها في سياسة الشركاء)'}
                   checked={formData.promo_enabled && formData.promo_free_months > 0}
                   onChange={(checked) =>
                     setFormData((current) =>

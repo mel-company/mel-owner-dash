@@ -70,9 +70,21 @@ const usd = (value: number | null | undefined) =>
 const duration = (seconds: number | null | undefined) => {
   if (seconds == null) return '—';
   if (seconds < 60) return `${seconds} ث`;
+  if (seconds >= 3600) {
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    return mins ? `${hours} س ${mins} د` : `${hours} س`;
+  }
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return rest ? `${minutes} د ${rest} ث` : `${minutes} د`;
+};
+
+/** AI spend kinds beside the store build itself. */
+const KIND_LABEL: Record<string, string> = {
+  STORE_GENERATION: 'البناء',
+  DESIGN_PROPOSAL: 'اقتراح التصميم',
+  DESIGN_REVISION: 'تعديل التصميم',
 };
 
 const dateTime = (iso: string) =>
@@ -358,14 +370,28 @@ const AiGenerations = () => {
             value={duration(summary.durationSeconds.median)}
             icon={<Clock />}
             tone="slate"
-            sub={summary.durationSeconds.p90 != null ? `أبطأ 10%: ${duration(summary.durationSeconds.p90)}` : 'الوسيط'}
+            sub={
+              summary.durationSeconds.samples === 1
+                ? 'عينة واحدة'
+                : [
+                    summary.durationSeconds.p90 != null ? `أبطأ 10%: ${duration(summary.durationSeconds.p90)}` : 'الوسيط',
+                    summary.durationSeconds.samples != null ? `من ${summary.durationSeconds.samples} بناء` : null,
+                  ].filter(Boolean).join(' · ')
+            }
           />
           <StatCard
             title="كلفة البناء الواحد"
             value={usd(summary.cost.perBuildUsd)}
             icon={<Wallet />}
             tone="slate"
-            sub={`المجموع ${usd(summary.cost.totalUsd)}`}
+            // The total also holds design proposals and revisions, which the
+            // per-build figure (store builds only) leaves out.
+            sub={[
+              `المجموع ${usd(summary.cost.totalUsd)}`,
+              ...summary.cost.byKind
+                .filter((k) => k.kind !== 'STORE_GENERATION' && k.cost > 0)
+                .map((k) => `${KIND_LABEL[k.kind] ?? k.kind} ${usd(k.cost)}`),
+            ].join(' · ')}
           />
         </div>
       )}

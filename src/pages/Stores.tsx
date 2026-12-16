@@ -427,9 +427,9 @@ const Stores = () => {
   const stats = useMemo(() => {
     const shown = (value?: number) => (typeof value === 'number' ? value : '—');
     return [
-      { title: 'أجمالي المتاجر', value: total || stores.length, icon: <StoreIcon />, tone: 'blue' as const },
+      { title: 'إجمالي المتاجر', value: total || stores.length, icon: <StoreIcon />, tone: 'blue' as const },
       { title: 'المتاجر الجديدة هذا الشهر', value: shown(listStats.newThisMonth), icon: <CirclePlus />, tone: 'teal' as const },
-      { title: 'المتاجر النشطة', value: shown(listStats.active), icon: <StoreIcon />, tone: 'amber' as const },
+      { title: 'متاجر باشتراك سارٍ', value: shown(listStats.active), icon: <StoreIcon />, tone: 'amber' as const },
       { title: 'الاشتراكات المنتهية', value: shown(listStats.expired), icon: <CalendarDays />, tone: 'rose' as const },
     ];
   }, [stores, total, listStats]);
@@ -453,7 +453,7 @@ const Stores = () => {
     <div className="page-shell text-right" dir="rtl">
       <PageHeader
         title="إدارة المتاجر"
-        description={<>هناك <span className="font-medium text-zinc-700">{total || visibleStores.length}</span> متجر في قائمة المتاجر</>}
+        description={<>عدد المتاجر في القائمة <span className="font-medium text-zinc-700">{total || visibleStores.length}</span></>}
         icon={<StoreIcon />}
         action={canManageStores ? (
           <PrimaryActionButton onClick={openCreateModal}>

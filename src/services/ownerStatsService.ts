@@ -108,6 +108,7 @@ export interface RiskAttention {
   abusedCoupons?: Array<{
     couponId: string;
     couponCode: string;
+    storeId?: string;
     [key: string]: unknown;
   }>;
   storesWithDropInOrders?: Array<{
@@ -115,6 +116,8 @@ export interface RiskAttention {
     storeName: string;
     [key: string]: unknown;
   }>;
+  /** Stores with 10+ orders in the previous 30 days: the only ones a drop can be judged on. */
+  dropEligibleStores?: number;
 }
 
 export interface CountryOrder {
@@ -173,6 +176,8 @@ export interface AdminProductivity {
   ticketsResolvedPercent?: number;
   /** Average hours from a ticket opening to the team's first reply. */
   avgResponseTimeHours?: number;
+  /** Tickets the average comes from: those with a first reply. */
+  ticketsWithFirstReply?: number;
   mostTicketType?: {
     type: string;
     count: number;

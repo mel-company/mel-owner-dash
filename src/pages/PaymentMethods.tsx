@@ -757,7 +757,10 @@ const MethodsTable = ({ rows, providers, onEdit, onDelete, onToggle }: { rows: P
       </tr>
     </thead>
     <tbody className="divide-y divide-zinc-100">
-      {rows.map((method, index) => (
+      {/* Equal positions fall back to the name, so the order never shuffles. */}
+      {[...rows]
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.name.localeCompare(b.name, 'ar'))
+        .map((method, index) => (
         <tr key={method.id} className="text-sm text-zinc-700 transition hover:bg-zinc-50/70">
           <td className="px-5 py-4 font-semibold text-zinc-950">{method.name}</td>
           <td className="px-5 py-4 font-medium text-zinc-600">{method.code}</td>

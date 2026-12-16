@@ -39,7 +39,7 @@ const SECTIONS: Section[] = [
 
 const SWITCHES: { key: keyof PolicyValues['activation']; label: string }[] = [
   { key: 'requireStoreName', label: 'اسم المتجر' },
-  { key: 'requireLogo', label: 'الشعار' },
+  // No logo rule (Ali, 2026-12-16): management's text asks for 3 products only.
   { key: 'requireDelivery', label: 'التوصيل' },
   { key: 'requirePublished', label: 'المتجر منشور' },
 ];

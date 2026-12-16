@@ -553,7 +553,7 @@ const FinancialAi = () => {
           title="رصيد غير مستهلك"
           value={formatMoney(summary?.deferredLiability, currency, activeRate, 'iqd')}
           tone="amber"
-          hint="التزام مؤجل"
+          hint="رصيد مشترى لم يُستخدم، بسعر الحزمة · التزام مؤجل"
         />
       </div>
 
@@ -581,7 +581,7 @@ const FinancialAi = () => {
       <Card className="gap-4 rounded-2xl border-zinc-200/80 py-5 shadow-none">
         <CardHeader className="gap-0.5 px-5">
           <CardTitle className="text-sm font-semibold text-ink">الاستهلاك</CardTitle>
-          <CardDescription>ملخص استخدام المنصة للذكاء الاصطناعي</CardDescription>
+          <CardDescription>وحدات مختلفة لا تُجمع: التشغيل = طلب واحد من تاجر (إنشاء متجر أو رسالة محرر)، وقد يستدعي التشغيل عدة نداءات للنماذج.</CardDescription>
         </CardHeader>
         <CardContent className="px-5 pt-0">
           <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-zinc-100 md:grid-cols-4">
@@ -593,10 +593,9 @@ const FinancialAi = () => {
               { label: 'رموز مدخلة', value: formatTokens(summary?.usage.promptTokens ?? 0) },
               { label: 'رموز مخرجة', value: formatTokens(summary?.usage.completionTokens ?? 0) },
               { label: 'من الذاكرة المؤقتة', value: `${summary?.usage.cacheHitPercent ?? 0}%` },
-              {
-                label: 'رصيد غير مستهلك',
-                value: `${summary?.deferredCredits.generations ?? 0} / ${summary?.deferredCredits.editor ?? 0}`,
-              },
+              // Two different credits, so two rows rather than an unlabelled «20 / 0».
+              { label: 'رصيد بناء متاجر غير مستهلك', value: (summary?.deferredCredits.generations ?? 0).toLocaleString('en-US') },
+              { label: 'رصيد رسائل محرر غير مستهلك', value: (summary?.deferredCredits.editor ?? 0).toLocaleString('en-US') },
             ].map((item) => (
               <div key={item.label} className="border-zinc-100 px-4 py-3 [&:not(:nth-child(4n))]:md:border-l [&:nth-child(-n+4)]:md:border-b max-md:border-b max-md:odd:border-l">
                 <p className="text-xs text-zinc-500">{item.label}</p>

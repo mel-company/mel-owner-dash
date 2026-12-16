@@ -166,7 +166,12 @@ export const GatewaysTable = ({
         <th className="px-5 py-4">البوابة</th>
         <th className="px-5 py-4">الحالة</th>
         <th className="px-5 py-4">الاستخدام في المنصة</th>
-        <th className="px-5 py-4">المعاملات</th>
+        {/* All time: store checkouts plus Mel billing that asked for money, so
+            free trials are left out and it won't match the accounting list. */}
+        <th className="px-5 py-4" title="كل الفترات: دفعات طلبات المتاجر ودفعات اشتراكات ميل بمبلغ عبر هذه البوابة. التجارب المجانية غير محسوبة، لذلك لا يساوي قائمة الحسابات المالية. «—» طريقة بلا بوابة إلكترونية (مثل الدفع عند الاستلام).">
+          المعاملات
+          <span className="block text-[10px] font-normal text-zinc-400">كل الفترات · «—» بلا بوابة</span>
+        </th>
         <th className="px-5 py-4">آخر طلب</th>
         <th className="px-5 py-4">تفعيل</th>
         <th className="px-5 py-4">
