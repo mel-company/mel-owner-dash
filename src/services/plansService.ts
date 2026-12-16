@@ -34,6 +34,8 @@ export interface Plan {
   yearly_price: number;
   enabled: boolean;
   most_popular: boolean;
+  /** Icon key on the plan cards (`src/lib/planIcons.ts`); null: picked by position. */
+  icon?: string | null;
   /** Stable machine key: GO | PLUS. Entitlement checks look this up, not the name. */
   code: string | null;
   max_users: number;
@@ -122,6 +124,7 @@ export interface PlanPayload {
   yearly_price?: number;
   enabled: boolean;
   most_popular: boolean;
+  icon?: string | null;
   code?: string | null;
   max_users: number;
   ai_store_credits: number;
