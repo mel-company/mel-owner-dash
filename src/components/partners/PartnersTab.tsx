@@ -473,7 +473,7 @@ export const PartnersTab = () => {
                   <FormField
                     label="أيام التجربة"
                     type="number"
-                    placeholder={`${chosenPolicy?.current?.values.trialDays ?? 15} (من السياسة)`}
+                    placeholder={`${chosenPolicy?.current?.values.trialDays ?? 14} (من السياسة)`}
                     value={form.trialDays}
                     onChange={(v) => set({ trialDays: v })}
                   />
