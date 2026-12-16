@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from '@hugeicons/react';
+import { PLAN_ICONS, planIconFor } from '@/lib/planIcons';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowUp, CheckCircle, Crown, Eye, EyeOff, Pencil, Plus, RotateCcw, Trash2, Repeat } from 'lucide-react';
@@ -57,6 +59,7 @@ const defaultPlanForm: PlanPayload = {
   monthly_price: 0,
   enabled: true,
   most_popular: false,
+  icon: null,
   code: '',
   max_users: 1,
   ai_store_credits: 0,
@@ -196,6 +199,7 @@ const SubscriptionPlans = () => {
       monthly_price: plan.monthly_price || 0,
       enabled: plan.enabled,
       most_popular: plan.most_popular,
+      icon: plan.icon ?? null,
       code: plan.code ?? '',
       max_users: plan.max_users ?? 1,
       ai_store_credits: plan.ai_store_credits ?? 0,
@@ -454,6 +458,35 @@ const SubscriptionPlans = () => {
                   value={formData.order_number ?? ''}
                   onChange={(value) => setFormData((current) => ({ ...current, order_number: value === '' ? null : Number(value) }))}
                 />
+                <div className="md:col-span-2">
+                  <p className="mb-2 text-sm font-medium text-zinc-700">أيقونة الباقة</p>
+                  <div role="radiogroup" aria-label="أيقونة الباقة" className="flex flex-wrap gap-2">
+                    {PLAN_ICONS.map((entry) => {
+                      const picked = formData.icon === entry.key;
+                      return (
+                        <button
+                          key={entry.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={picked}
+                          aria-label={entry.label}
+                          title={entry.label}
+                          onClick={() =>
+                            setFormData((current) => ({ ...current, icon: picked ? null : entry.key }))
+                          }
+                          className={`grid size-10 place-items-center rounded-xl border transition ${
+                            picked
+                              ? 'border-ink bg-zinc-100 text-ink'
+                              : 'border-zinc-200 text-zinc-500 hover:border-zinc-300 hover:text-zinc-800'
+                          }`}
+                        >
+                          <HugeiconsIcon icon={entry.icon} size={18} strokeWidth={1.75} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-400">تظهر على بطاقة الباقة في الموقع ولوحة التاجر.</p>
+                </div>
                 {/* The machine code (BASIC / PLUS / GO) and the legacy feature
                     and module rows are not on the form: they confused more than
                     they set. Editing keeps whatever the plan already has. */}
@@ -833,7 +866,11 @@ const PlanCard = ({ plan, onEdit, onDelete }: { plan: Plan; onEdit: (plan: Plan)
   <div className="flex h-full flex-col rounded-2xl border border-zinc-200/80 bg-white p-5 text-right transition hover:border-zinc-300">
     <div className="mb-5 flex items-start gap-3">
       <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-500">
-        <Crown className="h-4 w-4" strokeWidth={1.75} />
+        {planIconFor(plan.icon) ? (
+          <HugeiconsIcon icon={planIconFor(plan.icon)!} size={16} strokeWidth={1.75} />
+        ) : (
+          <Crown className="h-4 w-4" strokeWidth={1.75} />
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
