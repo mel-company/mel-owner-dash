@@ -519,8 +519,12 @@ const DeliveryCompanies = () => {
               <th className="px-5 py-4 text-right font-medium">شركة الشحن</th>
               <th className="px-5 py-4 text-right font-medium">الحالة</th>
               <th className="px-5 py-4 text-right font-medium">نوع التكامل</th>
-              <th className="px-5 py-4 text-right font-medium">الخدمات المفعلة</th>
-              <th className="px-5 py-4 text-right font-medium">آخر مزامنة</th>
+              {/* What the courier offers; usable only while the row says متصل. */}
+              <th className="px-5 py-4 text-right font-medium">الخدمات المتاحة</th>
+              <th className="px-5 py-4 text-right font-medium" title="آخر مرة حدّث فيها طرد من هذه الشركة حالته، لا آخر فحص للاتصال. غياب الطرود لا يعني عطلاً.">
+                آخر مزامنة
+                <span className="block text-[10px] text-zinc-400">آخر تحديث طرد</span>
+              </th>
               {/* Same definition as the detail drawer (and the server):
                   delivered ÷ (delivered + failed + returned). Cancelled and
                   in-flight parcels are outside it. */}
@@ -530,7 +534,7 @@ const DeliveryCompanies = () => {
               >
                 معدل التسليم
                 <span className="block text-[10px] text-zinc-400">
-                  من الطرود المنتهية
+                  من الطرود المنتهية · «—» لا طرود منتهية
                 </span>
               </th>
               <th className="px-5 py-4 text-right font-medium">إجراءات</th>

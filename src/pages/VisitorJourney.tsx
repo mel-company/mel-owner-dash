@@ -534,6 +534,11 @@ const StepTable = ({
           </div>
         );
       })}
+      {/* The two groups are counted on different people: anonymous visits on
+          mel.iq, and accounts by the day they were made. */}
+      <p className="border-t border-zinc-100 px-4 py-2.5 text-[11px] leading-5 text-zinc-400 sm:px-5">
+        الزوار مجهولون ويُعدّون بالزيارات، والحسابات تُعدّ بتاريخ إنشائها، فلا يثبت أن كل حساب جاء من زوار الفترة. «—» تعني أن المرحلة السابقة صفر أو أن المرحلة ليست إلزامية (يمكن دخول المحرر دون تصميم بالذكاء)، فلا تُحسب نسبة.
+      </p>
     </div>
   );
 };
@@ -768,7 +773,7 @@ const JourneyBanner = ({
     ? accounts > visitors
       ? `${fmt(visitors)} زائر و${fmt(accounts)} حساب جديد في هذه الفترة`
       : accounts
-      ? `${fmt(visitors)} زائر في هذه الفترة، و${fmt(accounts)} منهم بدأوا رحلتهم بحساب`
+      ? `${fmt(visitors)} زائر و${fmt(accounts)} حساب جديد في هذه الفترة`
       : `${fmt(visitors)} زائر في هذه الفترة، ولم يُنشئ أحد منهم حساباً بعد`
     : accounts
       ? `${fmt(accounts)} حساب جديد في هذه الفترة`
@@ -789,6 +794,7 @@ const JourneyBanner = ({
             {signupRate == null ? '—' : `${signupRate}%`}
           </p>
           <p className="mt-1 text-[11px] text-zinc-500">نسبة التسجيل</p>
+          <p className="text-[10px] text-zinc-400">الحسابات ÷ الزوار</p>
         </div>
       </div>
 

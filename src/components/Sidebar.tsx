@@ -163,7 +163,12 @@ const AppSidebar = () => {
         <Icon className="size-4 shrink-0" strokeWidth={1.75} />
         <span className="truncate">{item.label}</span>
         {badge && (
-          <span className="ms-auto min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white tabular-nums">
+          <span
+            className="ms-auto min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white tabular-nums"
+            // The support badge counts unread messages, not open tickets.
+            title={item.dynamicBadge === 'support-unread' ? `${badge} رسائل غير مقروءة من التجار` : undefined}
+            aria-label={item.dynamicBadge === 'support-unread' ? `${badge} رسائل غير مقروءة` : undefined}
+          >
             {badge}
           </span>
         )}

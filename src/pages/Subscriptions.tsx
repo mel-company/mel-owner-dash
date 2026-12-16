@@ -6,6 +6,7 @@ import {
   Eye,
   PauseCircle,
   ReceiptText,
+  XCircle,
   TriangleAlert,
 } from 'lucide-react';
 import {
@@ -163,7 +164,7 @@ const Subscriptions = () => {
 
       {error && <AlertMessage>{error}</AlertMessage>}
 
-      <div className="stat-grid grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 gap-4 md:grid-cols-5">
         <StatCard
           title="إجمالي الاشتراكات"
           value={stats.all}
@@ -191,6 +192,15 @@ const Subscriptions = () => {
           value={stats.over}
           icon={<TriangleAlert />}
           tone="rose"
+        />
+        {/* The fourth bucket, so the cards add up to the total. A store's own
+            status (on إدارة المتاجر) is a different field from its contract's. */}
+        <StatCard
+          title="ملغاة"
+          value={counts?.cancelled ?? 0}
+          icon={<XCircle />}
+          tone="slate"
+          sub="حالة العقد لا المتجر"
         />
       </div>
 

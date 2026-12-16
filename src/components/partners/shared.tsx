@@ -104,7 +104,7 @@ export const ReasonForm = ({
   );
 };
 
-export const SummaryStrip = ({ items }: { items: { label: string; value: string; tone?: 'green' | 'amber' | 'red' }[] }) => (
+export const SummaryStrip = ({ items }: { items: { label: string; value: string; tone?: 'green' | 'amber' | 'red'; /** The period the figure covers. */ sub?: string }[] }) => (
   // Five fixed columns on a desktop, so strips stacked on one page line up
   // cell for cell whatever their item count.
   <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white md:grid-cols-5">
@@ -119,6 +119,7 @@ export const SummaryStrip = ({ items }: { items: { label: string; value: string;
         >
           {item.value}
         </p>
+        {item.sub && <p className="mt-0.5 text-[11px] text-zinc-400">{item.sub}</p>}
       </div>
     ))}
   </div>

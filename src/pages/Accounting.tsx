@@ -74,7 +74,7 @@ const statusOptions = [
   // older ones were abandoned and have their own filter.
   { value: 'PENDING', label: 'بانتظار الدفع (72 ساعة)' },
   { value: 'ABANDONED', label: 'دفع متروك' },
-  { value: 'CANCELLED', label: 'غير مدفوع' },
+  { value: 'CANCELLED', label: 'محاولة لم تكتمل' },
 ];
 
 /** Matches the server's `PENDING_WINDOW_MS`. */
@@ -318,7 +318,7 @@ const Accounting = () => {
         title="الحسابات المالية"
         description={(
           <>
-            هناك <span className="font-semibold text-ink">{listCount}</span> دفعة في قائمة الحسابات المالية
+            عدد الدفعات في القائمة <span className="font-semibold text-ink">{listCount}</span>
           </>
         )}
         icon={<Wallet className="h-5 w-5 sm:h-6 sm:w-6" />}
@@ -366,7 +366,7 @@ const Accounting = () => {
         cols={4}
         items={[
           { label: 'إجمالي الإيرادات', value: `${stats.totalRevenue.toLocaleString('en-US')} د.ع` },
-          { label: 'المعاملات لهذا الشهر', value: stats.monthlyTransactions.toLocaleString('en-US') },
+          { label: 'دفعات محصّلة هذا الشهر', value: stats.monthlyTransactions.toLocaleString('en-US'), sub: 'بمبلغ أكبر من صفر، منذ 1 الشهر' },
           {
             label: 'بانتظار الدفع',
             value: `${stats.pendingAmount.toLocaleString('en-US')} د.ع`,
@@ -925,8 +925,9 @@ const getStatusMeta = (
   if (status === 'INACTIVE') {
     return { label: 'موقوف', tone: 'amber' as const };
   }
+  // A checkout that was started and never paid: not money owed.
   if (status === 'CANCELLED' || status === 'FAILED' || status === 'EXPIRED') {
-    return { label: 'غير مدفوع', tone: 'red' as const };
+    return { label: 'محاولة لم تكتمل', tone: 'slate' as const };
   }
   return { label: status || 'غير محدد', tone: 'slate' as const };
 };

@@ -47,16 +47,21 @@ export const OverviewTab = ({ partners = [], onOpen }: { partners?: Partner[]; o
         <>
           <SummaryStrip
             items={[
-              { label: 'شركاء فعّالون', value: fmt(data.partners) },
-              { label: 'تجار سجّلوا', value: fmt(data.merchants.registered) },
-              { label: 'متاجر فعّالة', value: fmt(data.merchants.activated) },
-              { label: 'أول دفع', value: fmt(data.merchants.paid) },
-              { label: 'عمولات مدفوعة', value: money(m.PAID ?? 0) },
+              // Each figure says its period: partners are a count now, merchants
+              // follow the month picker, money is every month.
+              { label: 'شركاء فعّالون', value: fmt(data.partners), sub: 'الآن' },
+              { label: 'تجار سجّلوا', value: fmt(data.merchants.registered), sub: 'الشهر المختار' },
+              { label: 'متاجر فعّالة', value: fmt(data.merchants.activated), sub: 'الشهر المختار' },
+              { label: 'أول دفع', value: fmt(data.merchants.paid), sub: 'الشهر المختار' },
+              { label: 'عمولات مدفوعة', value: money(m.PAID ?? 0), sub: 'كل الأشهر' },
             ]}
           />
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Panel title="رحلة التجار هذا الشهر" description="من التسجيل إلى أول دفعة اشتراك">
+            <Panel
+              title="رحلة التجار في الشهر المختار"
+              description={data.merchants.registered ? 'من التسجيل إلى أول دفعة اشتراك' : 'لا توجد عينة: لم يسجّل تاجر عبر الشركاء في هذا الشهر'}
+            >
               <ul className="space-y-5">
                 <ShareRow label="سجّلوا عبر الشركاء" value={fmt(data.merchants.registered)} share={100} />
                 <ShareRow

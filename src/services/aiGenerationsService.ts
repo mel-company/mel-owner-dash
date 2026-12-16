@@ -25,7 +25,8 @@ export interface GenerationsSummary {
     byKind: Array<{ kind: string; runs: number; cost: number }>;
     perBuildUsd: number | null;
   };
-  durationSeconds: { median: number | null; p90: number | null };
+  /** `samples`: finished builds the two figures come from. */
+  durationSeconds: { median: number | null; p90: number | null; samples?: number };
 }
 
 export interface GenerationRow {
