@@ -23,6 +23,7 @@ import Partners from './pages/Partners';
 import AiGenerations from './pages/AiGenerations';
 import VisitorJourney from './pages/VisitorJourney';
 import Inbox from './pages/Inbox';
+import WhatsApp from './pages/WhatsApp';
 import Invite from './pages/Invite';
 
 function App() {
@@ -88,6 +89,14 @@ function App() {
               element={
                 <ProtectedRoute page="inbox">
                   <Inbox />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp"
+              element={
+                <ProtectedRoute page="whatsapp">
+                  <WhatsApp />
                 </ProtectedRoute>
               }
             />

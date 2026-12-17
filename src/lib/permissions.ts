@@ -11,6 +11,7 @@ export const PAGES = [
   { key: 'delivery', label: 'شركات الشحن', path: '/dashboard/delivery', group: 'stores' },
   { key: 'domains', label: 'صحة النطاقات', path: '/dashboard/domains', group: 'stores' },
   { key: 'inbox', label: 'صندوق الرسائل', path: '/dashboard/inbox', group: 'stores' },
+  { key: 'whatsapp', label: 'رسائل واتساب', path: '/dashboard/whatsapp', group: 'stores' },
   { key: 'support', label: 'الدعم الفني', path: '/dashboard/support', group: 'stores' },
   { key: 'developer', label: 'مطور النظام', path: '/dashboard/developer', group: 'stores' },
   { key: 'subscriptions', label: 'الاشتراكات', path: '/dashboard/subscriptions', group: 'money' },
@@ -38,7 +39,7 @@ export const PAGE_GROUPS: Array<{ key: PageGroup; label: string }> = [
 export const ROLE_DEFAULTS: Record<string, PageKey[]> = {
   EMPLOYEE: ['home', 'stores', 'inbox', 'accounting'],
   SUPPORT: ['support', 'inbox'],
-  DEVELOPER: ['developer', 'domains', 'inbox', 'support', 'ai-generations'],
+  DEVELOPER: ['developer', 'domains', 'inbox', 'whatsapp', 'support', 'ai-generations'],
   ACCOUNTANT: ['partners'],
 };
 

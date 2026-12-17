@@ -1,0 +1,590 @@
+import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { ExternalLink, MessageCircle, RefreshCw, Reply, Send } from 'lucide-react';
+import {
+  AlertMessage,
+  EmptyState,
+  FormField,
+  LoadingState,
+  PageHeader,
+  Pagination,
+  SearchFiltersBar,
+  SecondaryActionButton,
+  Segmented,
+  SelectField,
+  SideDrawer,
+  DrawerForm,
+  DrawerFooter,
+  StatStrip,
+  StatusPill,
+  TableShell,
+  TableSkeleton,
+  type StatusTone,
+} from '@/components/dashboard';
+import { useModalClose } from '@/components/dashboard/modal-state';
+import { UserAvatar } from '@/components/UserAvatar';
+import { cn } from '@/lib/utils';
+import {
+  whatsappService,
+  type WhatsAppReason,
+  type WhatsAppTemplate,
+  type WhatsAppTemplates,
+  type WhatsAppTest,
+} from '../services/whatsappService';
+
+/**
+ * «رسائل واتساب»: every WhatsApp template on Mel's Warid channel with its
+ * Meta review status, and a test send of any approved one to a number. The
+ * templates themselves are made and edited on Warid. This page will grow the
+ * merchant automations (welcome, nudges) as more tabs.
+ */
+
+const STATUS: Record<string, { label: string; tone: StatusTone }> = {
+  APPROVED: { label: 'معتمد', tone: 'green' },
+  PENDING: { label: 'قيد مراجعة ميتا', tone: 'amber' },
+  PAUSED: { label: 'موقوف مؤقتاً', tone: 'amber' },
+  REJECTED: { label: 'مرفوض', tone: 'red' },
+  DISABLED: { label: 'معطّل', tone: 'red' },
+};
+
+const CATEGORY: Record<string, string> = {
+  MARKETING: 'تسويقية',
+  UTILITY: 'خدمية',
+  AUTHENTICATION: 'رمز تحقق',
+};
+
+const REASON: Record<WhatsAppReason, string> = {
+  not_set_up: 'لم يُحفظ مفتاح وارد وقناة واتساب بعد في إعدادات حسابات المتسوقين.',
+  no_permission: 'مفتاح وارد المحفوظ لا يملك صلاحية قراءة القوالب أو إرسال الرسائل.',
+  template_missing: 'القالب لم يعد موجوداً على وارد.',
+  template_not_approved: 'القالب غير معتمد من ميتا بعد.',
+  bad_params: 'عدد المتغيرات لا يطابق القالب.',
+  no_credit: 'نفد رصيد وارد.',
+  failed: 'تعذر الإرسال، حاول مرة أخرى.',
+};
+
+const LIMIT: Record<string, string> = {
+  TIER_50: '50',
+  TIER_250: '250',
+  TIER_1K: '1,000',
+  TIER_10K: '10,000',
+  TIER_100K: '100,000',
+  TIER_UNLIMITED: 'غير محدود',
+};
+
+const QUALITY: Record<string, string> = { GREEN: 'جودة الرقم عالية', YELLOW: 'جودة الرقم متوسطة', RED: 'جودة الرقم منخفضة' };
+
+const PART: Record<string, string> = { body: 'في النص', header: 'في العنوان', button: 'في رابط الزر' };
+
+const LAST_PHONE_KEY = 'mel-admin:whatsapp-test-phone';
+
+const errorMessage = (err: unknown, fallback: string) => {
+  const message = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  if (Array.isArray(message)) return message[0] ?? fallback;
+  return message || fallback;
+};
+
+const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('ar-IQ-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Baghdad' });
+
+/** `+9647701234567` → `0770 123 4567`; other countries stay as they are. */
+const formatPhone = (phone?: string | null) => {
+  if (!phone) return '—';
+  if (!phone.startsWith('+964')) return phone;
+  const local = phone.replace(/^\+964/, '0');
+  return local.length === 11 ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}` : phone;
+};
+
+/** The body's first line without WhatsApp's *bold* marks, for the table. */
+const firstLine = (body: string) => body.split('\n').find((line) => line.trim())?.replace(/[*_~]/g, '').trim() ?? '';
+
+/** Fills `{{n}}` with the typed values (or keeps the blank) and draws *bold*. */
+const renderText = (text: string, values: Record<string, string>): ReactNode[] =>
+  text.split(/(\{\{\d+\}\}|\*[^*\n]+\*)/g).map((piece, index) => {
+    const blank = /^\{\{(\d+)\}\}$/.exec(piece);
+    if (blank) {
+      const value = values[blank[1]]?.trim();
+      return (
+        <span key={index} className={cn('rounded px-0.5', value ? 'bg-emerald-100/70 text-zinc-900' : 'bg-amber-100 text-amber-800')}>
+          {value || piece}
+        </span>
+      );
+    }
+    if (/^\*[^*\n]+\*$/.test(piece)) return <strong key={index} className="font-semibold">{piece.slice(1, -1)}</strong>;
+    return <Fragment key={index}>{piece}</Fragment>;
+  });
+
+type Tab = 'templates' | 'tests';
+
+const WhatsApp = () => {
+  const [tab, setTab] = useState<Tab>('templates');
+  const [data, setData] = useState<WhatsAppTemplates | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [category, setCategory] = useState('all');
+  const [open, setOpen] = useState<WhatsAppTemplate | null>(null);
+  const [testsVersion, setTestsVersion] = useState(0);
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      setData(await whatsappService.templates());
+    } catch (err) {
+      setError(errorMessage(err, 'تعذر تحميل القوالب من وارد'));
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const templates = useMemo(() => data?.templates ?? [], [data]);
+  const counts = useMemo(() => {
+    const by = (list: string[]) => templates.filter((t) => list.includes(t.status)).length;
+    return { approved: by(['APPROVED']), pending: by(['PENDING']), blocked: by(['REJECTED', 'PAUSED', 'DISABLED']) };
+  }, [templates]);
+
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return templates.filter(
+      (t) =>
+        (status === 'all' || t.status === status) &&
+        (category === 'all' || t.category === category) &&
+        (!term || t.name.toLowerCase().includes(term) || t.body.toLowerCase().includes(term)),
+    );
+  }, [templates, search, status, category]);
+
+  if (loading) return <LoadingState />;
+
+  const channel = data?.channel;
+  const limit = channel?.limit ? LIMIT[channel.limit] ?? channel.limit.replace('TIER_', '') : '—';
+
+  return (
+    <div className="page-shell space-y-6 text-right" dir="rtl">
+      <PageHeader
+        title="رسائل واتساب"
+        description="قوالب واتساب على رقم ميل في وارد. اختر قالباً معتمداً واملأ متغيراته وأرسل تجربة لأي رقم."
+        icon={<MessageCircle className="h-5 w-5" />}
+        action={
+          <SecondaryActionButton
+            onClick={() => {
+              setRefreshing(true);
+              void load();
+              setTestsVersion((v) => v + 1);
+            }}
+          >
+            <RefreshCw className={cn(refreshing && 'animate-spin')} />
+            تحديث
+          </SecondaryActionButton>
+        }
+      />
+
+      {error && <AlertMessage>{error}</AlertMessage>}
+
+      <Segmented
+        options={[
+          { key: 'templates', label: 'القوالب' },
+          { key: 'tests', label: 'سجل التجارب' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'templates' && (
+        <>
+          {data && !data.ready ? (
+            <TableShell>
+              <EmptyState
+                kind="chat"
+                icon={MessageCircle}
+                title="لا يمكن قراءة القوالب من وارد"
+                hint={data.reason ? REASON[data.reason] : undefined}
+              />
+            </TableShell>
+          ) : (
+            <>
+              <StatStrip
+                cols={4}
+                items={[
+                  { label: 'قوالب معتمدة', value: counts.approved, sub: `من ${templates.length} قالب` },
+                  { label: 'قيد مراجعة ميتا', value: counts.pending, sub: 'لا تُرسل حتى تُعتمد' },
+                  { label: 'مرفوضة أو موقوفة', value: counts.blocked, sub: 'تُعدَّل من وارد' },
+                  {
+                    label: 'حد الإرسال اليومي',
+                    value: limit,
+                    sub: channel?.quality ? `${QUALITY[channel.quality] ?? channel.quality} · أرقام جديدة في اليوم` : 'أرقام جديدة في اليوم',
+                  },
+                ]}
+              />
+
+              <SearchFiltersBar
+                search={search}
+                onSearchChange={setSearch}
+                placeholder="ابحث باسم القالب أو نصه"
+                filterCount={(status === 'all' ? 0 : 1) + (category === 'all' ? 0 : 1)}
+                filterPanel={
+                  <div className="space-y-3">
+                    <SelectField
+                      label="الحالة"
+                      value={status}
+                      options={[{ value: 'all', label: 'كل الحالات' }, ...Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))]}
+                      onChange={setStatus}
+                    />
+                    <SelectField
+                      label="الفئة"
+                      value={category}
+                      options={[{ value: 'all', label: 'كل الفئات' }, ...Object.entries(CATEGORY).map(([value, label]) => ({ value, label }))]}
+                      onChange={setCategory}
+                    />
+                    {(status !== 'all' || category !== 'all') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatus('all');
+                          setCategory('all');
+                        }}
+                        className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                      >
+                        مسح الفلاتر
+                      </button>
+                    )}
+                  </div>
+                }
+              />
+
+              <TableShell>
+                {visible.length === 0 ? (
+                  <EmptyState
+                    kind="chat"
+                    icon={MessageCircle}
+                    title={templates.length === 0 ? 'لا توجد قوالب على رقم ميل بعد' : 'لا توجد قوالب تطابق البحث'}
+                    hint={templates.length === 0 ? 'تُنشأ القوالب من وارد ثم تظهر هنا.' : undefined}
+                  />
+                ) : (
+                  <table className="w-full table-fixed">
+                    <thead>
+                      <tr>
+                        <th className="text-right">القالب</th>
+                        <th className="w-24 text-right">الفئة</th>
+                        <th className="w-36 text-right">الحالة</th>
+                        <th className="w-24 text-right max-xl:hidden">المتغيرات</th>
+                        <th className="w-32 text-right">العمليات</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {visible.map((t) => {
+                        const s = STATUS[t.status] ?? { label: t.status, tone: 'slate' as StatusTone };
+                        return (
+                          <tr key={`${t.name}:${t.language}`} className="text-zinc-700 transition hover:bg-zinc-50/70">
+                            <td data-card="title">
+                              <button type="button" onClick={() => setOpen(t)} className="block w-full min-w-0 text-start">
+                                <span className="block truncate font-medium text-zinc-950 hover:underline">
+                                  <bdi dir="ltr">{t.name}</bdi>
+                                  <span className="ms-1.5 text-xs font-normal text-zinc-400">{t.language}</span>
+                                </span>
+                                <span className="mt-0.5 block truncate text-xs text-zinc-400">{t.header || firstLine(t.body)}</span>
+                              </button>
+                            </td>
+                            <td className="text-zinc-600">{CATEGORY[t.category] ?? t.category}</td>
+                            <td>
+                              <StatusPill tone={s.tone}>{s.label}</StatusPill>
+                              {t.rejectedReason && <p className="mt-0.5 truncate text-xs text-zinc-400" dir="ltr">{t.rejectedReason}</p>}
+                            </td>
+                            <td className="tabular-nums text-zinc-600 max-xl:hidden">{t.vars.length || '—'}</td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => setOpen(t)}
+                                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-start text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
+                              >
+                                {t.status === 'APPROVED' ? (
+                                  <>
+                                    <Send className="size-3.5 rtl:-scale-x-100" strokeWidth={1.75} />
+                                    إرسال تجربة
+                                  </>
+                                ) : (
+                                  'عرض القالب'
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </TableShell>
+            </>
+          )}
+        </>
+      )}
+
+      {tab === 'tests' && <TestsLog version={testsVersion} />}
+
+      {open && (
+        <TestDrawer
+          template={open}
+          onClose={() => setOpen(null)}
+          onSent={() => setTestsVersion((v) => v + 1)}
+        />
+      )}
+    </div>
+  );
+};
+
+/** Every test send, newest first, with who sent it. */
+const TestsLog = ({ version }: { version: number }) => {
+  const [rows, setRows] = useState<WhatsAppTest[]>([]);
+  const [total, setTotal] = useState(0);
+  /** Which page/size/version `rows` belongs to; anything else is still loading. */
+  const [loadedKey, setLoadedKey] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [error, setError] = useState('');
+
+  const key = `${page}:${pageSize}:${version}`;
+
+  useEffect(() => {
+    let live = true;
+    whatsappService
+      .tests(pageSize, (page - 1) * pageSize)
+      .then((res) => {
+        if (!live) return;
+        setError('');
+        setRows(res.items);
+        setTotal(res.total);
+        setLoadedKey(key);
+      })
+      .catch((err) => {
+        if (!live) return;
+        setError(errorMessage(err, 'تعذر تحميل السجل'));
+        setRows([]);
+        setLoadedKey(key);
+      });
+    return () => {
+      live = false;
+    };
+  }, [page, pageSize, version, key]);
+
+  return (
+    <>
+      {error && <AlertMessage>{error}</AlertMessage>}
+      <TableShell
+        footer={
+          <Pagination
+            page={page}
+            totalPages={Math.max(1, Math.ceil(total / pageSize))}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+        }
+      >
+        {loadedKey !== key ? (
+          <TableSkeleton bare />
+        ) : rows.length === 0 ? (
+          <EmptyState kind="ledger" icon={Send} title="لم تُرسل أي تجربة بعد" hint="كل تجربة تُرسل من القوالب تظهر هنا مع اسم من أرسلها." />
+        ) : (
+          <table className="w-full table-fixed">
+            <thead>
+              <tr>
+                <th className="w-40 text-right">الوقت</th>
+                <th className="text-right">القالب</th>
+                <th className="w-36 text-right">الرقم</th>
+                <th className="w-44 text-right">المرسل</th>
+                <th className="w-56 text-right">النتيجة</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {rows.map((row) => (
+                <tr key={row.id} className="text-zinc-700">
+                  <td className="whitespace-nowrap tabular-nums text-zinc-500">{dateTime(row.createdAt)}</td>
+                  <td data-card="title">
+                    <span className="block truncate font-medium text-zinc-950"><bdi dir="ltr">{row.template}</bdi></span>
+                    {row.params.length > 0 && <span className="block truncate text-xs text-zinc-400">{row.params.join(' · ')}</span>}
+                  </td>
+                  <td className="whitespace-nowrap tabular-nums text-zinc-600"><span dir="ltr">{formatPhone(row.to)}</span></td>
+                  <td>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <UserAvatar seed={row.by.id} src={row.by.avatar} team className="size-6" />
+                      <span className="truncate">{row.by.name || '—'}</span>
+                    </span>
+                  </td>
+                  <td>
+                    {row.sent ? (
+                      <StatusPill tone="green">أُرسلت</StatusPill>
+                    ) : (
+                      <>
+                        <StatusPill tone="red">لم تُرسل</StatusPill>
+                        {row.reason && <p className="mt-0.5 truncate text-xs text-zinc-400">{REASON[row.reason] ?? row.reason}</p>}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </TableShell>
+    </>
+  );
+};
+
+/** The template as WhatsApp will show it, on the chat wallpaper. */
+const Preview = ({ template, values }: { template: WhatsAppTemplate; values: Record<string, Record<string, string>> }) => (
+  <div className="chat-wallpaper rounded-2xl border border-zinc-200/80 p-4">
+    <div className="ms-auto max-w-[340px] rounded-2xl rounded-ss-md bg-white p-3 text-[13px] leading-6 text-zinc-800 shadow-sm">
+      {template.header && <p className="mb-1 font-semibold text-zinc-950">{renderText(template.header, values.header ?? {})}</p>}
+      <p className="whitespace-pre-wrap break-words">{renderText(template.body, values.body ?? {})}</p>
+      {template.footer && <p className="mt-1 text-xs text-zinc-400">{template.footer}</p>}
+    </div>
+    {template.buttons.length > 0 && (
+      <div className="ms-auto mt-1 max-w-[340px] space-y-1">
+        {template.buttons.map((b, index) => (
+          <div key={index} className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-[13px] font-medium text-sky-700 shadow-sm">
+            {b.type === 'url' ? <ExternalLink className="size-3.5" strokeWidth={1.75} /> : <Reply className="size-3.5" strokeWidth={1.75} />}
+            {b.text}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+);
+
+const TestDrawer = ({ template, onClose, onSent }: { template: WhatsAppTemplate; onClose: () => void; onSent: () => void }) => {
+  const approved = template.status === 'APPROVED';
+  const [phone, setPhone] = useState(() => localStorage.getItem(LAST_PHONE_KEY) ?? '');
+  const [params, setParams] = useState<string[]>(() => template.vars.map((v) => v.example ?? ''));
+  const [result, setResult] = useState<{ ok: boolean; text: ReactNode } | null>(null);
+
+  /** Typed values by part and key, for the preview. */
+  const values = useMemo(() => {
+    const out: Record<string, Record<string, string>> = {};
+    template.vars.forEach((v, i) => {
+      out[v.part] = { ...(out[v.part] ?? {}), [v.key]: params[i] ?? '' };
+    });
+    return out;
+  }, [template.vars, params]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setResult(null);
+    if (!phone.trim()) {
+      setResult({ ok: false, text: 'اكتب رقم الهاتف' });
+      return;
+    }
+    if (params.some((v) => !v.trim())) {
+      setResult({ ok: false, text: 'املأ كل المتغيرات قبل الإرسال' });
+      return;
+    }
+    try {
+      const res = await whatsappService.sendTest({ name: template.name, language: template.language, phone, params });
+      localStorage.setItem(LAST_PHONE_KEY, phone);
+      setResult(
+        res.sent
+          ? {
+              ok: true,
+              text: (
+                <>
+                  أُرسلت التجربة إلى <bdi dir="ltr">{formatPhone(res.to)}</bdi>. تظهر في صندوق الرسائل وفي سجل التجارب.
+                </>
+              ),
+            }
+          : { ok: false, text: res.reason ? REASON[res.reason] : REASON.failed },
+      );
+      onSent();
+    } catch (err) {
+      setResult({ ok: false, text: errorMessage(err, REASON.failed) });
+    }
+  };
+
+  const status = STATUS[template.status] ?? { label: template.status, tone: 'slate' as StatusTone };
+
+  return (
+    <DrawerForm onSubmit={(event) => submit(event)}>
+      <SideDrawer
+        title={approved ? 'إرسال تجربة' : 'عرض القالب'}
+        subtitle={`${template.name} · ${CATEGORY[template.category] ?? template.category}`}
+        icon={<MessageCircle />}
+        maxWidth="max-w-3xl"
+        onClose={onClose}
+        footer={approved ? <TestFooter onCancel={onClose} /> : <CloseFooter onClose={onClose} />}
+      >
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="space-y-5">
+            {approved ? (
+              <>
+                <FormField label="رقم الهاتف" type="tel" value={phone} placeholder="07701234567" required onChange={setPhone} />
+                {template.vars.map((v, i) => (
+                  <FormField
+                    key={`${v.part}-${v.key}`}
+                    label={`{{${v.key}}} ${PART[v.part] ?? v.part}`}
+                    value={params[i]}
+                    placeholder={v.example ? `مثال: ${v.example}` : undefined}
+                    required
+                    onChange={(value) => setParams((current) => current.map((p, j) => (j === i ? value : p)))}
+                  />
+                ))}
+                {template.vars.length === 0 && <p className="text-xs text-zinc-500">هذا القالب بلا متغيرات، يكفي رقم الهاتف.</p>}
+                <p className="text-xs text-zinc-400">تُرسل من رقم ميل وتُحسب كرسالة عادية في رصيد وارد وميتا.</p>
+              </>
+            ) : (
+              <p className="text-sm text-zinc-500">
+                لا تُرسل التجارب إلا من قالب معتمد. القوالب تُعدَّل من وارد ثم تراجعها ميتا، وتتحدث حالتها هنا.
+              </p>
+            )}
+            {result &&
+              (result.ok ? (
+                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{result.text}</p>
+              ) : (
+                <AlertMessage>{result.text}</AlertMessage>
+              ))}
+          </div>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-ink">المعاينة</h3>
+              <StatusPill tone={status.tone}>{status.label}</StatusPill>
+            </div>
+            <Preview template={template} values={values} />
+            {template.rejectedReason && (
+              <p className="text-xs text-zinc-500">
+                سبب ميتا: <span dir="ltr">{template.rejectedReason}</span>
+              </p>
+            )}
+          </div>
+
+        </div>
+      </SideDrawer>
+    </DrawerForm>
+  );
+};
+
+const TestFooter = ({ onCancel }: { onCancel: () => void }) => (
+  <DrawerFooter onCancel={onCancel} submitLabel="إرسال التجربة" cancelLabel="إغلاق" />
+);
+
+/** For a template that can't be sent: only a close button. */
+const CloseFooter = ({ onClose }: { onClose: () => void }) => {
+  const close = useModalClose();
+  return (
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={() => (close ? close(onClose) : onClose())}
+        className="h-10 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+      >
+        إغلاق
+      </button>
+    </div>
+  );
+};
+
+export default WhatsApp;

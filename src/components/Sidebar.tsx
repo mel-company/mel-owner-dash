@@ -21,6 +21,7 @@ import {
   Truck,
   Users,
   MessagesSquare,
+  MessageCircle,
   type LucideProps,
 } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -60,6 +61,7 @@ const menuItems: AppMenuItem[] = [
   { path: '/dashboard/delivery', label: 'شركات الشحن', icon: Truck, page: 'delivery', section: 'stores' },
   { path: '/dashboard/domains', label: 'صحة النطاقات', icon: Globe, page: 'domains', section: 'stores' },
   { path: '/dashboard/inbox', label: 'صندوق الرسائل', icon: MessagesSquare, page: 'inbox', section: 'stores' },
+  { path: '/dashboard/whatsapp', label: 'رسائل واتساب', icon: MessageCircle, page: 'whatsapp', section: 'stores' },
   { path: '/dashboard/support', label: 'الدعم الفني', icon: Headset, page: 'support', section: 'stores', dynamicBadge: 'support-unread' },
   { path: '/dashboard/developer', label: 'مطور النظام', icon: Code, page: 'developer', section: 'stores' },
   { path: '/dashboard/subscriptions', label: 'الاشتراكات', icon: Repeat, page: 'subscriptions', section: 'money' },
