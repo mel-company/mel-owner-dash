@@ -28,6 +28,7 @@ import {
   whatsappService,
   type WhatsAppTemplate,
   type WhatsAppTemplates,
+  type WhatsAppBalances,
   type WhatsAppMessage,
 } from '../services/whatsappService';
 
@@ -77,6 +78,9 @@ const LIMIT: Record<string, string> = {
 const QUALITY: Record<string, string> = { GREEN: 'جودة الرقم عالية', YELLOW: 'جودة الرقم متوسطة', RED: 'جودة الرقم منخفضة' };
 
 const PART: Record<string, string> = { body: 'في النص', header: 'في العنوان', button: 'في رابط الزر' };
+
+/** Below this OTPIQ credit (about 25 codes) the tile turns red. */
+const OTPIQ_LOW_IQD = 5000;
 
 const LAST_PHONE_KEY = 'mel-admin:whatsapp-test-phone';
 
@@ -342,9 +346,51 @@ const WhatsApp = () => {
 
 const KIND: Record<string, string> = {
   test: 'تجربة',
-  shopper_code: 'رمز دخول متسوق',
+  shopper_code: 'رمز متسوق · وارد',
+  login_code: 'رمز دخول · OTPIQ',
   team_invite: 'دعوة فريق',
   partner_invite: 'دعوة شريك',
+};
+
+const DELIVERY: Record<string, string> = {
+  pending: 'قيد الإرسال',
+  sent: 'خرجت ولم تصل بعد',
+  delivered: 'وصلت',
+  read: 'قُرئت',
+  failed: 'فشل التسليم',
+};
+
+const CHANNEL: Record<string, string> = { whatsapp: 'واتساب', telegram: 'تيليجرام', sms: 'رسالة نصية' };
+
+/** Asks Warid or OTPIQ, on demand, whether a sign-in code reached the person. */
+const DeliveryCheck = ({ id }: { id: string }) => {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
+  const [text, setText] = useState('');
+  if (state === 'done') return <p className="mt-0.5 truncate text-xs text-zinc-500">{text}</p>;
+  return (
+    <button
+      type="button"
+      disabled={state === 'busy'}
+      onClick={async () => {
+        setState('busy');
+        try {
+          const d = await whatsappService.delivery(id);
+          const parts = [
+            d.status ? DELIVERY[d.status] ?? d.status : 'لا تتوفر حالة التسليم',
+            d.channel ? CHANNEL[d.channel] ?? d.channel : null,
+            d.cost != null ? `${d.cost.toLocaleString('en-US')} د.ع` : null,
+          ].filter(Boolean);
+          setText(parts.join(' · '));
+        } catch {
+          setText('تعذر جلب حالة التسليم');
+        }
+        setState('done');
+      }}
+      className="mt-0.5 block text-start text-xs font-medium text-zinc-500 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 disabled:opacity-60"
+    >
+      {state === 'busy' ? 'جارٍ السؤال…' : 'تتبع التسليم'}
+    </button>
+  );
 };
 
 /** Every message Mel sent from its number since the log began, newest first. */
@@ -361,6 +407,18 @@ const MessagesLog = ({ version }: { version: number }) => {
   const [search, setSearch] = useState('');
   const [term, setTerm] = useState('');
   const [error, setError] = useState('');
+  const [balances, setBalances] = useState<WhatsAppBalances | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    whatsappService
+      .balances()
+      .then((b) => live && setBalances(b))
+      .catch(() => live && setBalances({ warid: null, otpiq: null }));
+    return () => {
+      live = false;
+    };
+  }, [version]);
 
   useEffect(() => {
     const timer = setTimeout(() => setTerm(search.trim()), 350);
@@ -399,9 +457,33 @@ const MessagesLog = ({ version }: { version: number }) => {
     <>
       {error && <AlertMessage>{error}</AlertMessage>}
       <StatStrip
-        cols={2}
+        cols={4}
         items={[
-          { label: 'أُرسلت آخر 24 ساعة', value: day.sent, sub: 'من رقم ميل عبر وارد' },
+          {
+            label: 'رصيد وارد',
+            value: balances?.warid ? `$${balances.warid.creditUsd.toFixed(2)}` : '—',
+            tone: balances?.warid?.low ? 'red' : 'green',
+            sub: !balances
+              ? '…'
+              : balances.warid
+                ? balances.warid.low
+                  ? 'منخفض، اشحنه من وارد'
+                  : 'رموز المتسوقين والقوالب'
+                : 'تعذرت قراءته من وارد',
+          },
+          {
+            label: 'رصيد OTPIQ',
+            value: balances?.otpiq ? `${balances.otpiq.creditIqd.toLocaleString('en-US')} د.ع` : '—',
+            tone: balances?.otpiq && balances.otpiq.creditIqd < OTPIQ_LOW_IQD ? 'red' : 'green',
+            sub: !balances
+              ? '…'
+              : balances.otpiq
+                ? balances.otpiq.creditIqd < OTPIQ_LOW_IQD
+                  ? 'منخفض، اشحنه من OTPIQ'
+                  : 'رموز دخول التجار والفريق'
+                : 'تعذرت قراءته من OTPIQ',
+          },
+          { label: 'أُرسلت آخر 24 ساعة', value: day.sent, sub: 'كل الأنواع' },
           { label: 'لم تُرسل آخر 24 ساعة', value: day.failed, sub: 'السبب تحت كل رسالة' },
         ]}
       />
@@ -497,7 +579,7 @@ const MessagesLog = ({ version }: { version: number }) => {
                   <td className="whitespace-nowrap tabular-nums text-zinc-500">{dateTime(row.createdAt)}</td>
                   <td>
                     <span className="block truncate text-zinc-700">
-                      {row.template ? <bdi dir="ltr">{row.template}</bdi> : <span className="text-zinc-400">رمز من وارد</span>}
+                      {row.template ? <bdi dir="ltr">{row.template}</bdi> : <span className="text-zinc-400">رمز تحقق</span>}
                     </span>
                     {row.params.length > 0 && <span className="block truncate text-xs text-zinc-400">{row.params.join(' · ')}</span>}
                   </td>
@@ -517,7 +599,10 @@ const MessagesLog = ({ version }: { version: number }) => {
                   </td>
                   <td>
                     {row.sent ? (
-                      <StatusPill tone="green">أُرسلت</StatusPill>
+                      <>
+                        <StatusPill tone="green">أُرسلت</StatusPill>
+                        {row.trackable && <DeliveryCheck id={row.id} />}
+                      </>
                     ) : (
                       <>
                         <StatusPill tone="red">لم تُرسل</StatusPill>

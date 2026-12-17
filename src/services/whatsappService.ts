@@ -48,7 +48,7 @@ export interface WhatsAppTemplates {
 }
 
 /** What made Mel send the message. */
-export type WhatsAppKind = 'test' | 'shopper_code' | 'team_invite' | 'partner_invite';
+export type WhatsAppKind = 'test' | 'shopper_code' | 'team_invite' | 'partner_invite' | 'login_code';
 
 /** One WhatsApp message Mel sent (or tried to) from its number. */
 export interface WhatsAppMessage {
@@ -62,6 +62,8 @@ export interface WhatsAppMessage {
   params: string[];
   sent: boolean;
   reason: string | null;
+  /** A sign-in code whose delivery can be asked live. */
+  trackable?: boolean;
   /** The team member who sent it (tests and invites). */
   by: { id: string | null; name: string | null; avatar: string | null } | null;
 }
@@ -70,6 +72,19 @@ export interface WhatsAppMessages {
   total: number;
   last24h: { sent: number; failed: number };
   items: WhatsAppMessage[];
+}
+
+/** Credit left: Warid in USD, OTPIQ in IQD; null when it can't be read. */
+export interface WhatsAppBalances {
+  warid: { creditUsd: number; low: boolean } | null;
+  otpiq: { creditIqd: number } | null;
+}
+
+/** Where a sign-in code is now. */
+export interface WhatsAppDelivery {
+  status: string | null;
+  channel: string | null;
+  cost: number | null;
 }
 
 // The axios interceptor already unwraps `response.data`.
@@ -84,6 +99,14 @@ export const whatsappService = {
     return unwrap<{ sent: boolean; reason: WhatsAppReason | null; to: string }>(
       await axiosInstance.post('/whatsapp-admin/templates/test', input),
     );
+  },
+
+  async balances() {
+    return unwrap<WhatsAppBalances>(await axiosInstance.get('/whatsapp-admin/balances'));
+  },
+
+  async delivery(id: string) {
+    return unwrap<WhatsAppDelivery>(await axiosInstance.get(`/whatsapp-admin/messages/${id}/delivery`));
   },
 
   async messages(params: { kind?: string; status?: string; search?: string; take: number; skip: number }) {
