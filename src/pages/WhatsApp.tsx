@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Bot, ExternalLink, MessageCircle, RefreshCw, Reply, Send } from 'lucide-react';
+import { Bot, ExternalLink, KeyRound, MessageCircle, RefreshCw, Reply, Send } from 'lucide-react';
 import {
   AlertMessage,
   EmptyState,
@@ -31,7 +31,9 @@ import {
   type WhatsAppBalances,
   type WhatsAppMessage,
 } from '../services/whatsappService';
-import { WaridCodes, WaridCredit } from './WhatsAppWarid';
+import { WaridCodes, WaridCredit, WaridKeyDrawer } from './WhatsAppWarid';
+import { useAuth } from '@/contexts/AuthContext';
+import { hasFullAccess } from '@/lib/permissions';
 
 /**
  * «رسائل واتساب»: every WhatsApp template on Mel's Warid channel with its
@@ -55,7 +57,7 @@ const CATEGORY: Record<string, string> = {
 };
 
 const REASON: Record<string, string> = {
-  not_set_up: 'لم يُحفظ مفتاح وارد وقناة واتساب بعد في إعدادات حسابات المتسوقين.',
+  not_set_up: 'لم يُربط وارد بعد. يربطه المالك أو المدير مرة واحدة من زر «ربط وارد».',
   no_permission: 'مفتاح وارد المحفوظ لا يملك صلاحية قراءة القوالب أو إرسال الرسائل.',
   template_missing: 'القالب لم يعد موجوداً على وارد.',
   template_not_approved: 'القالب غير معتمد من ميتا بعد.',
@@ -134,6 +136,18 @@ const WhatsApp = () => {
   const [category, setCategory] = useState('all');
   const [open, setOpen] = useState<WhatsAppTemplate | null>(null);
   const [testsVersion, setTestsVersion] = useState(0);
+  const [keyOpen, setKeyOpen] = useState(false);
+  const { user } = useAuth();
+  /** Warid's key is set once (like the Warid inbox app), then locked. */
+  const [keySaved, setKeySaved] = useState(true);
+  const canSetKey = hasFullAccess(user?.role) && !keySaved;
+
+  useEffect(() => {
+    whatsappService
+      .waridKey()
+      .then((s) => setKeySaved(s.saved))
+      .catch(() => setKeySaved(true));
+  }, []);
 
   const load = useCallback(async () => {
     setError('');
@@ -179,16 +193,24 @@ const WhatsApp = () => {
         description="قوالب واتساب على رقم ميل في وارد. اختر قالباً معتمداً واملأ متغيراته وأرسل تجربة لأي رقم."
         icon={<MessageCircle className="h-5 w-5" />}
         action={
-          <SecondaryActionButton
-            onClick={() => {
-              setRefreshing(true);
-              void load();
-              setTestsVersion((v) => v + 1);
-            }}
-          >
-            <RefreshCw className={cn(refreshing && 'animate-spin')} />
-            تحديث
-          </SecondaryActionButton>
+          <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+            {canSetKey && (
+              <SecondaryActionButton onClick={() => setKeyOpen(true)}>
+                <KeyRound />
+                ربط وارد
+              </SecondaryActionButton>
+            )}
+            <SecondaryActionButton
+              onClick={() => {
+                setRefreshing(true);
+                void load();
+                setTestsVersion((v) => v + 1);
+              }}
+            >
+              <RefreshCw className={cn(refreshing && 'animate-spin')} />
+              تحديث
+            </SecondaryActionButton>
+          </div>
         }
       />
 
@@ -214,6 +236,14 @@ const WhatsApp = () => {
                 icon={MessageCircle}
                 title="لا يمكن قراءة القوالب من وارد"
                 hint={data.reason ? REASON[data.reason] : undefined}
+                action={
+                  canSetKey && data.reason === 'not_set_up' ? (
+                    <SecondaryActionButton onClick={() => setKeyOpen(true)}>
+                      <KeyRound />
+                      ربط وارد
+                    </SecondaryActionButton>
+                  ) : undefined
+                }
               />
             </TableShell>
           ) : (
@@ -338,6 +368,17 @@ const WhatsApp = () => {
       {tab === 'codes' && <WaridCodes version={testsVersion} />}
       {tab === 'credit' && <WaridCredit version={testsVersion} />}
 
+      {keyOpen && (
+        <WaridKeyDrawer
+          onClose={() => setKeyOpen(false)}
+          onSaved={() => {
+            setKeySaved(true);
+            void load();
+            setTestsVersion((v) => v + 1);
+          }}
+        />
+      )}
+
       {open && (
         <TestDrawer
           template={open}
@@ -369,7 +410,7 @@ const CHANNEL: Record<string, string> = { whatsapp: 'واتساب', telegram: '�
 
 /** Why the Warid credit tile has no number, in the team's words. */
 const WARID_CREDIT_ERRORS: Record<string, string> = {
-  no_key: 'لا يوجد مفتاح وارد محفوظ',
+  no_key: 'لم يُربط وارد بعد',
   key_refused: 'مفتاح وارد المحفوظ لا يسمح بقراءة الرصيد',
   unreachable: 'تعذر الاتصال بوارد',
   no_credit: 'وارد لم يرسل الرصيد',

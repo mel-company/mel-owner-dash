@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { KeyRound, Wallet } from 'lucide-react';
 import {
   AlertMessage,
+  DrawerFooter,
+  DrawerForm,
   EmptyState,
+  FormField,
   Figure,
   SearchFiltersBar,
   SecondaryActionButton,
   SelectField,
+  SideDrawer,
   StatusPill,
   TableShell,
   TableSkeleton,
@@ -265,5 +269,63 @@ export const WaridCredit = ({ version }: { version: number }) => {
         )}
       </TableShell>
     </>
+  );
+};
+
+/**
+ * Warid's workspace key and channel, saved once on the server for every Mel
+ * send (templates, tests, invites, credit, shopper codes). Like the Warid inbox
+ * app: only offered while nothing is saved, then locked; changing it later is
+ * a database edit. The key is checked on Warid before it is saved.
+ */
+export const WaridKeyDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) => {
+  const [apiKey, setApiKey] = useState('');
+  const [channelId, setChannelId] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (done) return onClose();
+    setError('');
+    try {
+      await whatsappService.saveWaridKey({ apiKey: apiKey.trim(), channelId: channelId.trim() || undefined });
+      setApiKey('');
+      setDone(true);
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err, 'تعذر حفظ المفتاح'));
+    }
+  };
+
+  return (
+    <DrawerForm onSubmit={(event) => submit(event)}>
+      <SideDrawer
+        title="ربط وارد"
+        subtitle="مرة واحدة: تُرسل به القوالب والتجارب والدعوات ورموز المتسوقين"
+        icon={<KeyRound />}
+        maxWidth="max-w-lg"
+        onClose={onClose}
+        footer={<DrawerFooter onCancel={onClose} submitLabel={done ? 'تم' : 'تحقق واحفظ'} />}
+      >
+        <div className="space-y-5">
+          {done ? (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              قبل وارد المفتاح وحُفظ على الخادم.
+            </p>
+          ) : (
+            <>
+              <FormField label="مفتاح API" value={apiKey} placeholder="يبدأ بـ mik_" required onChange={setApiKey} />
+              <FormField label="معرّف القناة (اختياري)" value={channelId} placeholder="يُختار تلقائياً" onChange={setChannelId} />
+              <p className="text-xs text-zinc-400">
+                من وارد: المطورون ← مفاتيح API. أي مفتاح قراءة أو كتابة يكفي. يُحفظ على الخادم مرة واحدة ولا يُعرض أو يُغيَّر من
+                لوحة الإدارة بعدها، مثل ربط صندوق الرسائل. الحفظ لا يشغّل رموز وارد للمتسوقين ولا يوقفها.
+              </p>
+            </>
+          )}
+          {error && <AlertMessage>{error}</AlertMessage>}
+        </div>
+      </SideDrawer>
+    </DrawerForm>
   );
 };
