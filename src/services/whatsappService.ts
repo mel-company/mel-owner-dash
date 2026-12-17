@@ -115,6 +115,13 @@ export interface WaridCreditEntry {
   createdAt: string | null;
 }
 
+/** Whether Warid's key is saved: only its last 4 characters come back. */
+export interface WaridKeyState {
+  saved: boolean;
+  keyEnd: string | null;
+  channelId: string | null;
+}
+
 export interface WaridPage<T> {
   items: T[];
   nextCursor: string | number | null;
@@ -132,6 +139,14 @@ export const whatsappService = {
     return unwrap<{ sent: boolean; reason: WhatsAppReason | null; to: string }>(
       await axiosInstance.post('/whatsapp-admin/templates/test', input),
     );
+  },
+
+  async waridKey() {
+    return unwrap<WaridKeyState>(await axiosInstance.get('/whatsapp-admin/warid-key'));
+  },
+
+  async saveWaridKey(input: { apiKey: string; channelId?: string }) {
+    return unwrap<WaridKeyState>(await axiosInstance.put('/whatsapp-admin/warid-key', input));
   },
 
   async waridOtp(params: { filter?: string; to?: string; before?: string }) {

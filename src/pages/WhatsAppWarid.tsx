@@ -1,18 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { KeyRound, Wallet } from 'lucide-react';
 import {
   AlertMessage,
+  DrawerFooter,
+  DrawerForm,
   EmptyState,
+  FormField,
   Figure,
   SearchFiltersBar,
   SecondaryActionButton,
   SelectField,
+  SideDrawer,
   StatusPill,
   TableShell,
   TableSkeleton,
   type StatusTone,
 } from '@/components/dashboard';
-import { whatsappService, type WaridCreditEntry, type WaridOtpCode } from '../services/whatsappService';
+import { whatsappService, type WaridCreditEntry, type WaridKeyState, type WaridOtpCode } from '../services/whatsappService';
 
 /**
  * «رسائل واتساب» tabs that read Warid itself, not Mel's own log: every
@@ -265,5 +269,91 @@ export const WaridCredit = ({ version }: { version: number }) => {
         )}
       </TableShell>
     </>
+  );
+};
+
+/**
+ * Warid's workspace key and channel, saved once for every Mel send (templates,
+ * tests, invites, credit, shopper codes). Owners and admins only; the key is
+ * checked on Warid before it is saved and never shown again, only its end.
+ */
+export const WaridKeyDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) => {
+  const [state, setState] = useState<WaridKeyState | null>(null);
+  const [apiKey, setApiKey] = useState('');
+  const [channelId, setChannelId] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    whatsappService
+      .waridKey()
+      .then((s) => {
+        setState(s);
+        setChannelId(s.channelId ?? '');
+      })
+      .catch(() => setState({ saved: false, keyEnd: null, channelId: null }));
+  }, []);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError('');
+    try {
+      const next = await whatsappService.saveWaridKey({ apiKey: apiKey.trim(), channelId: channelId.trim() || undefined });
+      setState(next);
+      setChannelId(next.channelId ?? '');
+      setApiKey('');
+      setDone(true);
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err, 'تعذر حفظ المفتاح'));
+    }
+  };
+
+  return (
+    <DrawerForm onSubmit={(event) => submit(event)}>
+      <SideDrawer
+        title="مفتاح وارد"
+        subtitle="تُرسل به القوالب والتجارب والدعوات ورموز المتسوقين"
+        icon={<KeyRound />}
+        maxWidth="max-w-lg"
+        onClose={onClose}
+        footer={<DrawerFooter onCancel={onClose} submitLabel="تحقق واحفظ" />}
+      >
+        <div className="space-y-5">
+          {state === null ? (
+            <TableSkeleton rows={2} />
+          ) : (
+            <p className="flex items-center gap-2 text-sm text-zinc-600">
+              <StatusPill tone={state.saved ? 'green' : 'amber'} dot>
+                {state.saved ? 'محفوظ' : 'غير محفوظ'}
+              </StatusPill>
+              {state.saved && state.keyEnd && (
+                <span className="text-zinc-400">
+                  ينتهي بـ <bdi dir="ltr">…{state.keyEnd}</bdi>
+                </span>
+              )}
+            </p>
+          )}
+          <FormField
+            label={state?.saved ? 'مفتاح جديد' : 'المفتاح'}
+            value={apiKey}
+            placeholder="يبدأ بـ mik_"
+            required
+            onChange={setApiKey}
+          />
+          <FormField label="معرّف القناة (اختياري)" value={channelId} placeholder="يُختار تلقائياً" onChange={setChannelId} />
+          <p className="text-xs text-zinc-400">
+            من وارد: المطورون ← مفاتيح API. أي مفتاح قراءة أو كتابة يكفي. إذا كانت في مساحة العمل قناة واتساب واحدة تُختار
+            تلقائياً. الحفظ لا يشغّل رموز وارد للمتسوقين ولا يوقفها.
+          </p>
+          {done && (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              قبل وارد المفتاح وحُفظ.
+            </p>
+          )}
+          {error && <AlertMessage>{error}</AlertMessage>}
+        </div>
+      </SideDrawer>
+    </DrawerForm>
   );
 };
