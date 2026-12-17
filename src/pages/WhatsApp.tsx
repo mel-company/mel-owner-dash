@@ -57,7 +57,7 @@ const CATEGORY: Record<string, string> = {
 };
 
 const REASON: Record<string, string> = {
-  not_set_up: 'لم يُحفظ مفتاح وارد بعد. أضفه من زر «مفتاح وارد» أعلى الصفحة.',
+  not_set_up: 'لم يُربط وارد بعد. يربطه المالك أو المدير مرة واحدة من زر «ربط وارد».',
   no_permission: 'مفتاح وارد المحفوظ لا يملك صلاحية قراءة القوالب أو إرسال الرسائل.',
   template_missing: 'القالب لم يعد موجوداً على وارد.',
   template_not_approved: 'القالب غير معتمد من ميتا بعد.',
@@ -138,7 +138,16 @@ const WhatsApp = () => {
   const [testsVersion, setTestsVersion] = useState(0);
   const [keyOpen, setKeyOpen] = useState(false);
   const { user } = useAuth();
-  const canSetKey = hasFullAccess(user?.role);
+  /** Warid's key is set once (like the Warid inbox app), then locked. */
+  const [keySaved, setKeySaved] = useState(true);
+  const canSetKey = hasFullAccess(user?.role) && !keySaved;
+
+  useEffect(() => {
+    whatsappService
+      .waridKey()
+      .then((s) => setKeySaved(s.saved))
+      .catch(() => setKeySaved(true));
+  }, []);
 
   const load = useCallback(async () => {
     setError('');
@@ -188,7 +197,7 @@ const WhatsApp = () => {
             {canSetKey && (
               <SecondaryActionButton onClick={() => setKeyOpen(true)}>
                 <KeyRound />
-                مفتاح وارد
+                ربط وارد
               </SecondaryActionButton>
             )}
             <SecondaryActionButton
@@ -231,7 +240,7 @@ const WhatsApp = () => {
                   canSetKey && data.reason === 'not_set_up' ? (
                     <SecondaryActionButton onClick={() => setKeyOpen(true)}>
                       <KeyRound />
-                      أضف مفتاح وارد
+                      ربط وارد
                     </SecondaryActionButton>
                   ) : undefined
                 }
@@ -363,6 +372,7 @@ const WhatsApp = () => {
         <WaridKeyDrawer
           onClose={() => setKeyOpen(false)}
           onSaved={() => {
+            setKeySaved(true);
             void load();
             setTestsVersion((v) => v + 1);
           }}
@@ -400,7 +410,7 @@ const CHANNEL: Record<string, string> = { whatsapp: 'واتساب', telegram: '�
 
 /** Why the Warid credit tile has no number, in the team's words. */
 const WARID_CREDIT_ERRORS: Record<string, string> = {
-  no_key: 'أضف مفتاح وارد أعلى الصفحة',
+  no_key: 'لم يُربط وارد بعد',
   key_refused: 'مفتاح وارد المحفوظ لا يسمح بقراءة الرصيد',
   unreachable: 'تعذر الاتصال بوارد',
   no_credit: 'وارد لم يرسل الرصيد',
