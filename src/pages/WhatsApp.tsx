@@ -31,6 +31,7 @@ import {
   type WhatsAppBalances,
   type WhatsAppMessage,
 } from '../services/whatsappService';
+import { WaridCodes, WaridCredit } from './WhatsAppWarid';
 
 /**
  * «رسائل واتساب»: every WhatsApp template on Mel's Warid channel with its
@@ -120,7 +121,7 @@ const renderText = (text: string, values: Record<string, string>): ReactNode[] =
     return <Fragment key={index}>{piece}</Fragment>;
   });
 
-type Tab = 'templates' | 'messages';
+type Tab = 'templates' | 'messages' | 'codes' | 'credit';
 
 const WhatsApp = () => {
   const [tab, setTab] = useState<Tab>('templates');
@@ -197,6 +198,8 @@ const WhatsApp = () => {
         options={[
           { key: 'templates', label: 'القوالب' },
           { key: 'messages', label: 'سجل الرسائل' },
+          { key: 'codes', label: 'رموز وارد' },
+          { key: 'credit', label: 'حركة رصيد وارد' },
         ]}
         value={tab}
         onChange={setTab}
@@ -332,6 +335,8 @@ const WhatsApp = () => {
       )}
 
       {tab === 'messages' && <MessagesLog version={testsVersion} />}
+      {tab === 'codes' && <WaridCodes version={testsVersion} />}
+      {tab === 'credit' && <WaridCredit version={testsVersion} />}
 
       {open && (
         <TestDrawer
