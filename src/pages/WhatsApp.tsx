@@ -1,9 +1,10 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ExternalLink, MessageCircle, RefreshCw, Reply, Send } from 'lucide-react';
+import { Bot, ExternalLink, MessageCircle, RefreshCw, Reply, Send } from 'lucide-react';
 import {
   AlertMessage,
   EmptyState,
   FormField,
+  IconMark,
   LoadingState,
   PageHeader,
   Pagination,
@@ -25,10 +26,9 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { cn } from '@/lib/utils';
 import {
   whatsappService,
-  type WhatsAppReason,
   type WhatsAppTemplate,
   type WhatsAppTemplates,
-  type WhatsAppTest,
+  type WhatsAppMessage,
 } from '../services/whatsappService';
 
 /**
@@ -52,13 +52,16 @@ const CATEGORY: Record<string, string> = {
   AUTHENTICATION: 'رمز تحقق',
 };
 
-const REASON: Record<WhatsAppReason, string> = {
+const REASON: Record<string, string> = {
   not_set_up: 'لم يُحفظ مفتاح وارد وقناة واتساب بعد في إعدادات حسابات المتسوقين.',
   no_permission: 'مفتاح وارد المحفوظ لا يملك صلاحية قراءة القوالب أو إرسال الرسائل.',
   template_missing: 'القالب لم يعد موجوداً على وارد.',
   template_not_approved: 'القالب غير معتمد من ميتا بعد.',
   bad_params: 'عدد المتغيرات لا يطابق القالب.',
   no_credit: 'نفد رصيد وارد.',
+  no_phone: 'الرقم غير صالح.',
+  template_pending: 'القالب غير معتمد من ميتا بعد.',
+  template_rejected: 'رفضت ميتا القالب.',
   failed: 'تعذر الإرسال، حاول مرة أخرى.',
 };
 
@@ -113,7 +116,7 @@ const renderText = (text: string, values: Record<string, string>): ReactNode[] =
     return <Fragment key={index}>{piece}</Fragment>;
   });
 
-type Tab = 'templates' | 'tests';
+type Tab = 'templates' | 'messages';
 
 const WhatsApp = () => {
   const [tab, setTab] = useState<Tab>('templates');
@@ -189,7 +192,7 @@ const WhatsApp = () => {
       <Segmented
         options={[
           { key: 'templates', label: 'القوالب' },
-          { key: 'tests', label: 'سجل التجارب' },
+          { key: 'messages', label: 'سجل الرسائل' },
         ]}
         value={tab}
         onChange={setTab}
@@ -324,7 +327,7 @@ const WhatsApp = () => {
         </>
       )}
 
-      {tab === 'tests' && <TestsLog version={testsVersion} />}
+      {tab === 'messages' && <MessagesLog version={testsVersion} />}
 
       {open && (
         <TestDrawer
@@ -337,27 +340,45 @@ const WhatsApp = () => {
   );
 };
 
-/** Every test send, newest first, with who sent it. */
-const TestsLog = ({ version }: { version: number }) => {
-  const [rows, setRows] = useState<WhatsAppTest[]>([]);
+const KIND: Record<string, string> = {
+  test: 'تجربة',
+  shopper_code: 'رمز دخول متسوق',
+  team_invite: 'دعوة فريق',
+  partner_invite: 'دعوة شريك',
+};
+
+/** Every message Mel sent from its number since the log began, newest first. */
+const MessagesLog = ({ version }: { version: number }) => {
+  const [rows, setRows] = useState<WhatsAppMessage[]>([]);
   const [total, setTotal] = useState(0);
-  /** Which page/size/version `rows` belongs to; anything else is still loading. */
+  const [day, setDay] = useState({ sent: 0, failed: 0 });
+  /** Which query `rows` belongs to; anything else is still loading. */
   const [loadedKey, setLoadedKey] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [kind, setKind] = useState('all');
+  const [status, setStatus] = useState('all');
+  const [search, setSearch] = useState('');
+  const [term, setTerm] = useState('');
   const [error, setError] = useState('');
 
-  const key = `${page}:${pageSize}:${version}`;
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const key = [page, pageSize, kind, status, term, version].join(':');
 
   useEffect(() => {
     let live = true;
     whatsappService
-      .tests(pageSize, (page - 1) * pageSize)
+      .messages({ kind, status, search: term || undefined, take: pageSize, skip: (page - 1) * pageSize })
       .then((res) => {
         if (!live) return;
         setError('');
         setRows(res.items);
         setTotal(res.total);
+        setDay(res.last24h);
         setLoadedKey(key);
       })
       .catch((err) => {
@@ -369,11 +390,71 @@ const TestsLog = ({ version }: { version: number }) => {
     return () => {
       live = false;
     };
-  }, [page, pageSize, version, key]);
+  }, [page, pageSize, kind, status, term, version, key]);
+
+  const loading = loadedKey !== key;
+  const filtered = kind !== 'all' || status !== 'all' || !!term;
 
   return (
     <>
       {error && <AlertMessage>{error}</AlertMessage>}
+      <StatStrip
+        cols={2}
+        items={[
+          { label: 'أُرسلت آخر 24 ساعة', value: day.sent, sub: 'من رقم ميل عبر وارد' },
+          { label: 'لم تُرسل آخر 24 ساعة', value: day.failed, sub: 'السبب تحت كل رسالة' },
+        ]}
+      />
+
+      <SearchFiltersBar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        placeholder="ابحث برقم الهاتف أو القالب أو المرسل"
+        filterCount={(kind === 'all' ? 0 : 1) + (status === 'all' ? 0 : 1)}
+        filterPanel={
+          <div className="space-y-3">
+            <SelectField
+              label="النوع"
+              value={kind}
+              options={[{ value: 'all', label: 'كل الأنواع' }, ...Object.entries(KIND).map(([value, label]) => ({ value, label }))]}
+              onChange={(value) => {
+                setKind(value);
+                setPage(1);
+              }}
+            />
+            <SelectField
+              label="النتيجة"
+              value={status}
+              options={[
+                { value: 'all', label: 'الكل' },
+                { value: 'sent', label: 'أُرسلت' },
+                { value: 'failed', label: 'لم تُرسل' },
+              ]}
+              onChange={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
+            />
+            {(kind !== 'all' || status !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setKind('all');
+                  setStatus('all');
+                  setPage(1);
+                }}
+                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              >
+                مسح الفلاتر
+              </button>
+            )}
+          </div>
+        }
+      />
+
       <TableShell
         footer={
           <Pagination
@@ -388,35 +469,51 @@ const TestsLog = ({ version }: { version: number }) => {
           />
         }
       >
-        {loadedKey !== key ? (
+        {loading ? (
           <TableSkeleton bare />
         ) : rows.length === 0 ? (
-          <EmptyState kind="ledger" icon={Send} title="لم تُرسل أي تجربة بعد" hint="كل تجربة تُرسل من القوالب تظهر هنا مع اسم من أرسلها." />
+          <EmptyState
+            kind="ledger"
+            icon={Send}
+            title={filtered ? 'لا توجد رسائل تطابق البحث' : 'لم يُرسل رقم ميل أي رسالة بعد'}
+            hint={filtered ? undefined : 'رموز الدخول والدعوات والتجارب تظهر هنا من لحظة تشغيل السجل.'}
+          />
         ) : (
           <table className="w-full table-fixed">
             <thead>
               <tr>
+                <th className="w-32 text-right">النوع</th>
                 <th className="w-40 text-right">الوقت</th>
                 <th className="text-right">القالب</th>
                 <th className="w-36 text-right">الرقم</th>
-                <th className="w-44 text-right">المرسل</th>
-                <th className="w-56 text-right">النتيجة</th>
+                <th className="w-40 text-right">المرسل</th>
+                <th className="w-52 text-right">النتيجة</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {rows.map((row) => (
                 <tr key={row.id} className="text-zinc-700">
+                  <td data-card="title" className="text-zinc-950">{KIND[row.kind] ?? row.kind}</td>
                   <td className="whitespace-nowrap tabular-nums text-zinc-500">{dateTime(row.createdAt)}</td>
-                  <td data-card="title">
-                    <span className="block truncate font-medium text-zinc-950"><bdi dir="ltr">{row.template}</bdi></span>
+                  <td>
+                    <span className="block truncate text-zinc-700">
+                      {row.template ? <bdi dir="ltr">{row.template}</bdi> : <span className="text-zinc-400">رمز من وارد</span>}
+                    </span>
                     {row.params.length > 0 && <span className="block truncate text-xs text-zinc-400">{row.params.join(' · ')}</span>}
                   </td>
                   <td className="whitespace-nowrap tabular-nums text-zinc-600"><span dir="ltr">{formatPhone(row.to)}</span></td>
                   <td>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <UserAvatar seed={row.by.id} src={row.by.avatar} team className="size-6" />
-                      <span className="truncate">{row.by.name || '—'}</span>
-                    </span>
+                    {row.by ? (
+                      <span className="flex min-w-0 items-center gap-2">
+                        <UserAvatar seed={row.by.id} src={row.by.avatar} team className="size-6" />
+                        <span className="truncate">{row.by.name || '—'}</span>
+                      </span>
+                    ) : (
+                      <span className="flex min-w-0 items-center gap-2 text-zinc-500">
+                        <IconMark icon={Bot} className="size-6 rounded-full" />
+                        تلقائي
+                      </span>
+                    )}
                   </td>
                   <td>
                     {row.sent ? (
@@ -494,7 +591,7 @@ const TestDrawer = ({ template, onClose, onSent }: { template: WhatsAppTemplate;
               ok: true,
               text: (
                 <>
-                  أُرسلت التجربة إلى <bdi dir="ltr">{formatPhone(res.to)}</bdi>. تظهر في صندوق الرسائل وفي سجل التجارب.
+                  أُرسلت التجربة إلى <bdi dir="ltr">{formatPhone(res.to)}</bdi>. تظهر في صندوق الرسائل وفي سجل الرسائل.
                 </>
               ),
             }

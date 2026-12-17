@@ -47,16 +47,29 @@ export interface WhatsAppTemplates {
   templates: WhatsAppTemplate[];
 }
 
-export interface WhatsAppTest {
+/** What made Mel send the message. */
+export type WhatsAppKind = 'test' | 'shopper_code' | 'team_invite' | 'partner_invite';
+
+/** One WhatsApp message Mel sent (or tried to) from its number. */
+export interface WhatsAppMessage {
   id: string;
   createdAt: string;
-  template: string;
+  kind: WhatsAppKind | string;
+  template: string | null;
   language: string | null;
-  to: string | null;
+  to: string;
+  /** Only kept for tests: other messages can carry links or codes. */
   params: string[];
   sent: boolean;
-  reason: WhatsAppReason | null;
-  by: { id: string | null; name: string | null; avatar: string | null };
+  reason: string | null;
+  /** The team member who sent it (tests and invites). */
+  by: { id: string | null; name: string | null; avatar: string | null } | null;
+}
+
+export interface WhatsAppMessages {
+  total: number;
+  last24h: { sent: number; failed: number };
+  items: WhatsAppMessage[];
 }
 
 // The axios interceptor already unwraps `response.data`.
@@ -73,9 +86,7 @@ export const whatsappService = {
     );
   },
 
-  async tests(take: number, skip: number) {
-    return unwrap<{ total: number; items: WhatsAppTest[] }>(
-      await axiosInstance.get('/whatsapp-admin/tests', { params: { take, skip } }),
-    );
+  async messages(params: { kind?: string; status?: string; search?: string; take: number; skip: number }) {
+    return unwrap<WhatsAppMessages>(await axiosInstance.get('/whatsapp-admin/messages', { params }));
   },
 };
