@@ -77,6 +77,8 @@ export interface WhatsAppMessages {
 /** Credit left: Warid in USD, OTPIQ in IQD; null when it can't be read. */
 export interface WhatsAppBalances {
   warid: { creditUsd: number; low: boolean } | null;
+  /** Why Warid's credit is missing (backend from 12-17 on). */
+  waridError?: 'no_key' | 'key_refused' | 'unreachable' | 'no_credit' | null;
   otpiq: { creditIqd: number } | null;
 }
 
