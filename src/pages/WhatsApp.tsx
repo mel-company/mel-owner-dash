@@ -362,6 +362,14 @@ const DELIVERY: Record<string, string> = {
 
 const CHANNEL: Record<string, string> = { whatsapp: 'واتساب', telegram: 'تيليجرام', sms: 'رسالة نصية' };
 
+/** Why the Warid credit tile has no number, in the team's words. */
+const WARID_CREDIT_ERRORS: Record<string, string> = {
+  no_key: 'لا يوجد مفتاح وارد محفوظ',
+  key_refused: 'مفتاح وارد المحفوظ لا يسمح بقراءة الرصيد',
+  unreachable: 'تعذر الاتصال بوارد',
+  no_credit: 'وارد لم يرسل الرصيد',
+};
+
 /** Asks Warid or OTPIQ, on demand, whether a sign-in code reached the person. */
 const DeliveryCheck = ({ id }: { id: string }) => {
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -414,7 +422,7 @@ const MessagesLog = ({ version }: { version: number }) => {
     whatsappService
       .balances()
       .then((b) => live && setBalances(b))
-      .catch(() => live && setBalances({ warid: null, otpiq: null }));
+      .catch(() => live && setBalances({ warid: null, waridError: 'unreachable', otpiq: null }));
     return () => {
       live = false;
     };
@@ -469,7 +477,7 @@ const MessagesLog = ({ version }: { version: number }) => {
                 ? balances.warid.low
                   ? 'منخفض، اشحنه من وارد'
                   : 'رموز المتسوقين والقوالب'
-                : 'تعذرت قراءته من وارد',
+                : WARID_CREDIT_ERRORS[balances.waridError ?? ''] ?? 'تعذرت قراءته من وارد',
           },
           {
             label: 'رصيد OTPIQ',
