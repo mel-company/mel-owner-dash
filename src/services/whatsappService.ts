@@ -89,6 +89,37 @@ export interface WhatsAppDelivery {
   cost: number | null;
 }
 
+/** A sign-in code as Warid recorded it (never the code itself). */
+export interface WaridOtpCode {
+  id: string;
+  to: string | null;
+  via: 'whatsapp' | 'sms' | null;
+  from: 'own' | 'warid' | null;
+  state: 'pending' | 'verified' | 'expired' | 'failed' | null;
+  whatsappStatus: string | null;
+  whatsappError: string | null;
+  smsStatus: string | null;
+  attempts: number | null;
+  verifiedAt: string | null;
+  createdAt: string | null;
+}
+
+/** One top-up (+) or charge (-) on Warid credit. */
+export interface WaridCreditEntry {
+  id: string;
+  kind: string | null;
+  amountUsd: number;
+  balanceAfterUsd: number | null;
+  count: number | null;
+  note: string | null;
+  createdAt: string | null;
+}
+
+export interface WaridPage<T> {
+  items: T[];
+  nextCursor: string | number | null;
+}
+
 // The axios interceptor already unwraps `response.data`.
 const unwrap = <T,>(res: unknown) => res as T;
 
@@ -101,6 +132,14 @@ export const whatsappService = {
     return unwrap<{ sent: boolean; reason: WhatsAppReason | null; to: string }>(
       await axiosInstance.post('/whatsapp-admin/templates/test', input),
     );
+  },
+
+  async waridOtp(params: { filter?: string; to?: string; before?: string }) {
+    return unwrap<WaridPage<WaridOtpCode>>(await axiosInstance.get('/whatsapp-admin/warid/otp', { params }));
+  },
+
+  async waridCreditHistory(params: { before?: string }) {
+    return unwrap<WaridPage<WaridCreditEntry>>(await axiosInstance.get('/whatsapp-admin/warid/credit-history', { params }));
   },
 
   async balances() {
