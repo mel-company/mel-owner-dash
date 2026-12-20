@@ -3,8 +3,8 @@ import axiosInstance from '../utils/AxiosInstance';
 /**
  * The Warid inbox (warid.chat) shown inside the admin.
  *
- * The owner saves Mel's Warid app once, at the initial setup (locked after) ("Connect with Warid"); then each team
- * member connects their own Warid seat, so their replies carry their name.
+ * The owner saves Mel's Warid app ("Connect with Warid") and can change it
+ * later from «إعدادات وارد»; then each team member connects their own Warid seat, so their replies carry their name.
  * The app's secret and everyone's tokens stay on the server; this page only
  * ever gets a one-time embed link, good for two minutes, that opens a 12-hour
  * inbox session in an iframe.
