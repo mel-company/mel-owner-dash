@@ -21,8 +21,8 @@ import { waridInboxService, waridRedirectUri, type WaridInboxStatus } from '../s
  * holds) inside the admin, so the team answers customers without leaving it.
  *
  * Warid shows its own inbox in an iframe, signed in as the person who
- * connected the app. The owner saves the Warid app once from here (client id
- * and secret); then each team member presses «ربط حسابي» with their own Warid
+ * connected the app. The owner saves the Warid app here (client id and
+ * secret) and can change it later; then each team member presses «ربط حسابي» with their own Warid
  * seat, so replies carry their name. Each visit asks the server for a fresh
  * one-time link.
  */
@@ -42,7 +42,7 @@ const serverError: Record<string, string> = {
   'This Warid sign-in has expired. Try connecting again.': 'انتهت مهلة الربط. حاول مرة أخرى.',
   'Save the Warid app first': 'احفظ بيانات تطبيق وارد أولاً.',
   "This Warid account is not in Mel's team": 'هذا الحساب ليس في فريق ميل على وارد. اطلب دعوة من المالك، ثم اربط حسابك مرة أخرى.',
-  'The Warid app is already set up': 'تطبيق وارد مُعدّ مسبقاً ولا يمكن تعديله.',
+  'Only the owner can change the Warid app': 'تغيير بيانات تطبيق وارد للمالك والمدير فقط.',
 };
 const arabic = (err: unknown, fallback: string) => {
   const msg = errorMessage(err, fallback);
@@ -74,7 +74,8 @@ const InboxFrameSkeleton = () => (
 
 const Inbox = () => {
   const { user } = useAuth();
-  const canSetUp = user?.role === 'owner' || user?.role === 'admin' || user?.role === 'developer';
+  const canChange = user?.role === 'owner' || user?.role === 'admin';
+  const canSetUp = canChange || user?.role === 'developer';
 
   const [status, setStatus] = useState<WaridInboxStatus | null>(null);
   const [error, setError] = useState('');
@@ -189,16 +190,26 @@ const Inbox = () => {
         description="محادثات العملاء على واتساب عبر وارد، والرد عليها من هنا."
         icon={<MessagesSquare />}
         action={
-          status?.connected ? (
+          status?.connected || (status?.hasApp && canChange) ? (
             <>
-              <SecondaryActionButton onClick={() => void loadSession()}>
-                <RefreshCw strokeWidth={1.75} />
-                تحديث
-              </SecondaryActionButton>
-              <SecondaryActionButton onClick={() => void disconnectMine()}>
-                <LogOut strokeWidth={1.75} />
-                فصل حسابي
-              </SecondaryActionButton>
+              {status.connected && (
+                <>
+                  <SecondaryActionButton onClick={() => void loadSession()}>
+                    <RefreshCw strokeWidth={1.75} />
+                    تحديث
+                  </SecondaryActionButton>
+                  <SecondaryActionButton onClick={() => void disconnectMine()}>
+                    <LogOut strokeWidth={1.75} />
+                    فصل حسابي
+                  </SecondaryActionButton>
+                </>
+              )}
+              {status.hasApp && canChange && (
+                <SecondaryActionButton onClick={() => setShowSettings(true)}>
+                  <Settings2 strokeWidth={1.75} />
+                  إعدادات وارد
+                </SecondaryActionButton>
+              )}
             </>
           ) : undefined
         }
@@ -275,24 +286,44 @@ const Inbox = () => {
         </div>
       )}
 
-      {/* The app is set once, at the initial setup; after that nobody edits it here (Ali, 12-14). */}
-      {showSettings && status && !status.hasApp && (
-        <WaridSetupDrawer onClose={() => setShowSettings(false)} onSaved={applyStatus} />
+      {/* First setup: owner, admin or developer. Changes later: owner or admin (Ali, 12-20). */}
+      {showSettings && status && (!status.hasApp || canChange) && (
+        <WaridSetupDrawer
+          current={status.hasApp ? status.clientId : null}
+          onClose={() => setShowSettings(false)}
+          onSaved={(next) => {
+            if (!next.connected) setUrl(null);
+            applyStatus(next);
+          }}
+        />
       )}
     </div>
   );
 };
 
-/** The one-time setup: the Warid app's id and secret. Locked once saved. */
-const WaridSetupDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: (s: WaridInboxStatus) => void }) => {
-  const [clientId, setClientId] = useState('');
+/**
+ * The Warid app's id and secret. `current` is the saved client id when the app
+ * is already set up: the secret may then stay blank to keep the saved one.
+ */
+const WaridSetupDrawer = ({
+  current,
+  onClose,
+  onSaved,
+}: {
+  current: string | null;
+  onClose: () => void;
+  onSaved: (s: WaridInboxStatus) => void;
+}) => {
+  const editing = current !== null;
+  const [clientId, setClientId] = useState(current ?? '');
   const [clientSecret, setClientSecret] = useState('');
   const [error, setError] = useState('');
+  const newApp = editing && clientId.trim() !== '' && clientId.trim() !== current;
 
   const submit = async () => {
     setError('');
     if (!clientId.trim()) return setError('أدخل معرّف التطبيق');
-    if (!clientSecret.trim()) return setError('أدخل المفتاح السري');
+    if (!clientSecret.trim() && !editing) return setError('أدخل المفتاح السري');
     try {
       onSaved(await waridInboxService.saveApp({ clientId: clientId.trim(), clientSecret: clientSecret.trim() }));
       onClose();
@@ -309,8 +340,8 @@ const WaridSetupDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: 
       }}
     >
       <SideDrawer
-        title="إعداد وارد"
-        subtitle="مرة واحدة فقط: لا يمكن تعديله بعد الحفظ"
+        title={editing ? 'إعدادات وارد' : 'إعداد وارد'}
+        subtitle={editing ? 'بيانات تطبيق وارد المربوط بصندوق الرسائل' : 'بيانات تطبيق وارد'}
         icon={<Settings2 />}
         onClose={onClose}
         maxWidth="max-w-lg"
@@ -319,7 +350,19 @@ const WaridSetupDrawer = ({ onClose, onSaved }: { onClose: () => void; onSaved: 
         <div className="space-y-5">
           {error && <AlertMessage>{error}</AlertMessage>}
           <FormField label="معرّف التطبيق (Client ID)" value={clientId} onChange={setClientId} required />
-          <FormField label="المفتاح السري (Client secret)" type="password" value={clientSecret} onChange={setClientSecret} required />
+          <FormField
+            label="المفتاح السري (Client secret)"
+            type="password"
+            value={clientSecret}
+            onChange={setClientSecret}
+            placeholder={editing ? 'اتركه فارغاً للإبقاء على المفتاح الحالي' : undefined}
+            required={!editing}
+          />
+          {newApp && (
+            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
+              تغيير معرّف التطبيق يفصل كل أعضاء الفريق عن صندوق الرسائل، ثم يربط كل عضو حسابه مرة أخرى.
+            </p>
+          )}
           <div className="rounded-2xl bg-zinc-50 px-4 py-3 text-xs leading-6 text-zinc-500">
             <p>في وارد: المطورون ← تطبيقاتك ← إنشاء تطبيق، بصلاحية dashboard:open.</p>
             <p>
