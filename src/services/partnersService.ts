@@ -22,6 +22,8 @@ export interface Overview {
   money: Partial<Record<CommissionStatus, number>>;
   openAlerts: number;
   statementsToHandle: number;
+  /** Join page requests waiting for review. */
+  joinRequests?: number;
 }
 
 export interface Partner {
@@ -44,6 +46,8 @@ export interface Partner {
   trialDays: number | null;
   policyId: string | null;
   identityVerifiedAt: string | null;
+  /** When they were added, or applied on the join page. */
+  createdAt?: string;
   merchants: number;
   pending: number;
   approved: number;
@@ -196,8 +200,9 @@ export const partnersService = {
   async partners() {
     return unwrap<Partner[]>(await axiosInstance.get(`${BASE}/partners`));
   },
+  /** Approving a join request (PENDING → ACTIVE) also sends their link on WhatsApp: see `whatsapp`. */
   async updatePartner(id: string, patch: PartnerPatch) {
-    return unwrap<Partner>(await axiosInstance.patch(`${BASE}/partners/${id}`, patch));
+    return unwrap<Partner & { whatsapp?: PartnerInviteResult }>(await axiosInstance.patch(`${BASE}/partners/${id}`, patch));
   },
   async createPartner(body: PartnerPatch & { name: string; type: PartnerType; sendInvite?: boolean }) {
     return unwrap<Partner & { whatsapp?: PartnerInviteResult }>(await axiosInstance.post(`${BASE}/partners`, body));
