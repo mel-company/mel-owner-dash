@@ -39,11 +39,14 @@ const CloseButton = () => {
 export const PartnerInviteDialog = ({
   partner,
   isNew,
+  heading,
   result,
   onClose,
 }: {
   partner: Partner;
   isNew: boolean;
+  /** Replaces the default title, e.g. after approving a join request. */
+  heading?: string;
   result: PartnerInviteResult | null;
   onClose: () => void;
 }) => {
@@ -74,7 +77,7 @@ export const PartnerInviteDialog = ({
           <UserAvatar seed={partner.id} className="size-10 shrink-0" />
           <div className="min-w-0">
             <h2 className="truncate text-lg font-semibold tracking-tight text-ink">
-              {isNew ? `تمت إضافة ${partner.name}` : `دعوة ${partner.name}`}
+              {heading ?? (isNew ? `تمت إضافة ${partner.name}` : `دعوة ${partner.name}`)}
             </h2>
             <p className="text-xs text-zinc-500">
               {sending ? 'جارٍ الإرسال على واتساب…' : sent ? 'وصلته الدعوة ورابطه الخاص على واتساب.' : 'أرسل له الدعوة ورابطه الخاص.'}

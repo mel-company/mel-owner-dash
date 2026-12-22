@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/dashboard';
 import { AlertsTab } from '@/components/partners/AlertsTab';
 import { AuditTab } from '@/components/partners/AuditTab';
 import { EntriesTab } from '@/components/partners/EntriesTab';
+import { JoinRequestsTab } from '@/components/partners/JoinRequestsTab';
 import { MerchantsTab } from '@/components/partners/MerchantsTab';
 import { OverviewTab } from '@/components/partners/OverviewTab';
 import { PartnersTab } from '@/components/partners/PartnersTab';
@@ -14,7 +15,7 @@ import { StatementsTab } from '@/components/partners/StatementsTab';
 import { useAuth } from '../contexts/AuthContext';
 import { partnersService, type Partner } from '../services/partnersService';
 
-type TabKey = 'overview' | 'partners' | 'merchants' | 'entries' | 'statements' | 'alerts' | 'policy' | 'audit';
+type TabKey = 'overview' | 'partners' | 'requests' | 'merchants' | 'entries' | 'statements' | 'alerts' | 'policy' | 'audit';
 
 /**
  * شركاء ميل: the commission ledger. Everyone given the page sees every tab;
@@ -26,6 +27,7 @@ const Partners = () => {
   const [tab, setTab] = useState<TabKey>(user?.role === 'accountant' ? 'statements' : 'partners');
   const [partners, setPartners] = useState<Partner[]>([]);
   const [openAlerts, setOpenAlerts] = useState(0);
+  const joinRequests = partners.filter((p) => p.status === 'PENDING').length;
 
   const refresh = useCallback(() => {
     partnersService.partners().then(setPartners).catch(() => undefined);
@@ -37,6 +39,7 @@ const Partners = () => {
 
   const tabs = [
         { key: 'partners', label: 'الشركاء' },
+        { key: 'requests', label: 'طلبات الانضمام', badge: joinRequests },
         { key: 'overview', label: 'نظرة عامة' },
         { key: 'merchants', label: 'التجار' },
         { key: 'entries', label: 'الحركات' },
@@ -52,6 +55,7 @@ const Partners = () => {
       <Tabs tabs={tabs} value={tab} onChange={(k) => setTab(k as TabKey)} />
       {tab === 'overview' && <OverviewTab partners={partners} onOpen={(k) => setTab(k)} />}
       {tab === 'partners' && <PartnersTab />}
+      {tab === 'requests' && <JoinRequestsTab onChanged={refresh} />}
       {tab === 'merchants' && <MerchantsTab partners={partners} />}
       {tab === 'entries' && <EntriesTab />}
       {tab === 'statements' && <StatementsTab />}

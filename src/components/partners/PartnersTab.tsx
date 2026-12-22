@@ -159,7 +159,8 @@ export const PartnersTab = () => {
   const load = useCallback(async () => {
     try {
       const [data, list] = await Promise.all([partnersService.partners(), partnersService.policies()]);
-      setRows(data);
+      // Join page requests live in their own tab until approved.
+      setRows(data.filter((p) => p.status !== 'PENDING'));
       setPolicies(list);
     } catch (err) {
       setError(errorMessage(err, 'تعذر تحميل الشركاء'));

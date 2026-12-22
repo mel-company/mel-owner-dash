@@ -148,7 +148,7 @@ export const MerchantsTab = ({ partners }: { partners: Partner[] }) => {
             await load();
           }}
         >
-          <SelectField label="إلى" value={moveTo} required options={[{ value: '', label: 'اختر' }, ...partners.filter((p) => p.id !== action.m.owner.id).map((p) => ({ value: p.id, label: p.name }))]} onChange={setMoveTo} />
+          <SelectField label="إلى" value={moveTo} required options={[{ value: '', label: 'اختر' }, ...partners.filter((p) => p.id !== action.m.owner.id && p.status !== 'PENDING').map((p) => ({ value: p.id, label: p.name }))]} onChange={setMoveTo} />
           <p className="text-xs text-zinc-500">الحركات المكتوبة سابقاً تبقى للشريك الأول.</p>
         </ReasonForm>
       )}
